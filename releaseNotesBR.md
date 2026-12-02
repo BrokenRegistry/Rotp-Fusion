@@ -11,6 +11,14 @@ When updating, you can reuse the same folder.
 
 <b><ins>Very last changes:</ins></b>
 
+26-12-02 (BR)
+- Galaxy generation now takes place in a dedicated thread; this allows you to observe the creation process in real time and adjust parameters if the process proves too lengthy.
+- Optimized the empire connection process, including the addition of stars and pathfinding.
+- Removed previous limitations regarding empire connections; the process can now be interrupted.
+- Fixed an issue where symmetric spiral galaxies were sometimes too expansive.
+- Fixed an issue that could occasionally (though rarely) prevent the generation of symmetric galaxies.
+- Fixed an issue that could occasionally (though rarely) prevent the generation of random galaxies.
+
 26-11-28 (BR)
 - The maximum number of star systems is now capped at 50,000, because even with sufficient memory, the time required for AI decision-making becomes unbearable in the late game... It is therefore pointless to offer false hope by suggesting even larger galaxies.
 - Connect Empires option:

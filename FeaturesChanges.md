@@ -413,6 +413,9 @@
 
 ### User Interfaces:
 
+- Galaxy generation now takes place in a dedicated thread; this allows you to observe the creation process in real time and adjust parameters if the process proves too lengthy.
+- Optimized the empire connection process, including the addition of stars and pathfinding.
+- Removed previous limitations regarding empire connections; the process can now be interrupted.
 - Galaxy setup: Cover over the start button when "Advanced Galaxy Configuration" is open.
   - Clicking "start" without getting any result can be frustrating...
 - Council UI: Fixed the animation of diplomats.
@@ -579,6 +582,9 @@
 
 ### Fixes:
 
+- Fixed an issue where symmetric spiral galaxies were sometimes too expansive.
+- Fixed an issue that could occasionally (though rarely) prevent the generation of symmetric galaxies.
+- Fixed an issue that could occasionally (though rarely) prevent the generation of random galaxies.
 - Fix for a potential error related to concurrent access to the transport list during landing.
 - Fixed an issue that prevented the generation of the "Bulls Eye - Ring" galaxy when empire spreading exceeded 700%.
 - Friendly transports are now grouped before landing, to give them more chance to pass through enemy orbiting fleets.
