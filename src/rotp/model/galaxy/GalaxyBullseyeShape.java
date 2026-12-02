@@ -70,7 +70,7 @@ final class GalaxyBullseyeShape extends GalaxyShape {
     public void init(int n) {
         super.init(n);
 
-		// modnar: different bullseye/target configurations with options1
+		// modnar: different bulls eye/target configurations with options1
         switch(option1) {
             case 0: { // standard dart board, exclusiveOr
                 adjust_density = 2.0f;
@@ -109,7 +109,7 @@ final class GalaxyBullseyeShape extends GalaxyShape {
                     totalArea.exclusiveOr(arcArea);
                 }
 
-                // central bullseye
+                // central bulls eye
                 circle = new Ellipse2D.Float(gE+0.45325f*gH, gE+0.45325f*gH, 0.0935f*gH, 0.0935f*gH);
                 circleArea = new Area(circle);
                 totalArea.add(circleArea);

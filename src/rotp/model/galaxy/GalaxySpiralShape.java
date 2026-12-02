@@ -109,36 +109,30 @@ final class GalaxySpiralShape extends GalaxyShape {
 	@Override public List<String> options2()		{ return param2().getOptions(); }
 	@Override public String name()					{ return NAME; }
 	@Override public GalaxyShape get()				{ return this; }
-
 	@Override public float maxScaleAdj()			{ return 1.1f; }
-    @Override
-    public void init(int n) {
-        super.init(n);
-
-        numArms = option1+2;
-    	// BR: For symmetric galaxy
-        if (isSymmetric()) {
-        	randomOrientation = rand.nextDouble(twoPI);
-        	// a void coming from symmetry depends on number of opponents
-         	double minHomeRay = empireBuffer * numEmpires() / twoPI;
-        	double minRay = sysBuffer * numEmpires() / twoPI;
-        	double maxRay = (float) Math.sqrt(maxStars * adjustedSizeFactor())
-        							/ 2 - galaxyEdgeBuffer();
-        	float adjTmp = (float) (1.0 / (1.0 - minRay*minRay/maxRay/maxRay));
-            adjust_density = max(adjust_density, adjTmp);
-            double securityFactor = 0.95 * galaxyRay() / minHomeRay;
-            if (securityFactor < 1.0f) {
-            	adjust_density /= securityFactor * securityFactor;
-            }
-            adjust_density = max(1f, adjust_density);
-            minRandRay = Math.sqrt(minRay / galaxyRay()); 
-            numArms = numEmpires();
-        } // \BR:
-
-        rotationFactor = option2;
-        armSeparationDistance = 2 * (float)Math.PI / numArms;
-        initWidthHeight();
-    }
+	@Override public void init(int n)	{
+		super.init(n);
+		adjust_density = 1;
+		rotationFactor = option2;
+		numArms = option1+2;
+		if (isSymmetric()) {
+			numArms = numEmpires();
+			randomOrientation = rand.nextDouble(twoPI);
+			// a void coming from symmetry depends on number of opponents
+			double minHomeRay = empireBuffer * numEmpires() / twoPI;
+			double minRay = sysBuffer * numEmpires() / twoPI;
+			double maxRay = (float) Math.sqrt(maxStars * adjustedSizeFactor())/ 2 - galaxyEdgeBuffer();
+			float adjTmp = (float) (1.0 / (1.0 - minRay*minRay/(maxRay*maxRay)));
+			adjust_density = max(adjust_density, adjTmp);
+			double securityFactor = 0.95 * galaxyRay() / minHomeRay;
+			if (securityFactor < 1.0f)
+				adjust_density /= securityFactor * securityFactor;
+			adjust_density = max(1f, adjust_density);
+			minRandRay = Math.sqrt(minRay / galaxyRay()); 
+		}
+		armSeparationDistance = (float) twoPI / numArms;
+		initWidthHeight();
+	}
     @Override // BR: added adjust_density for the void in symmetric galaxies
     protected int galaxyWidthLY() {
         return (int) (Math.sqrt(adjust_density*maxStars*adjustedSizeFactor()));

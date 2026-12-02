@@ -6804,6 +6804,20 @@ ABILITIES_ALL_FILES_DESC		| Aptitudes sélectionnées aléatoirement parmi les f
 ABILITIES_FILES_RACES_DESC		| Aptitudes sélectionnées aléatoirement parmi les aptitudes des espèces originales et les fichiers d’espèces personnalisées, avec l’option « Disponible pour l’IA » activée.
 ABILITIES_ALL_DESC				| Aptitudes sélectionnées aléatoirement parmi les aptitudes des espèces originales et les fichiers d’espèces personnalisées, en ignorant l’option « Disponible pour l’IA ».
 
+SHAPE_STATE_VALID				| L’aperçu est-il valide ? : %1
+SHAPE_STATE_FAILED_ROUTES		| La construction des routes a échoué
+SHAPE_STATE_FAILED_CONNECT		| La connexion des empires a échoué
+SHAPE_STEP_INTERRUPTED			| Interrompu !
+SHAPE_STEP_INITIALIZATION		| Initialisation
+SHAPE_STEP_PLACE_EMPIRE			| Placement des empires : %1 essais / max %2
+SHAPE_STEP_PLACE_UNCOLONIZED	| Placement des autres étoiles
+SHAPE_STEP_INIT_CONNECTIONS		| Initialisation des connections
+SHAPE_STEP_PLACE_CONNECTIONS	| Connexion de %1 groupes d’empires
+SHAPE_STEP_CONNECT_ALL_STARS	| Connexion de %1 étoiles isolées
+SHAPE_STEP_SEARCH_ROUTES		| Recherche de %1 routes
+SHAPE_STEP_PLACE_FILLERS		| Placement des étoiles de remplissage
+SHAPE_STEP_PLACE_COMPANIONS		| Placement des compagnons
+
 SETUP_GALAXY_SHAPE_RECTANGLE_HELP		| Galaxie rectangulaire ou carrée originale avec jusqu’à cinq vides.
 SETUP_GALAXY_SHAPE_RECTANGLE_O1_DESC	| Ajustement du rapport de forme.
 SETUP_GALAXY_SHAPE_RECTANGLE_O2_DESC	| Sélection de la distribution des vides.

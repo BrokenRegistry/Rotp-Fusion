@@ -182,6 +182,7 @@ public interface Base extends InputEventUtil {
     public default int id(StarSystem s)   { return s == null ? StarSystem.NULL_ID : s.id; }
 	public default String html(String text)		{ return "<html>" + text + "</html>"; }
 	public default String htmlText(String key)	{ return "<html>" + text(key) + "</html>"; }
+	default String text(boolean isYes)			{ return text(isYes? "BOOLEAN_YES" : "BOOLEAN_NO"); }
     public default String text(String key) {
         if (!Rotp.initialized() || (galaxy() == null) || (player() == null))
             return labels().label(key);

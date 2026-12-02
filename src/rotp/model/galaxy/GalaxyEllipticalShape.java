@@ -188,7 +188,7 @@ final class GalaxyEllipticalShape extends GalaxyShape {
     protected int galaxyHeightLY() { 
         return (int) (Math.sqrt(adjust_density*(1/ellipseRatio)*maxStars*adjustedSizeFactor()));
     }
-	@Override public void setSpecific(StarPt pt)	{ // modnar: add possibility for specific placement of homeworld/orion locations
+	@Override void setSpecific(StarPt pt)	{ // modnar: add possibility for specific placement of homeworld/orion locations
         // modnar: setSpecific only for circular, void-4, non-small maps
         if ((option1 == 0)&&(nominalSystemNumber>90)&&(voidSize > 0.7f)) {
             if (indexWorld == 0) { // orion

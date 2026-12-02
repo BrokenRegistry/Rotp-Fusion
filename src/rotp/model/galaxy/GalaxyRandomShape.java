@@ -99,15 +99,15 @@ final class GalaxyRandomShape extends GalaxyShape {
 	@Override public GalaxyShape get()			{ return this; }
 	@Override public float maxScaleAdj()		{ return finalShape.maxScaleAdj(); }
 	@Override public void init(int n)			{ finalShape.init(n); }
-	@Override boolean fullGenerate()			{
+	@Override void fullGenerate()				{
 		init0();
 		newRandomizedShape();
-		return finalShape.fullGenerate();
+		finalShape.fullGenerate();
 	}
-	@Override public boolean quickGenerate()	{
+	@Override public void quickGenerate()		{
 		init0();
 		newRandomizedShape();
-		return finalShape.quickGenerate();
+		finalShape.quickGenerate();
 	}
 
 	@Override public int width()				{ return finalShape.width(); }
@@ -162,20 +162,25 @@ final class GalaxyRandomShape extends GalaxyShape {
 	@Override public String getOption2()		{ return super.getOption2(); }
 	@Override public String getOption3()		{ return super.getOption3(); }
 	@Override public String getOption4()		{ return super.getOption4(); }
+	@Override public String getState()			{ return super.getState(); }
 	@Override protected boolean valid(StarPt p)	{ return finalShape.valid(p); }
 	@Override protected void clean()			{ finalShape.clean(); }
-	@Override protected float settingsFactor(float shF)	{ return finalShape.settingsFactor(shF); }
-	@Override protected float densitySizeFactor()		{ return finalShape.densitySizeFactor(); }
-	@Override protected float minEmpireFactor()			{ return finalShape.minEmpireFactor(); }
-	@Override protected boolean allowExtendedPreview()	{ return finalShape.allowExtendedPreview(); }
-	@Override public boolean isSymmetric()				{ return finalShape.isSymmetric(); }
-	@Override public boolean isCircularSymmetric()		{ return finalShape.isCircularSymmetric(); }
-	@Override public boolean isRectangulatSymmetric()	{ return finalShape.isRectangulatSymmetric(); }
-	@Override public CtrPoint getPlayerSymmetricHomeWorld()	{ return finalShape.getPlayerSymmetricHomeWorld(); }
-	@Override public CtrPoint getValidRandomSymmetric()		{ return finalShape.getValidRandomSymmetric(); }
+	@Override float settingsFactor(float shF)	{ return finalShape.settingsFactor(shF); }
+	@Override float densitySizeFactor()			{ return finalShape.densitySizeFactor(); }
+	@Override float minEmpireFactor()			{ return finalShape.minEmpireFactor(); }
+	@Override float adjustedSizeFactor()		{ return finalShape.adjustedSizeFactor(); }
+	@Override boolean allowExtendedPreview()	{ return finalShape.allowExtendedPreview(); }
+	@Override boolean isSymmetric()				{ return finalShape.isSymmetric(); }
+	@Override boolean isCircularSymmetric()		{ return finalShape.isCircularSymmetric(); }
+	@Override boolean isRectangulatSymmetric()	{ return finalShape.isRectangulatSymmetric(); }
+	@Override CtrPoint getPlayerSymmetricHomeWorld()	{ return finalShape.getPlayerSymmetricHomeWorld(); }
+	@Override CtrPoint getValidRandomSymmetric()		{ return finalShape.getValidRandomSymmetric(); }
 	@Override public int numCompanionWorld()			{ return finalShape.numCompanionWorld(); }
-	@Override public int numberStarSystems()			{ return finalShape.numberStarSystems(); }
+	@Override int numberStarSystems()					{ return finalShape.numberStarSystems(); }
+	@Override int numberFillerSystems()					{ return finalShape.numberFillerSystems(); }
 	@Override public int nominalSystemNumber()			{ return finalShape.nominalSystemNumber(); }
+	@Override public int neighborhoodsSize()			{ return finalShape.neighborhoodsSize(); }
+	@Override public int finalSystemNumber()			{ return finalShape.finalSystemNumber(); }
 	@Override public int numEmpires()					{ return finalShape.numEmpires(); }
 	@Override int totalStarSystems()					{ return finalShape.totalStarSystems(); }
 	@Override public List<EmpireSystem> empireSystems()	{ return finalShape.empireSystems(); }
@@ -189,7 +194,7 @@ final class GalaxyRandomShape extends GalaxyShape {
 	@Override protected int galaxyWidthLY()				{ return finalShape.galaxyWidthLY(); }
 	@Override protected int galaxyHeightLY()			{ return finalShape.galaxyHeightLY(); }
 	@Override public void setRandom(StarPt pt)			{ finalShape.setRandom(pt); }
-	@Override protected void setSpecific(StarPt p)		{ finalShape.setSpecific(p); }
+	@Override void setSpecific(StarPt p)				{ finalShape.setSpecific(p); }
 	@Override protected float sizeFactor(String size)	{ return finalShape.sizeFactor(size); }
 	@Override public boolean isValid()					{ return finalShape.isValid(); }
 	@Override protected double starDist(StarPt p0, StarPt p1)	{ return finalShape.starDist(p0, p1); }

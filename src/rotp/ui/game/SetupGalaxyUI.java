@@ -95,6 +95,7 @@ import rotp.model.empires.species.SpecificCROption;
 import rotp.model.galaxy.AllShapes;
 import rotp.model.galaxy.GalaxyFactory.GalaxyCopy;
 import rotp.model.galaxy.GalaxyShape;
+import rotp.model.galaxy.GalaxyShape.CompanionWorld;
 import rotp.model.galaxy.GalaxyShape.EmpireSystem;
 import rotp.model.galaxy.GalaxyShape.StarPt;
 import rotp.model.galaxy.Nebula;
@@ -549,6 +550,31 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 		g.dispose();
 		return mug;
 	}
+	private boolean lastGeneratingState = false;
+	private int animateForLowGraphicTempo = 2;
+	@Override public void animateForLowGraphic()	{
+		if (lastGeneratingState != GalaxyShape.generating()) {
+			lastGeneratingState = GalaxyShape.generating();
+			if (lastGeneratingState)
+				return; // Started: skip one to prevent short black galaxy display
+			else
+				repaint(); // Ended: display result
+		}
+		else if (GalaxyShape.generating() && animationCount() % animateForLowGraphicTempo == 0)
+			repaint();
+	}
+	private int animateTempo = 1;
+	@Override public void animate()		{
+		if (lastGeneratingState != GalaxyShape.generating()) {
+			lastGeneratingState = GalaxyShape.generating();
+			if (lastGeneratingState)
+				return; // Started: skip one to prevent short black galaxy display
+			else
+				repaint(); // Ended: display result
+		}
+		else if (GalaxyShape.generating() && animationCount() % animateTempo == 0)
+			repaint();
+	}
 	@Override public void showHelp() {
 		loadHelpUI();
 		repaint();   
@@ -853,6 +879,7 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 		close();
 		String name = opts.selectedLeaderName();
 		RotPUI.instance().selectSetupRacePanel(name);
+		GalaxyShape.stopGenerating();
  	}
 	private static String backButtonKey() {
 		switch (ModifierKeysState.get()) {
@@ -937,6 +964,16 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 				postSelectionMedium(false);
 				return;
 			}			
+		}
+		else {
+			switch (param.getCfgLabel()) {
+			case "GALAXY_PREVIEW_ORION":
+			case "GALAXY_PREVIEW_PLAYER":
+			case "GALAXY_PREVIEW_AI":
+			case "GALAXY_PREVIEW_ROUTES":
+				postSelectionLight(false);
+				return;
+			}
 		}
 		postSelectionMedium(false);
 	}	
@@ -1125,14 +1162,13 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 	}
 	private void drawGalaxy(Graphics2D g) {
 		// draw galaxy
-		try {
-			if (!GalaxyShape.generating)
-				drawGalaxyShape(g, opts.galaxyShape(), galaxyX, galaxyY, galaxyW, galaxyH);
-		}
+		GalaxyShape sh = opts.galaxyShape();
+		try { drawGalaxyShape(g, sh, galaxyX, galaxyY, galaxyW, galaxyH); }
 		catch(NullPointerException | IndexOutOfBoundsException e) {
 			System.out.println("drawGalaxyShape failed");
 		}
-		GalaxyShape sh = opts.galaxyShape();
+		if (sh == null)
+			return;
 
 		// draw info under galaxy map
 		g.setColor(Color.black);
@@ -1553,20 +1589,41 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 	}
 	private void drawGalaxyShape(Graphics2D g, GalaxyShape sh, int x, int y, int w, int h) {
 		// Value in ly
-		if (!sh.isValid())
-			return;
+		boolean generating = GalaxyShape.generating();
+		boolean failed = sh.hasFailed();
+		int shWidth = sh.width();
+		int shHeight = sh.height();
+		int numCompWorlds = sh.numCompanionWorld();
+		String state = sh.getState();
+		List<CompanionWorld> companionWorlds = sh.getCompanions();
+		List<EmpireSystem> shEmpireSystems = new ArrayList<>(sh.empireSystems());
+		List<StarPt> shSystems = new ArrayList<>(sh.getSystems());
+		List<StarPt> shLinkingSystems = new ArrayList<>(sh.linkingSystems());
+		List<StarPt> shRouteSystems = new ArrayList<>(sh.routeSystems());
+
+		if (generating || failed) {
+			g.setColor(failed? Color.RED : Color.WHITE);
+			g.setFont(narrowFont(16));
+			int sw = g.getFontMetrics().stringWidth(state);
+			int sx = x + w-sw;
+			g.drawString(state, sx, y-s5);
+			if (generating) {
+				g.setColor(Color.YELLOW);
+				g.drawString(".", x + (animationCount() % 8) * s2, y-s5);
+			}
+		}
 		float radius = 0;
 			if (opts.looseNeighborhood())
 				radius = opts.secondRingRadius();
-		float fullGw = sh.width()  + 2*radius;
-		float fullGh = sh.height() + 2*radius;
+		float fullGw = shWidth  + 2*radius;
+		float fullGh = shHeight + 2*radius;
 		float factor = min(w/fullGw, h/fullGh);
 
 		// Conversion in pixels
-		int dispNomW = Math.round(sh.width() * factor);
-		int dispNomH = Math.round(sh.height() * factor);
-		int xOff = x + Math.round((w - sh.width()*factor) / 2f);
-		int yOff = y + Math.round((h - sh.height()*factor) / 2f);
+		int dispNomW = Math.round(shWidth * factor);
+		int dispNomH = Math.round(shHeight * factor);
+		int xOff = x + Math.round((w - shWidth*factor) / 2f);
+		int yOff = y + Math.round((h - shHeight*factor) / 2f);
 		int grid = max(1, Math.round(galaxyGrid * factor));
 
 		// Work in pixel
@@ -1609,9 +1666,9 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 				int yG = ctr + Math.round(i*grid);
 				g.drawLine(xOff, yG, xEnd, yG);
 			}
-			if (showPlayer) {
+			if (showPlayer && shEmpireSystems.size() > 0) {
 				// Neighbors circle around player home world
-				StarPt player = sh.empireSystems().get(0).colony();
+				StarPt player = shEmpireSystems.get(0).colony();
 				int x0 = xOff + (int) (player.x * factor);
 				int y0 = yOff + (int) (player.y * factor);
 				int r1 = Math.round(opts.firstRingRadius() * factor);
@@ -1623,7 +1680,7 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 			}
 		}
 		// BR: Add Nebulae
-		if (colored && previewNebula.get())
+		if (!generating && colored && previewNebula.get())
 			for (Nebula neb : nebulas())
 				neb.drawNebulaPreview(g, xOff, yOff, factor);
 		// Add with lone stars
@@ -1631,7 +1688,7 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 		if (showUncolonizedStars) {
 			int i = 0;
 			int lkSize = 2 * starSize / 3;
-			for (Point.Float pt : sh.getSystems()) {
+			for (Point.Float pt : shSystems) if (pt != null) {
 				int x0 = xOff + (int) (pt.x*factor);
 				int y0 = yOff + (int) (pt.y*factor);
 				g.setColor(starColor(i++));
@@ -1645,7 +1702,7 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 		if (showLinkingStars) {
 			g.setColor(Color.PINK);
 			int lkSize = 2 * starSize / 2;
-			for (Point.Float pt : sh.linkingSystems()) {
+			for (Point.Float pt : shLinkingSystems) if (pt != null) {
 				int x0 = xOff + (int) (pt.x*factor);
 				int y0 = yOff + (int) (pt.y*factor);
 				if (colored)
@@ -1658,7 +1715,7 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 		if (showRouteStars) {
 			g.setColor(Color.YELLOW);
 			int lkSize = 2 * starSize / 2;
-			for (Point.Float pt : sh.routeSystems()) {
+			for (Point.Float pt : shRouteSystems) if (pt != null) {
 				int x0 = xOff + (int) (pt.x*factor);
 				int y0 = yOff + (int) (pt.y*factor);
 				if (colored)
@@ -1668,16 +1725,15 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 			}
 		}
 		// Add Orion over the other stars
-		if (colored && showOrion) {
+		if (colored && showOrion && shSystems.size()>0) {
 			g.setColor(new Color(64, 64, 255)); // Start with Orion
-			Point.Float pt = sh.coords(0);
+			Point.Float pt = shSystems.get(0);
 			int x0 = xOff + (int) (pt.x*factor);
 			int y0 = yOff + (int) (pt.y*factor);
 			g.fillRoundRect(x0-worldsShift, y0-worldsShift, worldsSize, worldsSize, worldsSize, worldsSize);
 		} 
 
 		// BR: add empires stars to avoid lonely Orion star
-		int numCompWorlds = sh.numCompanionWorld();
 		int iColor = 0;
 		int iEmp   = 0;
 		boolean showHomeworld = false;
@@ -1689,7 +1745,7 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 				g.setColor(Color.red); // Player will be red too
 		}
 
-		for (EmpireSystem emp : sh.empireSystems()) {
+		for (EmpireSystem emp : shEmpireSystems) {
 			// Home worlds
 			StarPt home = emp.colony();
 			int x0 = xOff + (int) (home.x * factor);
@@ -1716,16 +1772,21 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 			}
 			// Companions Worlds
 			if (numCompWorlds > 0) {
-				for (int iCW=0; iCW<numCompWorlds; iCW++) {
-					Point.Float pt = sh.getCompanion(iEmp, iCW);
-					x0 = xOff + (int) (pt.x*factor);
-					y0 = yOff + (int) (pt.y*factor);
-					if (showHomeworld)
-						g.fillRoundRect(x0-compShift, y0-compShift, compSize, compSize, compSize, compSize);
-					else {
-						g.setColor(starColor(iColor));
-						iColor++;					
-						g.fillRect(x0, y0, starSize, starSize);
+				CompanionWorld empComp = companionWorlds.get(iEmp);
+				if (empComp != null) {
+					for (int iCW=0; iCW<numCompWorlds; iCW++) {
+						if (empComp.cW[iCW] == null)
+							break;
+						Point.Float pt = empComp.cW[iCW].get();
+						x0 = xOff + (int) (pt.x*factor);
+						y0 = yOff + (int) (pt.y*factor);
+						if (showHomeworld)
+							g.fillRoundRect(x0-compShift, y0-compShift, compSize, compSize, compSize, compSize);
+						else {
+							g.setColor(starColor(iColor));
+							iColor++;					
+							g.fillRect(x0, y0, starSize, starSize);
+						}
 					}
 				}
 			}
@@ -1842,8 +1903,7 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 		opts = guiOptions();
 		if (click)
 			softClick();
-		if(!GalaxyShape.generating)
-			opts.galaxyShape().quickGenerate();
+		opts.galaxyShape().quickGenerate();
 		refreshShapeOptions(opts.galaxyShape().paramList());
 		backImg = null;
 		nebulas = null;
@@ -1862,6 +1922,7 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 	public	void postSelectionLight(boolean click) {
 		if (click)
 			softClick();
+		lastGeneratingState = true;
 		loadGuide();
 		repaint();
 	}
@@ -1999,6 +2060,7 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 		}
 		close();
 		RotPUI.instance().selectGamePanel();
+		GalaxyShape.stopGenerating();
 	}
 	// BR: For restarting with new options
 	private void restartGame() {
@@ -2011,7 +2073,8 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 		UserPreferences.setForNewGame();
 		// Get the old galaxy parameters
 		close();
-        RotPUI.instance().selectRestartGamePanel(oldGalaxy);
+		GalaxyShape.stopGenerating();
+		RotPUI.instance().selectRestartGamePanel(oldGalaxy);
 		starting = false;
 	}
 	public	void startGame() {
@@ -2033,6 +2096,7 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 		GameUI.gameName = generateGameName(opts);
 		UserPreferences.setForNewGame();
 		close();
+		GalaxyShape.stopGenerating();
 		final Runnable save = () -> {
 			long start = System.currentTimeMillis();
             if (hotSeatSetup == null) {

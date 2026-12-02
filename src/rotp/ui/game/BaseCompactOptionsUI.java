@@ -141,7 +141,7 @@ public final class BaseCompactOptionsUI extends BaseModPanel implements MouseWhe
 	// ========== Constructors and initializers ==========
 	//
 	public BaseCompactOptionsUI() {
-		setOpaque(false);
+		setOpaque(true);
 		add(descBox);
 		descBox.setOpaque(true);
 		descBox.setContentType("text/html");

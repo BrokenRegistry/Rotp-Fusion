@@ -81,7 +81,7 @@ final class GalaxySpiralArmsShape extends GalaxyShape {
 		CtrPoint arm = new CtrPoint(swirlRadius * galaxyRay()).rotate(swirlAngle);
 		double phi = randY.nextDouble(twoPI);
 		double radiusSelect = Math.sqrt(randX.nextDouble()) * armRad * (1 - swirlRadius);
-    	return new CtrPoint(radiusSelect).rotate(phi + randomOrientation).shift(arm);
+		return new CtrPoint(radiusSelect).rotate(phi + randomOrientation).shift(arm);
     }
     @Override protected float minEmpireFactor() { return 4f; }
 	@Override public CtrPoint getValidRandomSymmetric() {
@@ -102,64 +102,52 @@ final class GalaxySpiralArmsShape extends GalaxyShape {
 	@Override public GalaxyShape get()				{ return this; }
 
 	@Override public float maxScaleAdj()			{ return 1.1f; }
-    @Override
-    public void init(int n) {
-        super.init(n);
-        // reset w/h vars since aspect ratio may have changed
-        initWidthHeight();
-
-        float gW = galaxyWidthLY();
+	@Override public void init(int n) {
+		super.init(n);
+		adjust_density = 1.0f;
+		// reset w/h vars since aspect ratio may have changed
+		initWidthHeight();
 		numSwirls = 2.0f;
-		armRadius = max(1.5f, 0.03f*gW);
+		armRadius = max(1.5f, 0.03f * width);
 		// BR: Moved here: common for Normal and Symmetric
 		// Added Straight and very loose
-		switch(option1) {
-	        case 0: { // straight, no swirls, very large swirl arm width
-	            numSwirls = 0.0f;
-	            armRadius = max(1.5f, 0.09f*gW);
-	            break;
-	        }
-	        case 1: { // very loose swirls, larger swirl arm width
-	            numSwirls = 0.5f;
-	            armRadius = max(1.5f, 0.07f*gW);
-	            break;
-	        }
-	        case 2: { // loose swirls, large swirl arm width
-	            numSwirls = 1.0f;
-	            armRadius = max(1.5f, 0.05f*gW);
-	            break;
-	        }
-	        case 3: { // normal swirls, medium swirl arm width
-	            numSwirls = 2.0f;
-	            armRadius = max(1.5f, 0.03f*gW);
-	            break;
-	        }
-	        case 4: { // tight swirls, small swirl arm width
-	            numSwirls = 3.0f;
-	            armRadius = max(1.5f, 0.02f*gW);
-	            break;
-	        }
-	    }
+		switch (option1) {
+			case 0:	// straight, no swirls, very large swirl arm width
+				numSwirls = 0.0f;
+				armRadius = max(1.5f, 0.09f * width);
+				break;
+			case 1:	// very loose swirls, larger swirl arm width
+				numSwirls = 0.5f;
+				armRadius = max(1.5f, 0.07f * width);
+				break;
+			case 2:	// loose swirls, large swirl arm width
+				numSwirls = 1.0f;
+				armRadius = max(1.5f, 0.05f * width);
+				break;
+			case 3:	// normal swirls, medium swirl arm width
+				numSwirls = 2.0f;
+				armRadius = max(1.5f, 0.03f*  width);
+				break;
+			case 4:	// tight swirls, small swirl arm width
+				numSwirls = 3.0f;
+				armRadius = max(1.5f, 0.02f * width);
+				break;
+			}
 
-        // BR: For symmetric galaxy
-        if (isSymmetric()) {
-        	randomOrientation = rand.nextDouble(twoPI);
-        	// a void coming from symmetry depends on number of opponents
-         	double minHomeRay = empireBuffer * numEmpires() / twoPI;
-        	double minRay = sysBuffer * numEmpires() / twoPI;
-        	double maxRay = (float) Math.sqrt(maxStars * adjustedSizeFactor())
-        							/ 2 - galaxyEdgeBuffer();
-        	float adjTmp = (float) (1.0 / (1.0 - minRay*minRay/maxRay/maxRay));
-            adjust_density = max(adjust_density, adjTmp);
-            double securityFactor = 0.95 * galaxyRay() / minHomeRay;
-            if (securityFactor < 1.0f) {
-            	adjust_density /= securityFactor * securityFactor;
-            }
-            adjust_density = max(1f, adjust_density);
-//            minRandRay = Math.sqrt(minRay / galaxyRay()); 
-        } // \BR:
-        initWidthHeight();
-    }
+		if (isSymmetric()) {
+			randomOrientation = rand.nextDouble(twoPI);
+			// a void coming from symmetry depends on number of opponents
+			double minHomeRay = empireBuffer * numEmpires() / twoPI;
+			double minRay = sysBuffer * numEmpires() / twoPI;
+			double maxRay = (float) Math.sqrt(maxStars * adjustedSizeFactor())/ 2 - galaxyEdgeBuffer();
+			float adjTmp = (float) (1.0 / (1.0 - minRay*minRay/maxRay/maxRay));
+			adjust_density = max(adjust_density, adjTmp);
+			double securityFactor = 0.95 * galaxyRay() / minHomeRay;
+			if (securityFactor < 1.0f)
+				adjust_density /= securityFactor * securityFactor;
+			adjust_density = max(1f, adjust_density);
+		}
+	}
     @Override // BR: added adjust_density for the void in symmetric galaxies
     protected int galaxyWidthLY() { 
         return (int) (Math.sqrt(2.0*nominalSystemNumber*adjust_density*adjustedSizeFactor()));

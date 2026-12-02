@@ -81,7 +81,7 @@ public final class Rotp {
     public static long maxHeapMemory = Runtime.getRuntime().maxMemory() / MB;
 	// public static int maximumSystems = (maxHeapMemory > 4096 ?  75 : 100) * (int)(maxHeapMemory-600);
 	// BR: limited to 50k as it's already unplayable at this amount....
-	public static int maximumSystems = Math.min(50000, 25 * (int)(maxHeapMemory-600));
+	public static int maximumSystems = Math.min(100000, 25 * (int)(maxHeapMemory-600));
     //public static long maxUsedMemory;
     //public static long maxAllocatedMemory;
     //public static long memoryReserve = -1;

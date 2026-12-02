@@ -6804,6 +6804,20 @@ ABILITIES_ALL_FILES_DESC		| Abilities randomly selected within customized specie
 ABILITIES_FILES_RACES_DESC		| Abilities randomly selected within the original species abilities and the customized species files, having the "Available to AI" option enabled.
 ABILITIES_ALL_DESC				| Abilities randomly selected within the original species abilities and the customized species files, ignoring the "Available to AI" option.
 
+SHAPE_STATE_VALID				| Is the preview valid?: %1
+SHAPE_STATE_FAILED_ROUTES		| Failed building routes
+SHAPE_STATE_FAILED_CONNECT		| Failed connecting empires
+SHAPE_STEP_INTERRUPTED			| Interrupted!
+SHAPE_STEP_INITIALIZATION		| Initialization
+SHAPE_STEP_PLACE_EMPIRE			| Placement of empires: %1 try / max %2
+SHAPE_STEP_PLACE_UNCOLONIZED	| Placement of the other stars
+SHAPE_STEP_INIT_CONNECTIONS		| Initializing connections
+SHAPE_STEP_PLACE_CONNECTIONS	| Connecting %1 groups of empires
+SHAPE_STEP_CONNECT_ALL_STARS	| Connecting %1 isolated stars
+SHAPE_STEP_SEARCH_ROUTES		| Search for %1 routes
+SHAPE_STEP_PLACE_FILLERS		| Placement of filler stars
+SHAPE_STEP_PLACE_COMPANIONS		| Placement of companions
+
 SETUP_GALAXY_SHAPE_RECTANGLE_HELP		| Original rectangular or square Galaxies with up to five voids.
 SETUP_GALAXY_SHAPE_RECTANGLE_O1_DESC	| Shape ratio adjustment.
 SETUP_GALAXY_SHAPE_RECTANGLE_O2_DESC	| Void distribution selection.

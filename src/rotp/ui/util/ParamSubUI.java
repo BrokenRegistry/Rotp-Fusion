@@ -203,6 +203,7 @@ public class ParamSubUI extends AbstractParam<SafeListPanel> {
 		updated(true);
 		BaseCompactOptionsUI ui = RotPUI.getOptionPanel();
 		ui.initUI(GUI_TITLE_ID, GUI_ID, true, location);
+		ui.setOpaque(false);
 		ui.start("", pUI);
 	}
 	public void start(BasePanel pUI)	{

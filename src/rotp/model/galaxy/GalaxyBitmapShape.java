@@ -624,7 +624,7 @@ final class GalaxyBitmapShape extends GalaxyShape {
 	}
 	@Override protected void setRandom(StarPt pt)	{ setRandom(starsCD, pt); }
 	// modnar: add possibility for specific placement of homeworld/orion locations
-	@Override protected void setSpecific(StarPt pt)	{
+	@Override void setSpecific(StarPt pt)	{
 		if (indexWorld == 0) { // orion
 			setRandom(orionCD, pt);
 			return;

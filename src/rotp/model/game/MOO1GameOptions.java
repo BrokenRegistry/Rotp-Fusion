@@ -361,12 +361,7 @@ public class MOO1GameOptions implements Base, IGameOptions, Serializable {
             setGalaxyShape();
         return galaxyShape;
     }
-	private void setGalaxyShape()	{
-		if (GalaxyShape.generating) {
-			System.err.println("setGalaxyShape() while generating");
-		}
-		galaxyShape = AllShapes.getShape(selectedGalaxyShape, this, null);
-	}
+	private void setGalaxyShape()	{ galaxyShape = AllShapes.getShape(selectedGalaxyShape, this, null); }
     @Override public float densitySizeFactor() {
     	return densitySizeFactor(selectedStarDensityOption());
     }
