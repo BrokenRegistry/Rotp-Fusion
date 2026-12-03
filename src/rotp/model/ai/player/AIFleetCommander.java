@@ -779,6 +779,7 @@ public final class AIFleetCommander implements Base, FleetCommander {
 			}
 		}
 	}
+	// for auto-scout and auto-clonize
 	private void autoSendFleets(List<Target> targets, TargetsSorter targetsSort, SubFleetList subFleets, ParamFleetAuto rules, float maxTravelTime)	{
 		int lastTargetSize = 0;
 		while (true) {
@@ -802,6 +803,7 @@ public final class AIFleetCommander implements Base, FleetCommander {
 			}
 		}
 	}
+	// for auto-scout and auto-clonize
 	private List<FleetPlan> getFleetPlans(List<Target> targets, TargetsSorter targetsSort, SubFleetList subFleets, ParamFleetAuto rules, float maxTravelTime)	{
 		List<FleetPlan> fleetPlans = new ArrayList<>();
 		if (subFleets.isEmpty() || targets.isEmpty())
@@ -822,6 +824,7 @@ public final class AIFleetCommander implements Base, FleetCommander {
 //		}
 		return fleetPlans;
 	}
+	// for auto-scout and auto-clonize
 	private Target getBestTargetForSubFleet(List<Target> targets, TargetsSorter targetsSort, SubFleet subFleet, ParamFleetAuto rules, float maxTravelTime)	{
 		if (subFleet == null || targets.isEmpty())
 			return null;
@@ -835,7 +838,7 @@ public final class AIFleetCommander implements Base, FleetCommander {
 
 		for (Target target : targets) {
 			int sysId = target.sysId;
-			if (alreadyHasDesignsOrbiting(sysId, rules) || !rules.fitForSystem(subFleet, sysId))
+			if (!rules.fitForSystem(subFleet, sysId))
 				continue;
 			int travelTime = ceil(subFleet.fleet.travelTimeTo(empire.sv.system(sysId), warpSpeed));
 			if (travelTime >= target.timeToBest)

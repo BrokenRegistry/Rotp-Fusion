@@ -582,6 +582,7 @@
 
 ### Fixes:
 
+- Fixed a bug that prevented the Governor from sending a colonization ship, quipped with the appropriate module, to a system where another colonization ship was already in orbit but unable to colonize it due to an insufficient level.
 - Fixed an issue where symmetric spiral galaxies were sometimes too expansive.
 - Fixed an issue that could occasionally (though rarely) prevent the generation of symmetric galaxies.
 - Fixed an issue that could occasionally (though rarely) prevent the generation of random galaxies.

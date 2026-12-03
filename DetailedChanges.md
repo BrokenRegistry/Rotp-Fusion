@@ -2,6 +2,9 @@
 
 ## What's New
 
+26-12-03 (BR)
+- Fixed a bug that prevented the Governor from sending a colonization ship, quipped with the appropriate module, to a system where another colonization ship was already in orbit but unable to colonize it due to an insufficient level.
+
 26-12-02 (BR)
 - Galaxy generation now takes place in a dedicated thread; this allows you to observe the creation process in real time and adjust parameters if the process proves too lengthy.
 - Optimized the empire connection process, including the addition of stars and pathfinding.
