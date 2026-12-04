@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package rotp.model.galaxy;
+package rotp.model.galaxy.shapes;
 
 import java.awt.Shape;
 import java.awt.geom.Area;
@@ -26,12 +26,12 @@ import rotp.model.game.IGalaxyOptions.IShapeOption;
 import rotp.model.game.IGalaxyOptions.ShapeOptionList;
 import rotp.model.game.IGameOptions;
 
-final class GalaxyEllipticalShape extends GalaxyShape {
+public final class GalaxyEllipticalShape extends GalaxyShape {
 	private static final long serialVersionUID = 1L;
 	private static final String SYMMETRIC	= "SETUP_ELLIPSE_SYMMETRIC";
 	private	static final String SHORT_NAME	= "ELLIPSE";
 	private	static final String BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			static final String NAME		= UI_KEY + BASE_NAME;
+			public static final String NAME		= UI_KEY + BASE_NAME;
 	private	static final int DEFAULT_OPT_1	= 2;
 	private	static final int DEFAULT_OPT_2	= 0;
 	private static ShapeOptionList param1;
@@ -81,7 +81,7 @@ final class GalaxyEllipticalShape extends GalaxyShape {
 	private double minRandRay = 0.0; // relative limit Stars ray
 	private double randomOrientation;
 
-	GalaxyEllipticalShape(IGameOptions options, boolean[] rndOpt)	{ super(options, rndOpt); }
+	public GalaxyEllipticalShape(IGameOptions options, boolean[] rndOpt)	{ super(options, rndOpt); }
     // BR: for symmetric galaxy
     private CtrPoint getRandomSymmetric(double minRay) {
     	double ray   = galaxyRay() * Math.sqrt(randX.nextDouble(minRay, 1));

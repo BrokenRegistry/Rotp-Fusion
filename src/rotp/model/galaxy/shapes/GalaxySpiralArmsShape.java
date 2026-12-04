@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package rotp.model.galaxy;
+package rotp.model.galaxy.shapes;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -24,12 +24,12 @@ import rotp.model.game.IGalaxyOptions.ShapeOptionList;
 import rotp.model.game.IGameOptions;
 
 // modnar: custom map shape, Spiral Arms
-final class GalaxySpiralArmsShape extends GalaxyShape {
+public final class GalaxySpiralArmsShape extends GalaxyShape {
 	private static final long serialVersionUID = 1L;
 	private static final String SYMMETRIC	= "SETUP_SPIRALARMS_SYMMETRIC"; 
 	private	static final String SHORT_NAME	= "SPIRALARMS";
 	private	static final String BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			static final String NAME		= UI_KEY + BASE_NAME;
+			public static final String NAME		= UI_KEY + BASE_NAME;
 	private	static final int DEFAULT_OPT_1	= 3;
 	private	static final int DEFAULT_OPT_2	= 0;
 	private static ShapeOptionList param1;
@@ -72,7 +72,7 @@ final class GalaxySpiralArmsShape extends GalaxyShape {
     private double randomOrientation;
     private float adjust_density = 1.0f;
 	// \BR:
-	GalaxySpiralArmsShape(IGameOptions options, boolean[] rndOpt)	{ super(options, rndOpt); }
+	public GalaxySpiralArmsShape(IGameOptions options, boolean[] rndOpt)	{ super(options, rndOpt); }
 	// BR: for symmetric galaxy
     private CtrPoint getRandomSymmetric() {
 		double armRad   = Math.min(this.armRadius, twoPI * galaxyRay() / numEmpires());
@@ -84,7 +84,7 @@ final class GalaxySpiralArmsShape extends GalaxyShape {
 		return new CtrPoint(radiusSelect).rotate(phi + randomOrientation).shift(arm);
     }
     @Override protected float minEmpireFactor() { return 4f; }
-	@Override public CtrPoint getValidRandomSymmetric() {
+	@Override public CtrPoint getValidRandomSymmetric() throws InterruptedException {
 		CtrPoint pt = getRandomSymmetric();
 		while (!valid(pt.get()))
 			pt = getRandomSymmetric();

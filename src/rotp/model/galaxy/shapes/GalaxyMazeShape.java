@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package rotp.model.galaxy;
+package rotp.model.galaxy.shapes;
 
 import java.awt.Shape;
 import java.awt.geom.Area;
@@ -28,11 +28,11 @@ import rotp.model.game.IGalaxyOptions.ShapeOptionList;
 import rotp.model.game.IGameOptions;
 
 // modnar: custom map shape, Maze
-final class GalaxyMazeShape extends GalaxyShape {
+public final class GalaxyMazeShape extends GalaxyShape {
 	private static final long serialVersionUID = 1L;
 	private	static final String SHORT_NAME	= "MAZE";
 	private	static final String BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			static final String NAME		= UI_KEY + BASE_NAME;
+			public static final String NAME		= UI_KEY + BASE_NAME;
 	private	static final int DEFAULT_OPT_1	= 0;
 	private static ShapeOptionList param1;
 
@@ -54,7 +54,7 @@ final class GalaxyMazeShape extends GalaxyShape {
 	private Shape block;
 	private Area totalArea, blockArea;
 
-	GalaxyMazeShape(IGameOptions options, boolean[] rndOpt)	{ super(options, rndOpt); }
+	public GalaxyMazeShape(IGameOptions options, boolean[] rndOpt)	{ super(options, rndOpt); }
 
 	@Override public IShapeOption<?> paramOption1()	{ return param1(); }
 	@Override public List<String> options1()		{ return param1().getOptions(); }

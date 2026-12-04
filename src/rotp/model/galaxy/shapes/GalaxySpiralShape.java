@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package rotp.model.galaxy;
+package rotp.model.galaxy.shapes;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -23,12 +23,12 @@ import rotp.model.game.IGalaxyOptions.IShapeOption;
 import rotp.model.game.IGalaxyOptions.ShapeOptionList;
 import rotp.model.game.IGameOptions;
 
-final class GalaxySpiralShape extends GalaxyShape {
+public final class GalaxySpiralShape extends GalaxyShape {
 	private static final long serialVersionUID = 1L;
 	private static final String SYMMETRIC	= "SETUP_SPIRAL_SYMMETRIC";
 	private	static final String SHORT_NAME	= "SPIRAL";
 	private	static final String BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			static final String NAME		= UI_KEY + BASE_NAME;
+			public static final String NAME		= UI_KEY + BASE_NAME;
 	private	static final int DEFAULT_OPT_1	= 2;
 	private	static final int DEFAULT_OPT_2	= 3;
 	private static ShapeOptionList param1;
@@ -81,7 +81,7 @@ final class GalaxySpiralShape extends GalaxyShape {
     private double minRandRay = 0.0; // relative limit Stars ray
     private double randomOrientation;
 
-	GalaxySpiralShape(IGameOptions options, boolean[] rndOpt)	{ super(options, rndOpt); }
+	public GalaxySpiralShape(IGameOptions options, boolean[] rndOpt)	{ super(options, rndOpt); }
 
 	// BR: for symmetric galaxy
     private CtrPoint getRandomSymmetric(double minRay) {
@@ -93,7 +93,7 @@ final class GalaxySpiralShape extends GalaxyShape {
         double angle = armOffset + ray * rotationFactor;
 		return new CtrPoint(ray * galaxyRay()).rotate(angle + randomOrientation);
     }
-    @Override public CtrPoint getValidRandomSymmetric() {
+    @Override public CtrPoint getValidRandomSymmetric() throws InterruptedException {
 		CtrPoint pt = getRandomSymmetric(minRandRay);
 		while (!valid(pt.get()))
 			pt = getRandomSymmetric(minRandRay);

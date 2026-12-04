@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package rotp.model.galaxy;
+package rotp.model.galaxy.shapes;
 
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
@@ -57,11 +57,11 @@ class ShapeOptionFile extends ShapeOptionString {
 	}
 }
 
-final class GalaxyBitmapShape extends GalaxyShape {
+public final class GalaxyBitmapShape extends GalaxyShape {
 	private static final long serialVersionUID = 1L;
 	private	static final String SHORT_NAME	= "BITMAP";
 	private	static final String BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			static final String NAME		= UI_KEY + BASE_NAME;
+			public static final String NAME		= UI_KEY + BASE_NAME;
 	private	static final int DEFAULT_OPT_1	= 0;
 	private	static final int DEFAULT_OPT_2	= 0;
 	private	static final String DEFAULT_OPT_3 = "";
@@ -145,7 +145,7 @@ final class GalaxyBitmapShape extends GalaxyShape {
 	private boolean isSum, isInverted, isColor, isAdvanced, isMask;
 	private boolean isSharp;
 
-	GalaxyBitmapShape(IGameOptions options, boolean[] rndOpt)	{ super(options, rndOpt); }
+	public GalaxyBitmapShape(IGameOptions options, boolean[] rndOpt)	{ super(options, rndOpt); }
 
 	@Override public IShapeOption<?> paramOption1()	{ return param1(); }
 	@Override public IShapeOption<?> paramOption2()	{ return param2(); }

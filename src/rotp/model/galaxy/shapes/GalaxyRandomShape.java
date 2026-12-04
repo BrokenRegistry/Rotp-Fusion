@@ -13,23 +13,25 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package rotp.model.galaxy;
+package rotp.model.galaxy.shapes;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import rotp.model.galaxy.AllShapes;
+import rotp.model.galaxy.Nebula;
 import rotp.model.game.IGalaxyOptions.IShapeOption;
 import rotp.model.game.IGalaxyOptions.ListShapeParam;
 import rotp.model.game.IGalaxyOptions.ShapeOptionList;
 import rotp.model.game.IGameOptions;
 
 // modnar: custom map shape, Spiral Arms
-final class GalaxyRandomShape extends GalaxyShape {
+public final class GalaxyRandomShape extends GalaxyShape {
 	private static final long serialVersionUID = 1L;
 	private	static final String SHORT_NAME	= "RANDOMIZED";
 	private	static final String BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			static final String NAME		= UI_KEY + BASE_NAME;
+			public static final String NAME		= UI_KEY + BASE_NAME;
 	public	static final String REAL_SHAPES			= UI_KEY + SHORT_NAME + "_REAL_SHAPES";
 	public	static final String IMAGINARY_SHAPES	= UI_KEY + SHORT_NAME + "_IMAGINARY_SHAPES";
 	public	static final String COMPLEX_SHAPES		= UI_KEY + SHORT_NAME + "_COMPLEX_SHAPES";
@@ -74,7 +76,7 @@ final class GalaxyRandomShape extends GalaxyShape {
 	}
 	private GalaxyShape finalShape;
 
-	GalaxyRandomShape(IGameOptions options, boolean[] rndOpt)	{
+	public GalaxyRandomShape(IGameOptions options, boolean[] rndOpt)	{
 		super(options, rndOpt);
 		if (options == null)
 			return; // BR: used to create empty shape to query shape info
@@ -99,21 +101,21 @@ final class GalaxyRandomShape extends GalaxyShape {
 	@Override public GalaxyShape get()			{ return this; }
 	@Override public float maxScaleAdj()		{ return finalShape.maxScaleAdj(); }
 	@Override public void init(int n)			{ finalShape.init(n); }
-	@Override void fullGenerate()				{
+	@Override public void generateFinal()		{
 		init0();
 		newRandomizedShape();
-		finalShape.fullGenerate();
+		finalShape.generateFinal();
 	}
-	@Override public void quickGenerate()		{
+	@Override public void generatePreview()		{
 		init0();
 		newRandomizedShape();
-		finalShape.quickGenerate();
+		finalShape.generatePreview();
 	}
 
 	@Override public int width()				{ return finalShape.width(); }
 	@Override public int height()				{ return finalShape.height(); }
-	@Override protected boolean fullyInit()		{ return finalShape.fullyInit(); }
-	@Override protected void initFinalOption1()	{
+//	@Override protected boolean fullyInit()		{ return finalShape.fullyInit(); }
+	@Override void initFinalOption1()	{
 		if (finalShape==null) {
 			finalOption1 = getOption1();
 			option1 = max(0, options1().indexOf(finalOption1));
@@ -121,7 +123,7 @@ final class GalaxyRandomShape extends GalaxyShape {
 		else
 			finalShape.initFinalOption1();
 	}
-	@Override protected void initFinalOption2()	{
+	@Override void initFinalOption2()	{
 		if (finalShape==null) {
 			finalOption2 = getOption2();
 			option2 = max(0, options2().indexOf(finalOption2));
@@ -145,44 +147,44 @@ final class GalaxyRandomShape extends GalaxyShape {
 		else
 			finalShape.initFinalOption2();
 	}
-	@Override protected void initFinalOption3()	{
+	@Override void initFinalOption3()	{
 		if (finalShape==null)
 			super.initFinalOption3();
 		else
 			finalShape.initFinalOption3();
 	}
-	@Override protected void initFinalOption4()	{
+	@Override void initFinalOption4()	{
 		if (finalShape==null)
 			super.initFinalOption4();
 		else
 			finalShape.initFinalOption4();
 	}
+	@Override boolean valid(StarPt p) throws InterruptedException	{ return finalShape.valid(p); }
+	@Override CtrPoint getValidRandomSymmetric() throws InterruptedException	{ return finalShape.getValidRandomSymmetric(); }
 	@Override public ListShapeParam paramList()	{ return super.paramList(); }
 	@Override public String getOption1()		{ return super.getOption1(); }
 	@Override public String getOption2()		{ return super.getOption2(); }
 	@Override public String getOption3()		{ return super.getOption3(); }
 	@Override public String getOption4()		{ return super.getOption4(); }
 	@Override public String getState()			{ return super.getState(); }
-	@Override protected boolean valid(StarPt p)	{ return finalShape.valid(p); }
-	@Override protected void clean()			{ finalShape.clean(); }
+	@Override void clean()						{ finalShape.clean(); }
 	@Override float settingsFactor(float shF)	{ return finalShape.settingsFactor(shF); }
 	@Override float densitySizeFactor()			{ return finalShape.densitySizeFactor(); }
 	@Override float minEmpireFactor()			{ return finalShape.minEmpireFactor(); }
 	@Override float adjustedSizeFactor()		{ return finalShape.adjustedSizeFactor(); }
 	@Override boolean allowExtendedPreview()	{ return finalShape.allowExtendedPreview(); }
-	@Override boolean isSymmetric()				{ return finalShape.isSymmetric(); }
+	@Override public boolean isSymmetric()		{ return finalShape.isSymmetric(); }
 	@Override boolean isCircularSymmetric()		{ return finalShape.isCircularSymmetric(); }
 	@Override boolean isRectangulatSymmetric()	{ return finalShape.isRectangulatSymmetric(); }
 	@Override CtrPoint getPlayerSymmetricHomeWorld()	{ return finalShape.getPlayerSymmetricHomeWorld(); }
-	@Override CtrPoint getValidRandomSymmetric()		{ return finalShape.getValidRandomSymmetric(); }
 	@Override public int numCompanionWorld()			{ return finalShape.numCompanionWorld(); }
-	@Override int numberStarSystems()					{ return finalShape.numberStarSystems(); }
-	@Override int numberFillerSystems()					{ return finalShape.numberFillerSystems(); }
+	@Override public int numberStarSystems()			{ return finalShape.numberStarSystems(); }
+	@Override public int numberFillerSystems()			{ return finalShape.numberFillerSystems(); }
 	@Override public int nominalSystemNumber()			{ return finalShape.nominalSystemNumber(); }
 	@Override public int neighborhoodsSize()			{ return finalShape.neighborhoodsSize(); }
 	@Override public int finalSystemNumber()			{ return finalShape.finalSystemNumber(); }
 	@Override public int numEmpires()					{ return finalShape.numEmpires(); }
-	@Override int totalStarSystems()					{ return finalShape.totalStarSystems(); }
+	@Override public int totalStarSystems()				{ return finalShape.totalStarSystems(); }
 	@Override public List<EmpireSystem> empireSystems()	{ return finalShape.empireSystems(); }
 	@Override public StarPt getCompanion(int eId, int cId)	{ return finalShape.getCompanion(eId, cId); }
 	@Override public StarPt coords(int n)				{ return finalShape.coords(n); }
@@ -190,12 +192,12 @@ final class GalaxyRandomShape extends GalaxyShape {
 	@Override public List<StarPt> linkingSystems()		{ return finalShape.linkingSystems(); }
 	@Override public List<StarPt> routeSystems()		{ return finalShape.routeSystems(); }
 	@Override public float empireBuffer()				{ return finalShape.empireBuffer(); }
-	@Override public void createNebulas(List<Nebula> n)	{ finalShape.createNebulas(n); }
-	@Override protected int galaxyWidthLY()				{ return finalShape.galaxyWidthLY(); }
-	@Override protected int galaxyHeightLY()			{ return finalShape.galaxyHeightLY(); }
+	@Override public void createNebulas(List<Nebula> n)	{ finalShape.createNebulas(n); }	//
+	@Override int galaxyWidthLY()						{ return finalShape.galaxyWidthLY(); }	//
+	@Override int galaxyHeightLY()						{ return finalShape.galaxyHeightLY(); }	//
 	@Override public void setRandom(StarPt pt)			{ finalShape.setRandom(pt); }
 	@Override void setSpecific(StarPt p)				{ finalShape.setSpecific(p); }
-	@Override protected float sizeFactor(String size)	{ return finalShape.sizeFactor(size); }
+	@Override protected float sizeFactor(String size)	{ return finalShape.sizeFactor(size); }	//
 	@Override public boolean isValid()					{ return finalShape.isValid(); }
-	@Override protected double starDist(StarPt p0, StarPt p1)	{ return finalShape.starDist(p0, p1); }
+	@Override double starDist(StarPt p0, StarPt p1)		{ return finalShape.starDist(p0, p1); }
 }

@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package rotp.model.galaxy;
+package rotp.model.galaxy.shapes;
 
 import java.awt.Point;
 import java.io.Serializable;
@@ -32,6 +32,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import rotp.Rotp;
+import rotp.model.galaxy.Nebula;
 import rotp.model.game.IBaseOptsTools;
 import rotp.model.game.IGalaxyOptions;
 import rotp.model.game.IGalaxyOptions.IShapeOption;
@@ -50,8 +51,8 @@ public abstract class GalaxyShape implements Base, Serializable {
 	private static final float absMinEmpireBuffer = 3.8f;
 	private static final int   MaxPreviewSystems  = 5000;
 
-	private static final String SHAPE_STATE_VALID		= "SHAPE_STATE_VALID";
-	private static final String STEP_INTERRUPTED		= "SHAPE_STEP_INTERRUPTED";
+//	private static final String SHAPE_STATE_VALID		= "SHAPE_STATE_VALID";
+//	private static final String STEP_INTERRUPTED		= "SHAPE_STEP_INTERRUPTED";
 	private static final String STEP_INITIALIZATION		= "SHAPE_STEP_INITIALIZATION";
 	private static final String STEP_PLACE_EMPIRE		= "SHAPE_STEP_PLACE_EMPIRE";
 	private static final String STEP_PLACE_UNCOLONIZED	= "SHAPE_STEP_PLACE_UNCOLONIZED";
@@ -64,10 +65,10 @@ public abstract class GalaxyShape implements Base, Serializable {
 	private static final String SHAPE_FAILED_ROUTES		= "SHAPE_STATE_FAILED_ROUTES";
 	private static final String SHAPE_FAILED_CONNECT	= "SHAPE_STATE_FAILED_CONNECT";
 
-	protected static final String RANDOM_OPTION   = "SETUP_RANDOM_OPTION";
-	protected static final String UI_KEY		  = IBaseOptsTools.BASE_UI;
-	protected static final String ROOT_NAME		  = "GALAXY_SHAPE_";
-	protected static final double twoPI = Math.PI * 2.0; // BR:
+	static final String RANDOM_OPTION	= "SETUP_RANDOM_OPTION";
+	static final String UI_KEY			= IBaseOptsTools.BASE_UI;
+	static final String ROOT_NAME		= "GALAXY_SHAPE_";
+	static final double twoPI		= Math.PI * 2.0; // BR:
 
 	private static boolean generating	= false;
 	private static boolean isValid		= false;
@@ -84,8 +85,12 @@ public abstract class GalaxyShape implements Base, Serializable {
 	public static boolean generating()	{ return generating; }
 	public static void stopGenerating()	{ proceed = false; }
 
+	private static float cx; // Width galaxy center
+	private static float cy; // Height galaxy center
 	private static float orionBuffer = 10;
-	protected static float empireBuffer = 8;
+	static float empireBuffer = 8;
+	static float sysBuffer = 1.9f;
+
 	private final List<StarPt> systems = new ArrayList<>();
 	private final List<StarPt> linkingSystems = new ArrayList<>();
 	private final List<StarPt> routeSystems = new ArrayList<>();
@@ -93,7 +98,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 	private int numCompanions;
 	private ShapeRegion[][] regions;
 	private int regionScale = 16;
-	protected int fullWidth, fullHeight, width, height;
+	int fullWidth, fullHeight, width, height;
 	int maxStars = 0;
 	private int fillerStars = 0;
 	private int totalStars = 0;
@@ -107,18 +112,15 @@ public abstract class GalaxyShape implements Base, Serializable {
 	IGameOptions opts;
 
 	// BR: added for symmetric galaxy
-	private static float cx; // Width galaxy center
-	private static float cy; // Height galaxy center
-	protected float sysBuffer = 1.9f;
 	private float fillerBuffer = sysBuffer;
 	private float fillerBufferFactor = 1f;
 	private float maxPreviewFactor = 1f;
 	private int numEmpires;
 	private int numOpponents;
-	protected Rand randRnd = new Rand(rng().nextLong()); // For random option selection purpose
-	protected Rand rand	 = new Rand(randRnd.nextLong()); // For other than location purpose
-	protected Rand randX = new Rand(randRnd.nextLong()); // For X and R
-	protected Rand randY = new Rand(randRnd.nextLong()); // for Y and Angle
+	Rand randRnd= new Rand(rng().nextLong()); // For random option selection purpose
+	Rand rand	= new Rand(randRnd.nextLong()); // For other than location purpose
+	Rand randX	= new Rand(randRnd.nextLong()); // For X and R
+	Rand randY	= new Rand(randRnd.nextLong()); // for Y and Angle
 	private long tm0; // for timing computation
 	// \BR
 
@@ -127,11 +129,11 @@ public abstract class GalaxyShape implements Base, Serializable {
 	private int loopReserve		= 0;
 	private int homeStarNum		= 3;
 
-	protected int nominalSystemNumber; // BR: Original value, Without the fillers
-	protected int indexWorld;
-	protected String finalOption1, finalOption2, finalOption3, finalOption4;
-	protected int option1, option2, option3, option4;
-	protected boolean[] randomizeShapeOptions;
+	int nominalSystemNumber; // BR: Original value, Without the fillers
+	int indexWorld;
+	String finalOption1, finalOption2, finalOption3, finalOption4;
+	int option1, option2, option3, option4;
+	boolean[] randomizeShapeOptions;
 	private boolean isSymmetric;
 	private boolean looseLimits;
 	private float maxDistanceToConnectEmpires;
@@ -141,8 +143,8 @@ public abstract class GalaxyShape implements Base, Serializable {
 	private boolean removeExcessLinks;
 	private Thread preview;
 
-	protected abstract String name();
-	protected abstract GalaxyShape get();
+	abstract String name();
+	abstract GalaxyShape get();
 	GalaxyShape (IGameOptions options, boolean[] rndOpt) {
 		if (options == null)
 			return; // BR: used to create empty shape to query shape info
@@ -152,7 +154,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 		else
 			randomizeShapeOptions = rndOpt;
 	}
-	protected void init0() {
+	void init0() {
 		randRnd = new Rand(IGalaxyOptions.galaxyRandSource.get());
 		rand	= randRnd;
 		randX	= randRnd;
@@ -191,7 +193,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 		failedConnect = false;
 		failedRoutes = false;
 	}
-	protected void initFinalOption1()	{
+	void initFinalOption1()	{
 		finalOption1 = getOption1();
 		if (RANDOM_OPTION.equals(finalOption1) || randomizeShapeOptions[0]) {
 			List<String> optionList = new ArrayList<>(options1());
@@ -200,7 +202,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 		}
 		option1 = max(0, options1().indexOf(finalOption1));
 	}
-	protected void initFinalOption2()	{
+	void initFinalOption2()	{
 		finalOption2 = getOption2();
 		if (RANDOM_OPTION.equals(finalOption2) || randomizeShapeOptions[1]) {
 			List<String> optionList = new ArrayList<>(options2());
@@ -209,10 +211,10 @@ public abstract class GalaxyShape implements Base, Serializable {
 		}
 		option2 = max(0, options2().indexOf(finalOption2));
 	}
-	protected void initFinalOption3()	{ finalOption3 = getOption3(); }
-	protected void initFinalOption4()	{ finalOption4 = getOption4(); }
-	protected boolean fullyInit()		{ return fullyInit; }
-	protected double starDist(StarPt p0, StarPt p1)	{
+	void initFinalOption3()	{ finalOption3 = getOption3(); }
+	void initFinalOption4()	{ finalOption4 = getOption4(); }
+	boolean fullyInit()		{ return fullyInit; }
+	double starDist(StarPt p0, StarPt p1)	{
 		final float dx = p1.x - p0.x;
 		final float dy = p1.y - p0.y;
 		return Math.sqrt(dx*dx + dy*dy);
@@ -245,7 +247,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 		}
 	}
 	public boolean hasFailed()	{ return failedConnect || failedRoutes; }
-	void registerOptions(Map<String, ListShapeParam> shapesMap)	{
+	public void registerOptions(Map<String, ListShapeParam> shapesMap)	{
 		shapesMap.put(name(), new ListShapeParam(paramList()));
 	}
 	public int nominalSystemNumber()	{ return nominalSystemNumber; }
@@ -299,9 +301,9 @@ public abstract class GalaxyShape implements Base, Serializable {
 	private boolean removeExcessLinks()			{ return removeExcessLinks; }
 
 	// ========== abstract and overridable methods ==========
-	protected abstract int galaxyWidthLY();
-	protected abstract int galaxyHeightLY();
-	protected abstract float sizeFactor(String size);
+	abstract int galaxyWidthLY();
+	abstract int galaxyHeightLY();
+	abstract float sizeFactor(String size);
 	private void getPointFromRandomStarSystem(StarPt pt) {
 		final int numSysPerEmpire	 = empSystems.get(0).numSystems();
 		int numEmpireSystems = numEmpires * numSysPerEmpire;
@@ -325,13 +327,13 @@ public abstract class GalaxyShape implements Base, Serializable {
 			pt.y = p.y;
 		}
 	}
-	protected int numEmpires()	{return numEmpires; }
-	protected void setRandom(StarPt pt)	{
+	public int numEmpires()	{return numEmpires; }
+	void setRandom(StarPt pt)	{
 		int edgeBuffer = galaxyEdgeBuffer();
 		pt.x = edgeBuffer + (fullWidth  - 2*edgeBuffer) * randX.nextFloat();
 		pt.y = edgeBuffer + (fullHeight - 2*edgeBuffer) * randY.nextFloat();
 	}
-	protected boolean valid(StarPt p)	{
+	boolean valid(StarPt p) throws InterruptedException	{
 		checkForInterruption();
 		if (p == null)
 			return false;
@@ -340,7 +342,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 		if (p.y > fullHeight)	return false;
 		return true;
 	}
-	protected void clean() {} // To remove big temporary data;
+	void clean()	{} // To remove big temporary data;
 	float settingsFactor(float shapeFactor)	{
 		// shapeFactor is not used yet
 		final float adjDensity = densitySizeFactor();
@@ -354,7 +356,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 		return max(1, .5f * empFactor);
 	}
 	float densitySizeFactor()	{ return opts.densitySizeFactor(); }
-/*    protected float densitySizeFactor() {
+/*    float densitySizeFactor() {
         float adj = 1.0f;
         switch (opts.selectedStarDensityOption()) {
             case IGameOptions.STAR_DENSITY_LOWEST:  adj = 1.3f; break;
@@ -371,22 +373,22 @@ public abstract class GalaxyShape implements Base, Serializable {
 	void	setSpecific(StarPt pt)	{ setRandom(pt); }
 	float	minEmpireFactor()		{ return 3f; }
 	boolean allowExtendedPreview()	{ return true; }
-	boolean isSymmetric()			{ return isSymmetric; }
+	public boolean isSymmetric()	{ return isSymmetric; }
 	boolean isCircularSymmetric()	{ return isSymmetric; }
 	boolean isRectangulatSymmetric()		{ return false; }
 	CtrPoint getPlayerSymmetricHomeWorld()	{ return null; }
-	CtrPoint getValidRandomSymmetric()		{ return null; }
-	private CtrPoint[] getOtherSymmetricSystems(CtrPoint src) {
-		return null; // if relevant, this method should be overridden
+	CtrPoint getValidRandomSymmetric() throws InterruptedException	{ return null; }
+	private CtrPoint[] getOtherSymmetricSystems(CtrPoint src)	{
+		return null; // if relevant, this method should be overridden... None yet
 	}
 	// BR: ========== Getter Methods ==========
 	//
 	public int numCompanionWorld()	{ return numCompanions; }
-	int numberStarSystems()			{ return num; }
-	int numberFillerSystems()		{ return numFiller; }
+	public int numberStarSystems()			{ return num; }
+	public int numberFillerSystems()		{ return numFiller; }
 	// modnar: add option to start game with additional colonies
 	// modnar: these colonies are in addition to number of stars chosen in galaxy
-	int totalStarSystems()			{ return num + homeStars + opts.selectedCompanionWorlds()*numEmpires(); }
+	public int totalStarSystems()			{ return num + homeStars + opts.selectedCompanionWorlds()*numEmpires(); }
 	public List<EmpireSystem> empireSystems()	{ return empSystems; }
 	float adjustedSizeFactor()		{ // BR: to converge more quickly
 		final float factor = sizeFactor(opts.selectedGalaxySize());
@@ -425,8 +427,8 @@ public abstract class GalaxyShape implements Base, Serializable {
 		else
 			return getOtherSymmetricSystems(src);
 	}
-	protected double galaxyRay()	{ return cx - galaxyEdgeBuffer(); }
-	private boolean generateSymmetric(boolean full) {
+	double galaxyRay()	{ return cx - galaxyEdgeBuffer(); }
+	private boolean generateSymmetric(boolean full) throws InterruptedException {
 		final int num1 = opts.firstRingSystemNumber();
 		final int num2 = opts.secondRingSystemNumber();
 		genAttempt    = 0;
@@ -537,7 +539,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 		log("Galaxy generation: "+(tm1-tm0)+"ms  Regions: " + usingRegions+"  Attempts: ", str(attempts[0]), "/", str(attempts[1]), "  stars:", str(num), "/", str(maxStars));
 		return true;
 	}
-	private int[] addUncolonizedSystemsSymmetric() {
+	private int[] addUncolonizedSystemsSymmetric() throws InterruptedException {
 		final int maxAttempts = maxStars * 10;
 		// we've already generated 3(or more) stars for every empire so reduce their
 		// total from the count of remaining stars to create ("too many stars" bug)
@@ -610,7 +612,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 		final float spreadBuffer	= vanillaBuffer * opts.selectedEmpireSpreadingFactor();
 		return max(spreadBuffer, absMinEmpireBuffer);
 	}
-	protected void singleInit(boolean full) {
+	void singleInit(boolean full)	{
 		if (full)
 			maxStars = nominalSystemNumber();
 		else
@@ -640,7 +642,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 		fullyInit = false;
 		init(min((int)(MaxPreviewSystems/maxPreviewFactor), nominalSystemNumber));
 	}
-	protected void init(int numStars) {
+	void init(int numStars)	{
 		// System.out.println("========== GalaxyShape.init(): genAttempt = " + genAttempt);
 		numCompanions = opts.signedCompanionWorlds();
 		num = 0;
@@ -673,7 +675,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 			}
 		}
 	}
-	protected void initWidthHeight() {
+	void initWidthHeight() {
 		width  = galaxyWidthLY();
 		height = galaxyHeightLY();
 		fullWidth  = width  + (2 * galaxyEdgeBuffer());
@@ -699,16 +701,17 @@ public abstract class GalaxyShape implements Base, Serializable {
 			System.out.println("waitForMyTurn() was temporary blocked");
 		proceed = true;
 	}
-	void fullGenerate() {
+	public void generateFinal()	{
 		waitForMyTurn();
 		maxEmpireTentative = 500;
 		generating = true;
 		isValid = false;
-		isValid = generateValid(true);
+		try { isValid = generateValid(true); }
+		catch (InterruptedException e)	{ exception(e); }
 		clean();
 		generating = false;
 	}
-	public void quickGenerate() {
+	public void generatePreview()	{
 		waitForMyTurn();
 		maxEmpireTentative = 500;
 		generating = true;
@@ -718,11 +721,11 @@ public abstract class GalaxyShape implements Base, Serializable {
 		preview = new Thread(generatePreview(full));
 		preview.start();
 	}
-	private boolean checkForInterruption()	{
+	private boolean checkForInterruption() throws InterruptedException	{
 		if (proceed)
 			return true;
 		else
-			throw new RuntimeException(STEP_INTERRUPTED);
+			throw new InterruptedException();
 	}
 	private Runnable generatePreview(boolean full)	{
 		return () -> {
@@ -732,7 +735,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 				clean();
 				generating = false;
 			}
-			catch(Exception e) {
+			catch(InterruptedException e) {
 				clean();
 				generating = false;
 				// System.out.println("Runnable generatePreview catch(Exception e)");
@@ -766,7 +769,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 //				);
 		return growthFactor;
 	}
-	private boolean generateValid(boolean full) {
+	private boolean generateValid(boolean full) throws InterruptedException {
 		init0();
 		if (generate(full)) {
 			// System.out.println("generateValid(" + full + ") " + genAttempt + " attempts");
@@ -786,7 +789,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 //		clean();
 		return false;
 	}
-	private boolean generate(boolean full) {
+	private boolean generate(boolean full) throws InterruptedException {
 		singleInit(full);
 		if (isSymmetric())
 			return generateSymmetric(full);
@@ -838,7 +841,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 		log("Galaxy generation: "+(tm1-tm0)+"ms  Regions: " + usingRegions+"  Attempts: ", str(attempts[0]), "/", str(attempts[1]), "  stars:", str(num), "/", str(maxStars));
 		return true;
 	}
-	protected int galaxyEdgeBuffer() {
+	int galaxyEdgeBuffer() {
 		final int minEdge =  opts.looseNeighborhood()? (int) opts.secondRingRadius() : 1;
 		switch(opts.selectedGalaxySize()) {
 			case IGameOptions.SIZE_MICRO:	  return max(minEdge, 1);
@@ -862,7 +865,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 		}
 		return GALAXY_EDGE_BUFFER;
 	}
-	private StarPt addOrion() {
+	private StarPt addOrion() throws InterruptedException {
 		indexWorld = 0; // modnar: explicitly set indexWorld=0 for orion
 		StarPt pt = findSpecificValidLocation(); // modnar: specific placement for orion location
 		if (pt == null)
@@ -878,7 +881,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 			companionWorlds[i] = new CompanionWorld(empSystems.get(i), numCompanions);
 		}
 	}
-	private int[] addUncolonizedSystems() {
+	private int[] addUncolonizedSystems() throws InterruptedException {
 		currentStep = STEP_PLACE_UNCOLONIZED;
 		final int maxAttempts = maxStars * 10;
 
@@ -916,7 +919,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 		//                    + (float)attempts/maxStars);
 		return new int[] {attempts, fillerAttempts};
 	}
-	private StarPt findAnyValidLocation() {
+	private StarPt findAnyValidLocation() throws InterruptedException {
 		final StarPt p = new StarPt();
 		setRandom(p);
 		while (!valid(p))
@@ -924,7 +927,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 		return p;
 	}
 	// modnar: add specific placement of orion/homeworld locations
-	private StarPt findSpecificValidLocation() {
+	private StarPt findSpecificValidLocation() throws InterruptedException {
 		final StarPt p = new StarPt();
 		boolean valid = false;
 		//indexWorld++; // modnar: increment indexWorld for subsequent homeworld locations
@@ -944,7 +947,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 		}
 		return p;
 	}
-	private void addSystem(final StarPt pt) { // BR: changed to protected
+	private void addSystem(final StarPt pt)	{
 		if (num == 0) { // Orion: already stored in orionXY!
 			systems.add(pt);
 			num++;
@@ -1026,7 +1029,9 @@ public abstract class GalaxyShape implements Base, Serializable {
 			float size = nebSize;
 			boolean added = false;
 			while(!added) {
-				added = addNebula(size, nebulas);
+				try {
+					added = addNebula(size, nebulas);
+				} catch (InterruptedException e) {}
 				if (!added) {
 					size--;
 					added = size < 1;
@@ -1035,7 +1040,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 		}
 	}
 	// BR: may be used later for a preview
-	private boolean addNebula(float nebSize, List<Nebula> nebulas) {
+	private boolean addNebula(float nebSize, List<Nebula> nebulas) throws InterruptedException {
 		int numTentatives = opts.nebulaCallsBeforeShrink();
 		for (int i=0; i<numTentatives; i++) {
 			Nebula neb = tryAddNebula(nebSize, nebulas);
@@ -1046,7 +1051,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 		}
 		return false;
 	}
-	private Nebula tryAddNebula(float nebSize, List<Nebula> nebulas) {
+	private Nebula tryAddNebula(float nebSize, List<Nebula> nebulas) throws InterruptedException {
         // each nebula creates a buffered image for display
         // after we have created 5 nebulae, start cloning
         // existing nebulae (add their images) when making
@@ -1114,6 +1119,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 		private RouteFinder routeFinder;
 		private long startTime, lastTime;
 		private boolean showTime = false;
+		private final Map<Star, List<Star>> waitingPath = new HashMap<>();
 
 		private void showTime(String msg)	{
 			if (showTime) {
@@ -1130,7 +1136,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 			}
 		}
 
-		ConnectEmpire(final float maxDistance)	{
+		private ConnectEmpire(final float maxDistance) throws InterruptedException	{
 			currentStep = STEP_INIT_CONNECTIONS;
 			stars = new ArrayList<>();
 			linkStars = new StarSet();
@@ -1140,7 +1146,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 			maxSquareDist = maxDist * maxDist;
 			init();
 		}
-		private void init()	{ // Build Star List
+		private void init() throws InterruptedException	{ // Build Star List
 			showTime("Start Connect Empires Init");
 			id = 0;
 			minMissingEmpire = numEmpires;
@@ -1177,7 +1183,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 			firstLinkId = id;
 			showTime("End Connect Empires Init");
 		}
-		private void connectEmpire() {
+		private void connectEmpire() throws InterruptedException {
 			final double maxStep = maxDist;
 			final double minStep = sysBuffer;
 			final StarSet otherStars = new StarSet(stars);
@@ -1247,10 +1253,10 @@ public abstract class GalaxyShape implements Base, Serializable {
 			}
 		}
 		private final class CSPair {
-			CentralStar from, to;
-			float squareDist;
+			private CentralStar from, to;
+			private float squareDist;
 
-			CSPair(CentralStar from, CSList otherStars)	{
+			private CSPair(CentralStar from, CSList otherStars) throws InterruptedException	{
 				this.from = from;
 				squareDist = Float.MAX_VALUE;
 				for (CentralStar cs : otherStars) {
@@ -1265,8 +1271,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 				}
 			}
 		}
-		Map<Star, List<Star>> waitingPath = new HashMap<>();
-		private CSPair getNextPair(CSList routed, CSList toRoute)	{
+		private CSPair getNextPair(CSList routed, CSList toRoute) throws InterruptedException	{
 			// Get the closest to the last connected
 			CentralStar last = routed.get(0);
 			CentralStar nextStar = (CentralStar) new CSPair(last, toRoute).to;
@@ -1276,7 +1281,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 			toRoute.remove(nextStar);
 			return pair;
 		}
-		private void findRoutes(final List<CentralStar> centralStarList)	{
+		private void findRoutes(final List<CentralStar> centralStarList) throws InterruptedException	{
 			showTime("Start Find Routes");
 			currentStep = STEP_SEARCH_ROUTES;
 			routeSystems.clear();
@@ -1288,8 +1293,8 @@ public abstract class GalaxyShape implements Base, Serializable {
 			}
 
 			Graph graph = new Graph(nodes, connections);
-			Scorer nextNodeScorer = new NextNodeScorer();
-			Scorer targetScorer = new TargetScorer();
+			NextNodeScorer nextNodeScorer = new NextNodeScorer();
+			TargetScorer targetScorer = new TargetScorer();
 			routeFinder = new RouteFinder(graph, nextNodeScorer, targetScorer);
 
 			CSList toRoute = new CSList(centralStarList);
@@ -1329,7 +1334,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 			}
 			showTime("End Find Routes");
 		}
-		private boolean connectAllEmpires(List<CentralStar> clusterList, double minStep, double maxStep)	{
+		private boolean connectAllEmpires(List<CentralStar> clusterList, double minStep, double maxStep) throws InterruptedException	{
 			showTime("Start Connect All Empires");
 			currentStep = STEP_PLACE_CONNECTIONS;
 			remainingClusters = clusterList.size();
@@ -1353,7 +1358,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 			showTime("End Connect All Empires");
 			return clusterList.size() == 1;
 		}
-		private void connectAllStars(List<CentralStar> centralStars, StarSet otherStars, double minStep, double maxStep)	{
+		private void connectAllStars(List<CentralStar> centralStars, StarSet otherStars, double minStep, double maxStep) throws InterruptedException	{
 			showTime("Start Connect All Stars");
 			float toFar = 3 * empireBuffer * empireBuffer;
 			currentStep = STEP_CONNECT_ALL_STARS;
@@ -1415,7 +1420,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 			}
 			showTime("End Connect All Stars");
 		}
-		private boolean buildAllGroups(final List<CentralStar> centralStarList, double minStep, double maxStep)	{
+		private boolean buildAllGroups(final List<CentralStar> centralStarList, double minStep, double maxStep) throws InterruptedException	{
 			showTime("Start Build All Groups");
 			currentStep = STEP_PLACE_CONNECTIONS;
 			// Build and check that all central systems are connected
@@ -1436,7 +1441,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 			}
 			return connectAllEmpires(centralStarList, minStep, maxStep);
 		}
-		private void initCentralStars(final List<CentralStar> centralStarList, StarSet otherStars) {
+		private void initCentralStars(final List<CentralStar> centralStarList, StarSet otherStars) throws InterruptedException {
 			showTime("Start Init Central Stars");
 			currentStep = STEP_INIT_CONNECTIONS;
 			for (CentralStar homeStar : centralStarList) {
@@ -1445,7 +1450,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 			}
 			showTime("End Init Central Stars");
 		}
-		private void connectInrangeStars(final List<Star> starList)	{
+		private void connectInrangeStars(final List<Star> starList) throws InterruptedException	{
 			showTime("Start Compute All Distances");
 			currentStep = STEP_INIT_CONNECTIONS;
 			final int size = starList.size();
@@ -1462,12 +1467,12 @@ public abstract class GalaxyShape implements Base, Serializable {
 			Star from, to;
 			float squareDist;
 
-			StarPair(Star s1, StarSet otherStars)	{
+			StarPair(Star s1, StarSet otherStars) throws InterruptedException	{
 				from = s1;
 				setNearsetStar(otherStars);
 			}
 
-			private void setNearsetStar(StarSet otherStars)	{
+			private void setNearsetStar(StarSet otherStars) throws InterruptedException	{
 				squareDist = Float.MAX_VALUE;
 				for (Star s : otherStars) {
 					checkForInterruption();
@@ -1481,11 +1486,11 @@ public abstract class GalaxyShape implements Base, Serializable {
 				}
 				setId();
 			}
-			private void setInRange()	{
+			private void setInRange() throws InterruptedException	{
 				from.inRangeStars.add(to);
 				to.inRangeStars.add(from);
 			}
-			private void setId()	{
+			private void setId() throws InterruptedException	{
 				if (from == null || to==null) {
 					id = 0;
 					code = 0;
@@ -1511,7 +1516,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 			pt.x = (float) (ps.x + step * Math.cos(phi));
 			pt.y = (float) (ps.y + step * Math.sin(phi));
 		}
-		private double getValidNextStep(StarPt ps, StarPt pe, StarPt pt, double minStep, double maxStep)	{
+		private double getValidNextStep(StarPt ps, StarPt pe, StarPt pt, double minStep, double maxStep) throws InterruptedException	{
 			tryNextStep(ps, pe, pt, minStep, maxStep);
 			double dist = pt.distanceTo(pe);
 			int maxTry = 100;
@@ -1524,7 +1529,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 			}
 			return dist;
 		}
-		private StarSet getLinkingStarPoints(StarPair p, double minStep, double maxStep)	{
+		private StarSet getLinkingStarPoints(StarPair p, double minStep, double maxStep) throws InterruptedException	{
 			final StarSet newStars = new StarSet();
 			Star star = p.from;
 			double dist = Double.MAX_VALUE;
@@ -1548,7 +1553,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 			star.inRangeStars.add(p.to);
 			return newStars;
 		}
-		private StarSet getLinkingStarPoints(StarPair p, StarSet cluster, double minStep, double maxStep)	{
+		private StarSet getLinkingStarPoints(StarPair p, StarSet cluster, double minStep, double maxStep) throws InterruptedException	{
 			final StarSet newStars = new StarSet();
 			Star star = p.from;
 			double dist = Double.MAX_VALUE;
@@ -1574,11 +1579,10 @@ public abstract class GalaxyShape implements Base, Serializable {
 			star.inRangeStars.add(p.to);
 			return newStars;
 		}
-		private class CSList extends ArrayList<CentralStar> {
+		private class CSList extends ArrayList<CentralStar>	{
 			private static final long serialVersionUID = 1L;
-
-			public CSList()	{}
-			public CSList(List<CentralStar> src) { addAll(src); }
+			private CSList()	{}
+			private CSList(List<CentralStar> src)	{ addAll(src); }
 		}
 		private final class CentralStar extends Star {
 			final StarSet cluster = new StarSet();
@@ -1586,17 +1590,17 @@ public abstract class GalaxyShape implements Base, Serializable {
 			final PriorityQueue<StarPair> pq = new PriorityQueue<>(sqDistComp);
 			private final StarSet otherStars = new StarSet();
 
-			CentralStar(StarPt pt, int id)	{
+			private CentralStar(StarPt pt, int id)	{
 				super(pt, id);
 				cluster.add(this);
 			}
-			private void initQueue()	{
+			private void initQueue() throws InterruptedException	{
 				otherStars.addAll(stars);
 				otherStars.removeAll(cluster);
 				for (Star cs : cluster)
 					pq.offer(new StarPair(cs, otherStars));
 			}
-			private StarSet addCandidates(StarSet candidates)	{
+			private StarSet addCandidates(StarSet candidates) throws InterruptedException	{
 				checkForInterruption();
 				candidates = buildGroup(candidates);
 				candidates.removeAll(cluster);
@@ -1606,7 +1610,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 					pq.offer(new StarPair(s, otherStars));
 				return candidates;
 			}
-			private void connect(StarSet newStars, StarSet addedStars, StarPair pair)	{
+			private void connect(StarSet newStars, StarSet addedStars, StarPair pair) throws InterruptedException	{
 				linkStars.addAll(newStars);
 				newStars.add(pair.to);
 				newStars = addCandidates(newStars);
@@ -1617,7 +1621,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 				for (Star s : newStars)
 					pq.offer(new StarPair(s, otherStars));
 			}
-			private boolean connectOneStars(StarSet addedStars, double minStep, double maxStep)	{
+			private boolean connectOneStars(StarSet addedStars, double minStep, double maxStep) throws InterruptedException	{
 				// System.out.println("Connect One Star " + id);
 				// Search for connections
 				if (!addedStars.isEmpty()) {
@@ -1651,7 +1655,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 				}
 				return false;
 			}
-			private StarSet buildGroup(StarSet src)	{
+			private StarSet buildGroup(StarSet src) throws InterruptedException	{
 				StarSet group = new StarSet(src);
 				StarSet prevGroup = new StarSet();
 				StarSet addedStars = new StarSet(group);
@@ -1668,7 +1672,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 				}
 				return group;
 			}
-			private StarSet buildGroup()	{
+			private StarSet buildGroup() throws InterruptedException	{
 				showTime("Start Build Empire Group id = " + id);
 				cluster.clear();
 				cluster.add(this);
@@ -1744,16 +1748,15 @@ public abstract class GalaxyShape implements Base, Serializable {
 
 		// A* Path finding based on Baeldung course
 		// https://www.baeldung.com/java-a-star-pathfinding
-		private interface Scorer	{ double computeCost(Star from, Star to); }
-		private class TargetScorer implements Scorer	{
-			@Override public double computeCost(Star from, Star to)	{
+		private class TargetScorer	{
+			private double computeCost(Star from, Star to)	{
 				double dx = to.pt.x - from.pt.x;
 				double dy = to.pt.y - from.pt.y;
 				return Math.sqrt(dx*dx + dy*dy);
 			}
 		}
-		private class NextNodeScorer implements Scorer	{
-			@Override public double computeCost(Star from, Star to)	{
+		private class NextNodeScorer	{
+			private double computeCost(Star from, Star to)	{
 				if (to.isRoute() || to instanceof CentralStar)
 					return 0;
 				else if (to.isLink())
@@ -1766,7 +1769,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 			private final Set<Star> nodes;
 			private final Map<String, Set<String>> connections;
 
-			Graph(Set<Star> nodes, Map<String, Set<String>> connections)	{
+			private Graph(Set<Star> nodes, Map<String, Set<String>> connections)	{
 				this.nodes = nodes;
 				this.connections = connections;
 			}
@@ -1794,10 +1797,10 @@ public abstract class GalaxyShape implements Base, Serializable {
 			private double routeScore;
 			private double estimatedScore;
 
-			RouteNode(Star current)	{
+			private RouteNode(Star current)	{
 				this(current, null, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY);
 			}
-			RouteNode(Star current, Star previous, double routeScore, double estimatedScore)	{
+			private RouteNode(Star current, Star previous, double routeScore, double estimatedScore)	{
 				this.current = current;
 				this.previous = previous;
 				this.routeScore = routeScore;
@@ -1814,15 +1817,15 @@ public abstract class GalaxyShape implements Base, Serializable {
 		}
 		private final class RouteFinder {
 			private final Graph graph;
-			private final Scorer nextNodeScorer;
-			private final Scorer targetScorer;
+			private final NextNodeScorer nextNodeScorer;
+			private final TargetScorer targetScorer;
 
-			private RouteFinder(Graph graph, Scorer nextNodeScorer, Scorer targetScorer)	{
+			private RouteFinder(Graph graph, NextNodeScorer nextNodeScorer, TargetScorer targetScorer)	{
 				this.graph = graph;
 				this.nextNodeScorer = nextNodeScorer;
 				this.targetScorer = targetScorer;
 			}
-			private List<Star> findRoute(Star from, Star to) {
+			private List<Star> findRoute(Star from, Star to) throws InterruptedException {
 				Queue<RouteNode> openSet = new PriorityQueue<>();
 				Map<Star, RouteNode> allNodes = new HashMap<>();
 
@@ -1868,9 +1871,9 @@ public abstract class GalaxyShape implements Base, Serializable {
 		}
 	}
 	private final class ShapeRegion {
-		int num = 0;
-		int size;
-		StarPt[] pts;
+		private int num = 0;
+		private int size;
+		private StarPt[] pts;
 		private ShapeRegion(final int maxStars) {
 			size = maxStars;
 			pts = new StarPt[maxStars];
@@ -1898,7 +1901,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 		private int num = 0;
 		private boolean valid = false;
 
-		private EmpireSystem(GalaxyShape sp) {
+		private EmpireSystem(GalaxyShape sp) throws InterruptedException {
 			// empire is valid if it can create a valid home system
 			// and variable valid nearby stars
 			valid = addNewHomeSystem(sp);
@@ -1939,7 +1942,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 		 	valid = true;
 		}
 		// BR: for symmetric galaxy
-		private boolean addNearbySystemsSym(GalaxyShape sp, StarPt pt, float maxDistance, float buffer, float minRel) {
+		private boolean addNearbySystemsSym(GalaxyShape sp, StarPt pt, float maxDistance, float buffer, float minRel) throws InterruptedException {
 			// if pt = null then search for a nearby system
 			// else the system is already validated... add it
 			boolean valid = false;
@@ -1954,7 +1957,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 			valid = true;
 			return valid;
 		}
-		public int numSystems()	{ return num; }
+		public int numSystems()		{ return num; }
 		public StarPt nearby(int i)	{ return starPts[i]; }
 		public StarPt colony()		{ return starPts[0]; }
 		private boolean inNebula(Nebula neb)	{
@@ -1963,7 +1966,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 					return true;
 			return false;
 		}
-		private boolean addNewHomeSystem(GalaxyShape sh) {
+		private boolean addNewHomeSystem(GalaxyShape sh) throws InterruptedException {
 			int attempts = 0;
 			while (attempts++ < 100) {
 				checkForInterruption();
@@ -1978,7 +1981,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 			}
 			return false;
 		}
-		private boolean addNearbySystem(GalaxyShape sh, StarPt homePt, float maxDistance, float buffer) {
+		private boolean addNearbySystem(GalaxyShape sh, StarPt homePt, float maxDistance, float buffer) throws InterruptedException {
 			float x1 = homePt.x - maxDistance;
 			float x2 = homePt.x + maxDistance;
 			float y1 = homePt.y - maxDistance;
@@ -2001,7 +2004,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 			}
 			return false;
 		}
-		private boolean addNearbySystem(GalaxyShape sh, StarPt homePt, float maxDistance, float buffer, float minRel) {
+		private boolean addNearbySystem(GalaxyShape sh, StarPt homePt, float maxDistance, float buffer, float minRel) throws InterruptedException {
 			int attempts = 0;
 			while (attempts < 100) {
 				checkForInterruption();
@@ -2017,7 +2020,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 			}
 			return false;
 		}
-		private boolean isTooNearExistingSystem(GalaxyShape sh, StarPt pt, float buffer) {
+		private boolean isTooNearExistingSystem(GalaxyShape sh, StarPt pt, float buffer) throws InterruptedException {
 			for (int i=0;i<num;i++) {
 				checkForInterruption();
 				if (starDist(pt, starPts[i]) <= buffer)
@@ -2169,13 +2172,13 @@ public abstract class GalaxyShape implements Base, Serializable {
 		private StarPt setAsHomeworld()	{ category |= HOMEWORLD;	return this;}
 		private StarPt setAsOrion()		{ category |= ORION;		return this;}
 
-		public boolean isConnection()	{ return CONNECTION == (CONNECTION & category); }
+		private boolean isConnection()	{ return CONNECTION == (CONNECTION & category); }
 		public boolean isRoute()		{ return ROUTE == (ROUTE & category); }
 		public boolean isAsteroid()		{ return ASTEROID == (ASTEROID & category); }
-		public boolean isHomeworld()	{ return HOMEWORLD == (HOMEWORLD & category); }
-		public boolean isOrion()		{ return ORION == (ORION & category); }
+		// public boolean isHomeworld()	{ return HOMEWORLD == (HOMEWORLD & category); }
+		// public boolean isOrion()		{ return ORION == (ORION & category); }
 
-		protected double distanceTo(Point.Float pt)	{
+		double distanceTo(Point.Float pt)	{
 			final float dx = pt.x - x;
 			final float dy = pt.y - y;
 			return Math.sqrt(dx*dx + dy*dy);

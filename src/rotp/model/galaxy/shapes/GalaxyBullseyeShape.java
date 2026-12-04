@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package rotp.model.galaxy;
+package rotp.model.galaxy.shapes;
 
 import java.awt.Shape;
 import java.awt.geom.Arc2D;
@@ -29,11 +29,11 @@ import rotp.model.game.IGalaxyOptions.ShapeOptionList;
 import rotp.model.game.IGameOptions;
 
 // modnar: custom map shape, Bulls eye
-final class GalaxyBullseyeShape extends GalaxyShape {
+public final class GalaxyBullseyeShape extends GalaxyShape {
 	private static final long serialVersionUID = 1L;
 	private	static final String SHORT_NAME	= "BULLSEYE";
 	private	static final String BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			static final String NAME		= UI_KEY + BASE_NAME;
+			public static final String NAME		= UI_KEY + BASE_NAME;
 	private	static final int DEFAULT_OPT_1	= 0;
 	private static ShapeOptionList param1;
 
@@ -56,7 +56,7 @@ final class GalaxyBullseyeShape extends GalaxyShape {
 	private Area totalArea, circleArea, squareArea, arcArea;
 	private float adjust_density = 2.0f;
 
-	GalaxyBullseyeShape(IGameOptions options, boolean[] rndOpt)	{ super(options, rndOpt); }
+	public GalaxyBullseyeShape(IGameOptions options, boolean[] rndOpt)	{ super(options, rndOpt); }
 
 	@Override public IShapeOption<?> paramOption1()	{ return param1(); }
 	@Override public List<String> options1()		{ return param1().getOptions(); }

@@ -78,17 +78,16 @@ public class Nebula extends MapSprite implements IMappedObject, Serializable {
     private transient BufferedImage image;
     private transient int currentQuality;
 
-    static void reinit(long source)		{
-    	randomFiles.clear();
-    	randNeb = new Rand(source);
-    }
+	public static void reinit(long source)	{
+		randomFiles.clear();
+		randNeb = new Rand(source);
+	}
     public static void requestedQuality(int val)	{ requestedQuality = val; }
 
     @Override public Rand rng()		{ return randNeb==null? super.rng(): randNeb;}
     private boolean	isRealNebula()	{ return currentQuality > 0;}
 	private int baseWidth()			{ return (int) width; }
 	private int baseHeight()		{ return (int) height; }
-    //public Rectangle.Float shape()	{ return shape; }
     private String name() {
         if (sysId < 1)
             return "";
@@ -100,7 +99,7 @@ public class Nebula extends MapSprite implements IMappedObject, Serializable {
             return text("NEBULA_NAME", sysName);
     }
 
-    Nebula copy() {
+	public Nebula copy()	{
         Nebula neb = new Nebula();
         neb.size   = size;
         neb.width  = width;
@@ -115,13 +114,13 @@ public class Nebula extends MapSprite implements IMappedObject, Serializable {
     public float x()               { return x; }
     @Override
     public float y()               { return y; }
-    float adjWidth()               { return size == 0 ? width : size*width; }
-    float adjHeight()              { return size == 0 ? height : size*height; }
-    float centerX()                { return x+(adjWidth()/2); }
-    float centerY()                { return y+(adjHeight()/2); }
+	public float adjWidth()		{ return size == 0 ? width : size*width; }
+	public float adjHeight()	{ return size == 0 ? height : size*height; }
+	public float centerX()		{ return x+(adjWidth()/2); }
+	public float centerY()		{ return y+(adjHeight()/2); }
     boolean noStars()              { return numStars == 0; }
 
-    void setXY(float x1, float y1) {
+	public void setXY(float x1, float y1)	{
         x = x1;
         y = y1;
         shape = new Rectangle.Float(x, y, adjWidth(), adjHeight());
@@ -133,9 +132,9 @@ public class Nebula extends MapSprite implements IMappedObject, Serializable {
         }
     }
     public Nebula() { }
-    Nebula(float sizeMult, boolean buildImage) {
-    	requestedQuality = guiOptions().selectedRealNebulaSize();
-    	currentQuality	 = requestedQuality;
+	public Nebula(float sizeMult, boolean buildImage) {
+		requestedQuality = guiOptions().selectedRealNebulaSize();
+		currentQuality	 = requestedQuality;
         size = max(1, sizeMult);
     	if (isRealNebula()) {
     		newRealNebula(buildImage);
@@ -146,11 +145,11 @@ public class Nebula extends MapSprite implements IMappedObject, Serializable {
         if (buildImage) // BR: to allow a preview later...
         	image  = buildImage();
     }
-    Nebula cancel()	{
-    	if (isRealNebula())
-    		randomFiles.add(nebulaFile);
-    	return null;
-    }
+	public Nebula cancel()	{
+		if (isRealNebula())
+			randomFiles.add(nebulaFile);
+		return null;
+	}
     private void newRealNebula(boolean buildImage) {
     	int wF = 12; // 19
     	int hF = 19; // 12
@@ -206,20 +205,20 @@ public class Nebula extends MapSprite implements IMappedObject, Serializable {
         else if (!planet.isResourceUltraRich())
         	planet.setResourceRich();
     }
-    boolean isToClose(Nebula neb) {
-    	Rectangle2D intersect;
-    	if (isRealNebula()) {
-    		Area copy = new Area(realNebulaArea);
-    		copy.intersect(new Area(neb.realNebulaArea));
-    		intersect = copy.getBounds2D();
-    	}
-    	else
-     		intersect = shape.createIntersection(innerShape); 
+	public boolean isToClose(Nebula neb)	{
+		Rectangle2D intersect;
+		if (isRealNebula()) {
+			Area copy = new Area(realNebulaArea);
+			copy.intersect(new Area(neb.realNebulaArea));
+			intersect = copy.getBounds2D();
+		}
+		else
+	 		intersect = shape.createIntersection(innerShape); 
 
-    	float limit = 0 * size;
- 		double area = intersect.getWidth() * intersect.getHeight();
- 		return area > limit;
-    }
+		float limit = 0 * size;
+		double area = intersect.getWidth() * intersect.getHeight();
+		return area > limit;
+	}
     boolean intersects(Nebula neb) {
     	if (isRealNebula()) {
     		Area copy = new Area(realNebulaArea);
@@ -270,13 +269,13 @@ public class Nebula extends MapSprite implements IMappedObject, Serializable {
     	else
     		return (innerShape != null) && path.intersects(innerShape);
     }
-	boolean contains(float x, float y) {
+	public boolean contains(float x, float y)	{
 		if (isRealNebula())
 			return realNebulaArea.contains(x, y);
 		else
 			return (innerShape != null) && innerShape.contains(x, y);
 	}
-	boolean contains(Point.Float pt) {
+	public boolean contains(Point.Float pt)	{
 		if (isRealNebula())
 			return realNebulaArea.contains(pt);
 		else

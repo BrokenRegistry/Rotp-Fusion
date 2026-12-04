@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package rotp.model.galaxy;
+package rotp.model.galaxy.shapes;
 
 import java.awt.Point;
 import java.util.ArrayList;
@@ -25,11 +25,11 @@ import rotp.model.game.IGalaxyOptions.ShapeOptionList;
 import rotp.model.game.IGameOptions;
 
 // modnar: custom map shape, Cluster
-final class GalaxyClusterShape extends GalaxyShape {
+public final class GalaxyClusterShape extends GalaxyShape {
 	private static final long serialVersionUID = 1L;
 	private	static final String SHORT_NAME	= "CLUSTER";
 	private	static final String BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			static final String NAME		= UI_KEY + BASE_NAME;
+			public static final String NAME		= UI_KEY + BASE_NAME;
 	private	static final int DEFAULT_OPT_1	= 0;
 	private static ShapeOptionList param1;
 
@@ -50,7 +50,7 @@ final class GalaxyClusterShape extends GalaxyShape {
 
 	private Point.Float cc1, cc2, cc3, cc4, cc5, cc6, cc7, cc8;
 	
-	GalaxyClusterShape(IGameOptions options, boolean[] rndOpt)	{ super(options, rndOpt); }
+	public GalaxyClusterShape(IGameOptions options, boolean[] rndOpt)	{ super(options, rndOpt); }
 
 	@Override public IShapeOption<?> paramOption1()	{ return param1(); }
 	@Override public List<String> options1()		{ return param1().getOptions(); }

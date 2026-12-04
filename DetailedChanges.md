@@ -2,6 +2,10 @@
 
 ## What's New
 
+26-12-04 (BR)
+- Moved Galaxy shapes to their own package for better isolation.
+- The shape preview is now stopped using "throw Interrupt" instead of "throw Error"
+
 26-12-03 (BR)
 - Fixed a bug that prevented the Governor from sending a colonization ship, quipped with the appropriate module, to a system where another colonization ship was already in orbit but unable to colonize it due to an insufficient level.
 

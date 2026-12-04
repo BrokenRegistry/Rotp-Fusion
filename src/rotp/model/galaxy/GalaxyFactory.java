@@ -28,9 +28,10 @@ import rotp.model.empires.Leader;
 import rotp.model.empires.species.Species;
 import rotp.model.empires.species.SpeciesFactory;
 import rotp.model.galaxy.Galaxy.GalaxyBaseData;
-import rotp.model.galaxy.GalaxyShape.EmpireSystem;
-import rotp.model.galaxy.GalaxyShape.StarPt;
 import rotp.model.galaxy.StarSystem.SystemBaseData;
+import rotp.model.galaxy.shapes.GalaxyShape;
+import rotp.model.galaxy.shapes.GalaxyShape.EmpireSystem;
+import rotp.model.galaxy.shapes.GalaxyShape.StarPt;
 import rotp.model.game.GameSession;
 import rotp.model.game.IGameOptions;
 import rotp.model.planet.Planet;
@@ -89,7 +90,7 @@ public final class GalaxyFactory implements Base {
 		selectedMinDistArtifactPlanet = opts.selectedMinDistArtifactPlanet();
 
 		GalaxyShape sh = opts.galaxyShape();
-		sh.fullGenerate();
+		sh.generateFinal();
 
 		Galaxy g = new Galaxy(sh);
 		GameSession.instance().galaxy(g);

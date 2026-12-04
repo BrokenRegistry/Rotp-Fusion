@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package rotp.model.galaxy;
+package rotp.model.galaxy.shapes;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -24,11 +24,11 @@ import rotp.model.game.IGalaxyOptions.ShapeOptionList;
 import rotp.model.game.IGameOptions;
 
 // modnar: custom map shape, Swirl Clusters
-final class GalaxySwirlClustersShape extends GalaxyShape {
+public final class GalaxySwirlClustersShape extends GalaxyShape {
 	private static final long serialVersionUID = 1L;
 	private	static final String SHORT_NAME	= "SWIRLCLUSTERS";
 	private	static final String BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			static final String NAME		= UI_KEY + BASE_NAME;
+			public static final String NAME		= UI_KEY + BASE_NAME;
 	private	static final int DEFAULT_OPT_1	= 0;
 	private static ShapeOptionList param1;
 
@@ -47,7 +47,7 @@ final class GalaxySwirlClustersShape extends GalaxyShape {
 		return param1;
 	}
 
-	GalaxySwirlClustersShape(IGameOptions options, boolean[] rndOpt)	{ super(options, rndOpt); }
+	public GalaxySwirlClustersShape(IGameOptions options, boolean[] rndOpt)	{ super(options, rndOpt); }
 
 	@Override public IShapeOption<?> paramOption1()	{ return param1(); }
 	@Override public List<String> options1()		{ return param1().getOptions(); }

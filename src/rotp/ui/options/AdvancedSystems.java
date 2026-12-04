@@ -3,7 +3,7 @@ package rotp.ui.options;
 import java.util.Arrays;
 
 import rotp.model.galaxy.AllShapes;
-import rotp.model.galaxy.GalaxyShape;
+import rotp.model.galaxy.shapes.GalaxyShape;
 import rotp.model.game.SafeListPanel;
 import rotp.model.game.SafeListParam;
 import rotp.ui.util.ParamTitle;

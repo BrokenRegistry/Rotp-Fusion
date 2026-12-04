@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package rotp.model.galaxy;
+package rotp.model.galaxy.shapes;
 
 import static rotp.ui.UserPreferences.GALAXY_TEXT_FILE;
 
@@ -45,11 +45,11 @@ import rotp.model.game.IGalaxyOptions.ShapeOptionListMult;
 import rotp.model.game.IGameOptions;
 
 // modnar: custom map shape, Text
-final class GalaxyTextShape extends GalaxyShape {
+public final class GalaxyTextShape extends GalaxyShape {
 	private static final long serialVersionUID = 1L;
 	private	static final String SHORT_NAME	= "TEXT";
 	private	static final String	BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			static final String	NAME		= UI_KEY + BASE_NAME;
+			public static final String	NAME		= UI_KEY + BASE_NAME;
 	private	static final String	SETUP_MULTI_LINE_COPY	= "SETUP_MULTI_LINE_COPY";
 	private	static final String	SETUP_MULTI_LINE_LEFT	= "SETUP_MULTI_LINE_LEFT";
 	private	static final String	SETUP_MULTI_LINE_CENTER	= "SETUP_MULTI_LINE_CENTER";
@@ -147,7 +147,7 @@ final class GalaxyTextShape extends GalaxyShape {
 	private Font font;
 	private int  lineSpacing = 5;
 
-	GalaxyTextShape(IGameOptions options, boolean[] rndOpt)	{ super(options, rndOpt); }
+	public GalaxyTextShape(IGameOptions options, boolean[] rndOpt)	{ super(options, rndOpt); }
 
 	@Override public void init(int n)		{
 		super.init(n);

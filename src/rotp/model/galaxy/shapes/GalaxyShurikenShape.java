@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package rotp.model.galaxy;
+package rotp.model.galaxy.shapes;
 
 import java.awt.Point;
 import java.awt.Shape;
@@ -29,11 +29,11 @@ import rotp.model.game.IGalaxyOptions.ShapeOptionList;
 import rotp.model.game.IGameOptions;
 
 // modnar: custom map shape, Shuriken
-final class GalaxyShurikenShape extends GalaxyShape {
+public final class GalaxyShurikenShape extends GalaxyShape {
 	private static final long serialVersionUID = 1L;
 	private	static final String SHORT_NAME	= "SHURIKEN";
 	private	static final String BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			static final String NAME		= UI_KEY + BASE_NAME;
+			public static final String NAME		= UI_KEY + BASE_NAME;
 	private	static final int DEFAULT_OPT_1	= 0;
 	private	static final int DEFAULT_OPT_2	= 0;
 	private static ShapeOptionList param1;
@@ -75,7 +75,7 @@ final class GalaxyShurikenShape extends GalaxyShape {
 	private Area totalArea, flakeArea;
 	private int numPoints = 16;
 
-	GalaxyShurikenShape(IGameOptions options, boolean[] rndOpt)	{ super(options, rndOpt); }
+	public GalaxyShurikenShape(IGameOptions options, boolean[] rndOpt)	{ super(options, rndOpt); }
 
 	@Override protected float minEmpireFactor()		{ return 4f; }
 	@Override public IShapeOption<?> paramOption1()	{ return param1(); }

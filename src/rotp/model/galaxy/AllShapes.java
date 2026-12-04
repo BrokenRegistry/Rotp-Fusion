@@ -1,10 +1,10 @@
 package rotp.model.galaxy;
 
-import static rotp.model.galaxy.GalaxyRandomShape.ALL_SHAPES;
-import static rotp.model.galaxy.GalaxyRandomShape.COMPLEX_SHAPES;
-import static rotp.model.galaxy.GalaxyRandomShape.EXTRA_SHAPES;
-import static rotp.model.galaxy.GalaxyRandomShape.IMAGINARY_SHAPES;
-import static rotp.model.galaxy.GalaxyRandomShape.REAL_SHAPES;
+import static rotp.model.galaxy.shapes.GalaxyRandomShape.ALL_SHAPES;
+import static rotp.model.galaxy.shapes.GalaxyRandomShape.COMPLEX_SHAPES;
+import static rotp.model.galaxy.shapes.GalaxyRandomShape.EXTRA_SHAPES;
+import static rotp.model.galaxy.shapes.GalaxyRandomShape.IMAGINARY_SHAPES;
+import static rotp.model.galaxy.shapes.GalaxyRandomShape.REAL_SHAPES;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -14,6 +14,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import rotp.model.galaxy.shapes.GalaxyBitmapShape;
+import rotp.model.galaxy.shapes.GalaxyBullseyeShape;
+import rotp.model.galaxy.shapes.GalaxyClusterShape;
+import rotp.model.galaxy.shapes.GalaxyEllipticalShape;
+import rotp.model.galaxy.shapes.GalaxyFractalShape;
+import rotp.model.galaxy.shapes.GalaxyGridShape;
+import rotp.model.galaxy.shapes.GalaxyLorenzShape;
+import rotp.model.galaxy.shapes.GalaxyMazeShape;
+import rotp.model.galaxy.shapes.GalaxyRandomShape;
+import rotp.model.galaxy.shapes.GalaxyRectangularShape;
+import rotp.model.galaxy.shapes.GalaxyShape;
+import rotp.model.galaxy.shapes.GalaxyShurikenShape;
+import rotp.model.galaxy.shapes.GalaxySpiralArmsShape;
+import rotp.model.galaxy.shapes.GalaxySpiralShape;
+import rotp.model.galaxy.shapes.GalaxySwirlClustersShape;
+import rotp.model.galaxy.shapes.GalaxyTextShape;
 import rotp.model.game.IBaseOptsTools;
 import rotp.model.game.IGalaxyOptions;
 import rotp.model.game.IGalaxyOptions.ListShapeParam;

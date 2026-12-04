@@ -346,6 +346,8 @@
 
 ### Miscellaneous:
 
+- Moved Galaxy shapes to their own package for better isolation.
+- The shape preview is now stopped using "throw Interrupt" instead of "throw Error"
 - The maximum number of star systems is now capped at 50,000, because even with sufficient memory, the time required for AI decision-making becomes unbearable in the late game... It is therefore pointless to offer false hope by suggesting even larger galaxies.
 - Connect Empires option:
   - The product of the number of star systems and the spread factor is now capped at 50,000.

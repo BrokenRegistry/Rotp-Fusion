@@ -34,6 +34,7 @@ import rotp.model.empires.GalacticCouncil;
 import rotp.model.empires.species.Species;
 import rotp.model.events.RandomEvents;
 import rotp.model.galaxy.StarSystem.SystemBaseData;
+import rotp.model.galaxy.shapes.GalaxyShape;
 import rotp.model.game.DynOptions;
 import rotp.model.game.GameSession;
 import rotp.model.game.IDebugOptions;

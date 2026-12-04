@@ -43,9 +43,9 @@ import rotp.model.empires.species.Species;
 import rotp.model.empires.species.SpecificCROption;
 import rotp.model.events.RandomEvent;
 import rotp.model.galaxy.AllShapes;
-import rotp.model.galaxy.GalaxyShape;
 import rotp.model.galaxy.StarSystem;
 import rotp.model.galaxy.StarType;
+import rotp.model.galaxy.shapes.GalaxyShape;
 import rotp.model.planet.Planet;
 import rotp.model.planet.PlanetType;
 import rotp.model.tech.TechEngineWarp;
@@ -707,7 +707,7 @@ public class MOO1GameOptions implements Base, IGameOptions, Serializable {
 		setGalaxyShape();
 		generateGalaxy();
 	}
-	private void generateGalaxy()	{ galaxyShape().quickGenerate(); }
+	private void generateGalaxy()	{ galaxyShape().generatePreview(); }
 	@Override public void initShipColors(Integer alpha)	{
 		empireShipColors.clear();
 		for (Color color : empireColors)

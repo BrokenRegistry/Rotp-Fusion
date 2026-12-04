@@ -94,10 +94,10 @@ import rotp.model.empires.species.Species;
 import rotp.model.empires.species.SpecificCROption;
 import rotp.model.galaxy.AllShapes;
 import rotp.model.galaxy.GalaxyFactory.GalaxyCopy;
-import rotp.model.galaxy.GalaxyShape;
-import rotp.model.galaxy.GalaxyShape.CompanionWorld;
-import rotp.model.galaxy.GalaxyShape.EmpireSystem;
-import rotp.model.galaxy.GalaxyShape.StarPt;
+import rotp.model.galaxy.shapes.GalaxyShape;
+import rotp.model.galaxy.shapes.GalaxyShape.CompanionWorld;
+import rotp.model.galaxy.shapes.GalaxyShape.EmpireSystem;
+import rotp.model.galaxy.shapes.GalaxyShape.StarPt;
 import rotp.model.galaxy.Nebula;
 import rotp.model.game.DynOptions;
 import rotp.model.game.GameSession;
@@ -933,7 +933,7 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 			return;
 		String filePath = getBitmapFile();
 		opts.galaxyShape().paramOption3().setString(filePath);
-		opts.galaxyShape().quickGenerate();
+		opts.galaxyShape().generatePreview();
 		repaint();
 	}
 	@Override public void preview(String s, IParam<?> param) {
@@ -1892,7 +1892,7 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 		int maxOpps = opts.maximumOpponentsOptions();
 		if (maxOpps < numOpps)
 			opts.selectedNumberOpponents(maxOpps);
-		opts.galaxyShape().quickGenerate(); // modnar: do a quickgen to get correct map preview
+		opts.galaxyShape().generatePreview(); // modnar: do a quickgen to get correct map preview
 		backImg = null; // BR: to show/hide system per empire
 		nebulas = null;
 		postSelectionLight(false);
@@ -1903,7 +1903,7 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 		opts = guiOptions();
 		if (click)
 			softClick();
-		opts.galaxyShape().quickGenerate();
+		opts.galaxyShape().generatePreview();
 		refreshShapeOptions(opts.galaxyShape().paramList());
 		backImg = null;
 		nebulas = null;
@@ -1914,7 +1914,7 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 			return;
 		opts = guiOptions();
 		if (click) softClick();
-		opts.galaxyShape().quickGenerate();
+		opts.galaxyShape().generatePreview();
 		refreshShapeOptions(opts.galaxyShape().paramList());
 		nebulas = null;
 		postSelectionLight(false);
