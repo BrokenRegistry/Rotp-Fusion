@@ -29,7 +29,7 @@ public final class GalaxySpiralArmsShape extends GalaxyShape {
 	private static final String SYMMETRIC	= "SETUP_SPIRALARMS_SYMMETRIC"; 
 	private	static final String SHORT_NAME	= "SPIRALARMS";
 	private	static final String BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			public static final String NAME		= UI_KEY + BASE_NAME;
+	public static final String NAME		= UI_KEY + BASE_NAME;
 	private	static final int DEFAULT_OPT_1	= 3;
 	private	static final int DEFAULT_OPT_2	= 0;
 	private static ShapeOptionList param1;
@@ -83,14 +83,14 @@ public final class GalaxySpiralArmsShape extends GalaxyShape {
 		double radiusSelect = Math.sqrt(randX.nextDouble()) * armRad * (1 - swirlRadius);
 		return new CtrPoint(radiusSelect).rotate(phi + randomOrientation).shift(arm);
     }
-    @Override protected float minEmpireFactor() { return 4f; }
-	@Override public CtrPoint getValidRandomSymmetric() throws InterruptedException {
+    @Override float minEmpireFactor()	{ return 4f; }
+	@Override CtrPoint getValidRandomSymmetric() throws InterruptedException	{
 		CtrPoint pt = getRandomSymmetric();
 		while (!valid(pt.get()))
 			pt = getRandomSymmetric();
 		return pt;
 	}
-	@Override public CtrPoint getPlayerSymmetricHomeWorld() { return getRandomSymmetric(); }
+	@Override CtrPoint getPlayerSymmetricHomeWorld()	{ return getRandomSymmetric(); }
 	@Override public boolean isSymmetric()			{ return SYMMETRIC.equals(finalOption2); }
 	@Override public boolean isCircularSymmetric()	{ return isSymmetric(); }
 
@@ -102,7 +102,7 @@ public final class GalaxySpiralArmsShape extends GalaxyShape {
 	@Override public GalaxyShape get()				{ return this; }
 
 	@Override public float maxScaleAdj()			{ return 1.1f; }
-	@Override public void init(int n) {
+	@Override void init(int n)	{
 		super.init(n);
 		adjust_density = 1.0f;
 		// reset w/h vars since aspect ratio may have changed
@@ -148,16 +148,13 @@ public final class GalaxySpiralArmsShape extends GalaxyShape {
 			adjust_density = max(1f, adjust_density);
 		}
 	}
-    @Override // BR: added adjust_density for the void in symmetric galaxies
-    protected int galaxyWidthLY() { 
-        return (int) (Math.sqrt(2.0*nominalSystemNumber*adjust_density*adjustedSizeFactor()));
-    }
-    @Override // BR: added adjust_density for the void in symmetric galaxies
-    protected int galaxyHeightLY() { 
-        return (int) (Math.sqrt(2.0*nominalSystemNumber*adjust_density*adjustedSizeFactor()));
-    }
-    @Override
-    public void setRandom(StarPt pt) {
+	@Override int galaxyWidthLY()	{
+		return (int) (Math.sqrt(2.0*nominalSystemNumber*adjust_density*adjustedSizeFactor()));
+	}
+	@Override int galaxyHeightLY()	{
+		return (int) (Math.sqrt(2.0*nominalSystemNumber*adjust_density*adjustedSizeFactor()));
+	}
+	@Override void setRandom(StarPt pt)	{
 		float gW = galaxyWidthLY();
 
 		// scale up the number of spirals with size of map
@@ -176,6 +173,5 @@ public final class GalaxySpiralArmsShape extends GalaxyShape {
 		pt.x = (float) (radiusSelect * Math.cos(phi) + xArm);
         pt.y = (float) (radiusSelect * Math.sin(phi) + yArm);
     }
-    @Override
-    protected float sizeFactor(String size) { return settingsFactor(1.0f); }
+	@Override float sizeFactor(String size)	{ return settingsFactor(1.0f); }
 }

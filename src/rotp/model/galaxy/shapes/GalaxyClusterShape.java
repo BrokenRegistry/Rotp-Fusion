@@ -29,7 +29,7 @@ public final class GalaxyClusterShape extends GalaxyShape {
 	private static final long serialVersionUID = 1L;
 	private	static final String SHORT_NAME	= "CLUSTER";
 	private	static final String BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			public static final String NAME		= UI_KEY + BASE_NAME;
+	public static	final String NAME		= UI_KEY + BASE_NAME;
 	private	static final int DEFAULT_OPT_1	= 0;
 	private static ShapeOptionList param1;
 
@@ -58,18 +58,15 @@ public final class GalaxyClusterShape extends GalaxyShape {
 	@Override public GalaxyShape get()				{ return this; }
 
 	@Override public float maxScaleAdj()			{ return 0.95f; }
-	@Override protected float minEmpireFactor()		{ return 4f; }
-    @Override
-    protected int galaxyWidthLY() { 
-        return (int) (Math.sqrt(1.7*4.0/3.0*nominalSystemNumber*adjustedSizeFactor()));
-    }
-    @Override
-    protected int galaxyHeightLY() { 
-        return (int) (Math.sqrt(1.7*3.0/4.0*nominalSystemNumber*adjustedSizeFactor()));
-    }
-    @Override
-    public void init(int n) {
-        super.init(n);
+	@Override float minEmpireFactor()				{ return 4f; }
+	@Override int galaxyWidthLY()	{
+		return (int) (Math.sqrt(1.7*4.0/3.0*nominalSystemNumber*adjustedSizeFactor()));
+	}
+	@Override int galaxyHeightLY()	{
+		return (int) (Math.sqrt(1.7*3.0/4.0*nominalSystemNumber*adjustedSizeFactor()));
+	}
+	@Override void init(int n)	{
+		super.init(n);
 
 		cc1 = new Point.Float();
 		cc2 = new Point.Float();
@@ -149,7 +146,7 @@ public final class GalaxyClusterShape extends GalaxyShape {
         // reset w/h vars since aspect ratio may have changed
         initWidthHeight();
     }
-	@Override protected boolean valid(StarPt p)	{
+	@Override boolean valid(StarPt p)	{
 		double lim = rand.nextDouble();
 		// cRadius defines approx. cluster radius
 		// using two for variety
@@ -172,6 +169,5 @@ public final class GalaxyClusterShape extends GalaxyShape {
 
 		return false;
 	}
-    @Override
-    protected float sizeFactor(String size) { return settingsFactor(1.0f); }
+	@Override float sizeFactor(String size)	{ return settingsFactor(1.0f); }
 }

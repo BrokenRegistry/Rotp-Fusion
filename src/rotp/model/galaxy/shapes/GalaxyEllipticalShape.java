@@ -31,7 +31,7 @@ public final class GalaxyEllipticalShape extends GalaxyShape {
 	private static final String SYMMETRIC	= "SETUP_ELLIPSE_SYMMETRIC";
 	private	static final String SHORT_NAME	= "ELLIPSE";
 	private	static final String BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			public static final String NAME		= UI_KEY + BASE_NAME;
+	public	static final String NAME		= UI_KEY + BASE_NAME;
 	private	static final int DEFAULT_OPT_1	= 2;
 	private	static final int DEFAULT_OPT_2	= 0;
 	private static ShapeOptionList param1;
@@ -107,8 +107,7 @@ public final class GalaxyEllipticalShape extends GalaxyShape {
 	@Override public GalaxyShape get()				{ return this; }
 
 	@Override public float maxScaleAdj()			{ return 0.8f; }
-    @Override
-    public void init(int n) {
+	@Override void init(int n)	{
         super.init(n);
 
         switch(option2) {
@@ -180,14 +179,12 @@ public final class GalaxyEllipticalShape extends GalaxyShape {
         }
 
     }
-    @Override
-    protected int galaxyWidthLY() { 
-        return (int) (Math.sqrt(adjust_density*ellipseRatio*maxStars*adjustedSizeFactor()));
-    }
-    @Override
-    protected int galaxyHeightLY() { 
-        return (int) (Math.sqrt(adjust_density*(1/ellipseRatio)*maxStars*adjustedSizeFactor()));
-    }
+	@Override int galaxyWidthLY()	{
+		return (int) (Math.sqrt(adjust_density*ellipseRatio*maxStars*adjustedSizeFactor()));
+	}
+	@Override int galaxyHeightLY()	{
+		return (int) (Math.sqrt(adjust_density*(1/ellipseRatio)*maxStars*adjustedSizeFactor()));
+	}
 	@Override void setSpecific(StarPt pt)	{ // modnar: add possibility for specific placement of homeworld/orion locations
         // modnar: setSpecific only for circular, void-4, non-small maps
         if ((option1 == 0)&&(nominalSystemNumber>90)&&(voidSize > 0.7f)) {
@@ -209,8 +206,8 @@ public final class GalaxyEllipticalShape extends GalaxyShape {
             setRandom(pt);
         }
     }
-	@Override protected boolean valid(StarPt p)	{ return totalArea.contains(p.x, p.y); } // modnar: use totalArea for valid(x,y)
-    @Override protected float sizeFactor(String size) {
+	@Override boolean valid(StarPt p)		{ return totalArea.contains(p.x, p.y); } // modnar: use totalArea for valid(x,y)
+	@Override float sizeFactor(String size)	{
         float adj = densitySizeFactor();
         switch (opts.selectedGalaxySize()) {
             case IGameOptions.SIZE_TINY:      return adj*8; 

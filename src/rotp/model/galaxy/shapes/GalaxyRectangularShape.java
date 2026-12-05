@@ -31,7 +31,7 @@ public final class GalaxyRectangularShape extends GalaxyShape {
 	private	static final long serialVersionUID = 1L;
 	private	static final String SHORT_NAME	= "RECTANGLE";
 	private	static final String BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			public static final String NAME		= UI_KEY + BASE_NAME;
+	public	static final String NAME		= UI_KEY + BASE_NAME;
 	private	static final int DEFAULT_OPT_1	= 0;
 	private	static final int DEFAULT_OPT_2	= 0;
 	private static ShapeOptionList param1;
@@ -81,8 +81,7 @@ public final class GalaxyRectangularShape extends GalaxyShape {
 	@Override public GalaxyShape get()				{ return this; }
 
 	@Override public float maxScaleAdj()			{ return 0.95f; }
-    @Override
-    public void init(int n) {
+	@Override void init(int n)	{
         super.init(n);
 
         switch(option1) {
@@ -197,14 +196,12 @@ public final class GalaxyRectangularShape extends GalaxyShape {
             default: break;
         }
     }
-    @Override
-    protected int galaxyWidthLY() { 
-        return (int) (Math.sqrt(adjust_density*rectangleRatio*nominalSystemNumber*adjustedSizeFactor()));
-    }
-    @Override
-    protected int galaxyHeightLY() { 
-        return (int) (Math.sqrt(adjust_density*(1/rectangleRatio)*nominalSystemNumber*adjustedSizeFactor()));
-    }
+	@Override int galaxyWidthLY()	{
+		return (int) (Math.sqrt(adjust_density*rectangleRatio*nominalSystemNumber*adjustedSizeFactor()));
+	}
+	@Override int galaxyHeightLY()	{
+		return (int) (Math.sqrt(adjust_density*(1/rectangleRatio)*nominalSystemNumber*adjustedSizeFactor()));
+	}
 	@Override protected boolean valid(StarPt p)	{
 		if (p == null)
 			return false;
@@ -219,7 +216,7 @@ public final class GalaxyRectangularShape extends GalaxyShape {
             return false;
         return totalArea.contains(p.x, p.y);
     }
-    @Override protected float sizeFactor(String size) {
+	@Override float sizeFactor(String size) {
         float adj = densitySizeFactor();
         switch (opts.selectedGalaxySize()) {
         	case IGameOptions.SIZE_MICRO:     return adj*8; 

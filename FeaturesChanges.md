@@ -584,6 +584,8 @@
 
 ### Fixes:
 
+- Fixed an issue where the "Bulleyes" shape did not always contain all the requested stars.
+- Improved the Bullseyes shapes generation time.
 - Fixed a bug that prevented the Governor from sending a colonization ship, quipped with the appropriate module, to a system where another colonization ship was already in orbit but unable to colonize it due to an insufficient level.
 - Fixed an issue where symmetric spiral galaxies were sometimes too expansive.
 - Fixed an issue that could occasionally (though rarely) prevent the generation of symmetric galaxies.

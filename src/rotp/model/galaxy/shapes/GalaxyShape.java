@@ -68,7 +68,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 	static final String RANDOM_OPTION	= "SETUP_RANDOM_OPTION";
 	static final String UI_KEY			= IBaseOptsTools.BASE_UI;
 	static final String ROOT_NAME		= "GALAXY_SHAPE_";
-	static final double twoPI		= Math.PI * 2.0; // BR:
+	static final double twoPI			= Math.PI * 2.0; // BR:
 
 	private static boolean generating	= false;
 	private static boolean isValid		= false;
@@ -85,9 +85,9 @@ public abstract class GalaxyShape implements Base, Serializable {
 	public static boolean generating()	{ return generating; }
 	public static void stopGenerating()	{ proceed = false; }
 
-	private static float cx; // Width galaxy center
-	private static float cy; // Height galaxy center
 	private static float orionBuffer = 10;
+	static double cx; // Width galaxy center
+	static double cy; // Height galaxy center
 	static float empireBuffer = 8;
 	static float sysBuffer = 1.9f;
 
@@ -383,7 +383,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 	}
 	// BR: ========== Getter Methods ==========
 	//
-	public int numCompanionWorld()	{ return numCompanions; }
+	public int numCompanionWorld()			{ return numCompanions; }
 	public int numberStarSystems()			{ return num; }
 	public int numberFillerSystems()		{ return numFiller; }
 	// modnar: add option to start game with additional colonies
@@ -595,7 +595,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 	public List<StarPt> getSystems()		{ return systems; }
 	public List<StarPt> linkingSystems()	{ return linkingSystems; }
 	public List<StarPt> routeSystems()		{ return routeSystems; }
-	public boolean isValid()				{ return isValid; }
+	boolean isValid()						{ return isValid; }
 	// BR: ========== Initialization Methods ==========
 	//
 	public float empireBuffer() { // BR: Made this parameter available for GUI
@@ -692,7 +692,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 	}
 	private void waitForMyTurn()	{
 		stopGenerating();
-		int count = 20;
+		int count = 50;
 		while (generating && count-- > 0) {
 			//System.out.println("setGalaxyShape() Waiting for stop generating");
 			sleep(50);
@@ -735,7 +735,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 				clean();
 				generating = false;
 			}
-			catch(InterruptedException e) {
+			catch(Exception e) {
 				clean();
 				generating = false;
 				// System.out.println("Runnable generatePreview catch(Exception e)");
@@ -940,8 +940,8 @@ public abstract class GalaxyShape implements Base, Serializable {
 			indexWorld++;
 		}
 		if (!valid) { // to avoid infinite loop
-			p.x = cx;
-			p.y = cy;
+			p.x = (float) cx;
+			p.y = (float) cy;
 			//System.err.println("Center point generated: num = " + num);
 			return null;
 		}
@@ -965,11 +965,12 @@ public abstract class GalaxyShape implements Base, Serializable {
 		if (num != systems.size())
 			System.out.println("num != systems.size() " + num + " vs " + systems.size());
 	}
-	private boolean isTooNearExistingSystem(final StarPt pt, final boolean isHomeworld)	{
+	private boolean isTooNearExistingSystem(final StarPt pt, final boolean isHomeworld) throws InterruptedException	{
 		if (isHomeworld) {
 			if (starDist(pt, orionXY) <= orionBuffer)
 				return true;
-			for (EmpireSystem emp: empSystems) {
+			for (EmpireSystem emp: empSystems ) {
+				checkForInterruption();
 				if (starDist(pt, emp.colony()) <= empireBuffer)
 					return true;
 			}
@@ -978,7 +979,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 		// not too close to other systems in galaxy
 		return isTooNearExistingSystem(pt, sysBuffer);
 	}
-	private boolean isTooNearExistingSystem(final StarPt pt, final float buffer)	{
+	private boolean isTooNearExistingSystem(final StarPt pt, final float buffer) throws InterruptedException	{
 		if (usingRegions) {
 			if (isTooNearSystemsInNeighboringRegions(pt, buffer))
 				return true;
@@ -989,12 +990,14 @@ public abstract class GalaxyShape implements Base, Serializable {
 		}
 		// not too close to other systems in any empire system
 		for (EmpireSystem emp: empSystems)
-			for (int i=0; i<emp.num; i++)
+			for (int i=0; i<emp.num; i++) {
+				checkForInterruption();
 				if (starDist(pt, emp.nearby(i)) <= buffer) // BR: global
 					return true;
+			}
 		return false;
 	}
-	private boolean isTooNearSystemsInNeighboringRegions(final StarPt pt, final float buffer)	{
+	private boolean isTooNearSystemsInNeighboringRegions(final StarPt pt, final float buffer) throws InterruptedException	{
 		final int xRgn = (int)(pt.x * regionScale / fullWidth);
 		final int yRgn = (int)(pt.y * regionScale / fullHeight);
 		final int yMin = max(0, yRgn-1);
@@ -1003,16 +1006,20 @@ public abstract class GalaxyShape implements Base, Serializable {
 		final int xMax = min(regionScale-1, xRgn+1);
 
 		for (int x1=xMin; x1<=xMax; x1++)
-			for (int y1=yMin; y1<=yMax; y1++)
+			for (int y1=yMin; y1<=yMax; y1++) {
+				checkForInterruption();
 				if (regions[x1][y1].isTooNearSystems(pt, buffer))
 					return true;
+			}
 
 		return starDist(pt, orionXY) <= buffer;
 	}
-	private boolean isTooNearSystemsInEntireGalaxy(StarPt pt, float buffer)	{
-		for (StarPt sys : systems)
+	private boolean isTooNearSystemsInEntireGalaxy(StarPt pt, float buffer) throws InterruptedException	{
+		for (StarPt sys : systems) {
+			checkForInterruption();
 			if (starDist(pt, sys) <= buffer)
 				return true;
+		}
 		return false;
 	}
 	// ##### Nebulae Management
@@ -1051,6 +1058,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 		}
 		return false;
 	}
+	boolean nebulaValid(StarPt p) throws InterruptedException	{ return valid(p); }
 	private Nebula tryAddNebula(float nebSize, List<Nebula> nebulas) throws InterruptedException {
         // each nebula creates a buffered image for display
         // after we have created 5 nebulae, start cloning
@@ -1073,16 +1081,16 @@ public abstract class GalaxyShape implements Base, Serializable {
         // Center the nebula on the star
 		pt.x -= w/2;
 		pt.y -= h/2;
-		if (!looseNebula && !valid(pt))
+		if (!looseNebula && !nebulaValid(pt))
 			return neb.cancel();
 
 		neb.setXY(pt.x, pt.y);
 		if (!looseNebula) {
-			if (!valid(new StarPt(pt.x+w, pt.y)))
+			if (!nebulaValid(new StarPt(pt.x+w, pt.y)))
 				return neb.cancel();
-			if (!valid(new StarPt(pt.x+w, pt.y+h)))
+			if (!nebulaValid(new StarPt(pt.x+w, pt.y+h)))
 				return neb.cancel();
-			if (!valid(new StarPt(pt.x, pt.y+h)))
+			if (!nebulaValid(new StarPt(pt.x, pt.y+h)))
 				return neb.cancel();
 		}
         if (guiOptions().neverNebulaHomeworld())
@@ -1878,10 +1886,12 @@ public abstract class GalaxyShape implements Base, Serializable {
 			size = maxStars;
 			pts = new StarPt[maxStars];
 		}
-		private boolean isTooNearSystems(StarPt pt, float buffer) {
-			for (int i=0; i<num; i++)
+		private boolean isTooNearSystems(StarPt pt, float buffer) throws InterruptedException {
+			for (int i=0; i<num; i++) {
+				checkForInterruption();
 				if (starDist(pt, pts[i]) <= buffer)
 					return true;
+			}
 			return false;
 		}
 		private void addSystem(StarPt pt) {

@@ -2,6 +2,10 @@
 
 ## What's New
 
+26-12-05 (BR)
+- Fixed an issue where the "Bulleyes" shape did not always contain all the requested stars.
+- Improved the Bullseyes shapes generation time.
+
 26-12-04 (BR)
 - Moved Galaxy shapes to their own package for better isolation.
 - The shape preview is now stopped using "throw Interrupt" instead of "throw Error"

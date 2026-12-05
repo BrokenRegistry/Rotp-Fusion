@@ -28,7 +28,7 @@ public final class GalaxySpiralShape extends GalaxyShape {
 	private static final String SYMMETRIC	= "SETUP_SPIRAL_SYMMETRIC";
 	private	static final String SHORT_NAME	= "SPIRAL";
 	private	static final String BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			public static final String NAME		= UI_KEY + BASE_NAME;
+	public	static final String NAME		= UI_KEY + BASE_NAME;
 	private	static final int DEFAULT_OPT_1	= 2;
 	private	static final int DEFAULT_OPT_2	= 3;
 	private static ShapeOptionList param1;
@@ -93,13 +93,13 @@ public final class GalaxySpiralShape extends GalaxyShape {
         double angle = armOffset + ray * rotationFactor;
 		return new CtrPoint(ray * galaxyRay()).rotate(angle + randomOrientation);
     }
-    @Override public CtrPoint getValidRandomSymmetric() throws InterruptedException {
+	@Override CtrPoint getValidRandomSymmetric() throws InterruptedException	{
 		CtrPoint pt = getRandomSymmetric(minRandRay);
 		while (!valid(pt.get()))
 			pt = getRandomSymmetric(minRandRay);
 		return pt;
     }
-	@Override public CtrPoint getPlayerSymmetricHomeWorld()	{
+	@Override CtrPoint getPlayerSymmetricHomeWorld()	{
 		double minHomeRay = Math.sqrt(empireBuffer * numEmpires() / twoPI / galaxyRay());
 		return getRandomSymmetric(minHomeRay);
 	}
@@ -110,7 +110,7 @@ public final class GalaxySpiralShape extends GalaxyShape {
 	@Override public String name()					{ return NAME; }
 	@Override public GalaxyShape get()				{ return this; }
 	@Override public float maxScaleAdj()			{ return 1.1f; }
-	@Override public void init(int n)	{
+	@Override void init(int n)	{
 		super.init(n);
 		adjust_density = 1;
 		rotationFactor = option2;
@@ -133,16 +133,13 @@ public final class GalaxySpiralShape extends GalaxyShape {
 		armSeparationDistance = (float) twoPI / numArms;
 		initWidthHeight();
 	}
-    @Override // BR: added adjust_density for the void in symmetric galaxies
-    protected int galaxyWidthLY() {
-        return (int) (Math.sqrt(adjust_density*maxStars*adjustedSizeFactor()));
-    }
-    @Override // BR: added adjust_density for the void in symmetric galaxies
-    protected int galaxyHeightLY() { 
-        return (int) (Math.sqrt(adjust_density*maxStars*adjustedSizeFactor()));
-    }
-    @Override
-    public void setRandom(StarPt pt) {
+	@Override int galaxyWidthLY()	{
+		return (int) (Math.sqrt(adjust_density*maxStars*adjustedSizeFactor()));
+	}
+	@Override int galaxyHeightLY()	{
+		return (int) (Math.sqrt(adjust_density*maxStars*adjustedSizeFactor()));
+	}
+	@Override void setRandom(StarPt pt)	{
         float buff = galaxyEdgeBuffer();
         float adjW = fullWidth-buff-buff;
         float adjH = fullHeight-buff-buff;
@@ -170,7 +167,7 @@ public final class GalaxySpiralShape extends GalaxyShape {
 		float selected = min(58f, max(4f, min(largeGal, smallGal)));
 		return adjDensity * selected;
     }
-    @Override protected float sizeFactor(String size) {
+	@Override float sizeFactor(String size)	{
         float adj = densitySizeFactor();
         switch (opts.selectedGalaxySize()) {
             case IGameOptions.SIZE_TINY:      return adj*24; 

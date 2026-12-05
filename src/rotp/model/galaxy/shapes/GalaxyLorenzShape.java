@@ -28,7 +28,7 @@ public final class GalaxyLorenzShape extends GalaxyShape {
 	private static final long serialVersionUID = 1L;
 	private	static final String SHORT_NAME	= "LORENZ";
 	private	static final String BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			public static final String NAME		= UI_KEY + BASE_NAME;
+	public	static final String NAME		= UI_KEY + BASE_NAME;
 	private	static final int DEFAULT_OPT_1	= 0;
 	private	static final int DEFAULT_OPT_2	= 0;
 	private static ShapeOptionList param1;
@@ -77,24 +77,20 @@ public final class GalaxyLorenzShape extends GalaxyShape {
 	@Override public GalaxyShape get()				{ return this; }
 
 	@Override public float maxScaleAdj()			{ return 0.95f; }
-	@Override protected float   minEmpireFactor()	{ return 4f; }
-    @Override protected boolean allowExtendedPreview()	{ return false; }
-    @Override
-    public void init(int n) {
-        super.init(n);
-        // reset w/h vars since aspect ratio may have changed
-        initWidthHeight();
-    }
-    @Override
-    protected int galaxyWidthLY() { 
-        return (int) (Math.sqrt(2.0*4.0/3.0*nominalSystemNumber*adjustedSizeFactor()));
-    }
-    @Override
-    protected int galaxyHeightLY() { 
-        return (int) (Math.sqrt(2.0*3.0/4.0*nominalSystemNumber*adjustedSizeFactor()));
-    }
-    @Override
-    public void setRandom(StarPt pt) {
+	@Override float   minEmpireFactor()				{ return 4f; }
+	@Override boolean allowExtendedPreview()		{ return false; }
+	@Override void init(int n) {
+		super.init(n);
+		// reset w/h vars since aspect ratio may have changed
+		initWidthHeight();
+	}
+	@Override int galaxyWidthLY()	{
+		return (int) (Math.sqrt(2.0*4.0/3.0*nominalSystemNumber*adjustedSizeFactor()));
+	}
+	@Override int galaxyHeightLY()	{
+		return (int) (Math.sqrt(2.0*3.0/4.0*nominalSystemNumber*adjustedSizeFactor()));
+	}
+	@Override void setRandom(StarPt pt)	{
         // choose lorenz function with option1
         switch(option1) {
             case 0: {
@@ -177,6 +173,5 @@ public final class GalaxyLorenzShape extends GalaxyShape {
         }
         initWidthHeight();
     }
-    @Override
-    protected float sizeFactor(String size) { return settingsFactor(1.0f); }
+	@Override float sizeFactor(String size)	{ return settingsFactor(1.0f); }
 }

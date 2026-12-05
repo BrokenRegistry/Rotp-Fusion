@@ -28,7 +28,7 @@ public final class GalaxySwirlClustersShape extends GalaxyShape {
 	private static final long serialVersionUID = 1L;
 	private	static final String SHORT_NAME	= "SWIRLCLUSTERS";
 	private	static final String BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			public static final String NAME		= UI_KEY + BASE_NAME;
+	public	static final String NAME		= UI_KEY + BASE_NAME;
 	private	static final int DEFAULT_OPT_1	= 0;
 	private static ShapeOptionList param1;
 
@@ -55,23 +55,19 @@ public final class GalaxySwirlClustersShape extends GalaxyShape {
 	@Override public GalaxyShape get()				{ return this; }
 
 	@Override public float maxScaleAdj()			{ return 1.1f; }
-	@Override protected float minEmpireFactor()		{ return 4f; }
-    @Override
-    public void init(int n) {
+	@Override float minEmpireFactor()				{ return 4f; }
+	@Override void init(int n)	{
         super.init(n);
         // reset w/h vars since aspect ratio may have changed
         initWidthHeight();
     }
-    @Override
-    protected int galaxyWidthLY() { 
-        return (int) (Math.sqrt(1.8*nominalSystemNumber*adjustedSizeFactor()));
-    }
-    @Override
-    protected int galaxyHeightLY() { 
-        return (int) (Math.sqrt(1.8*nominalSystemNumber*adjustedSizeFactor()));
-    }
-    @Override
-    public void setRandom(StarPt pt) {
+	@Override int galaxyWidthLY()	{
+		return (int) (Math.sqrt(1.8*nominalSystemNumber*adjustedSizeFactor()));
+	}
+	@Override int galaxyHeightLY()	{
+		return (int) (Math.sqrt(1.8*nominalSystemNumber*adjustedSizeFactor()));
+	}
+	@Override public void setRandom(StarPt pt)	{
 		float gW = galaxyWidthLY();
 
 		// modnar: choose swirl size, number of clusters, and cluster radii with options1
@@ -158,7 +154,11 @@ public final class GalaxySwirlClustersShape extends GalaxyShape {
         }
 
     }
-	@Override protected boolean valid(StarPt p)	{ return true; }
-    @Override
-    protected float sizeFactor(String size) { return settingsFactor(1.0f); }
+	@Override boolean valid(StarPt p)		{ return true; }
+	@Override boolean nebulaValid(StarPt p)	{
+		final double dx = p.x - cx;
+		final double dy = p.y - cy;
+		return 4 * (dx*dx + dy*dy) < (height * height);
+	}
+	@Override float sizeFactor(String size)	{ return settingsFactor(1.0f); }
 }

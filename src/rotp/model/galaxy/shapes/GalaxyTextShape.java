@@ -49,7 +49,7 @@ public final class GalaxyTextShape extends GalaxyShape {
 	private static final long serialVersionUID = 1L;
 	private	static final String SHORT_NAME	= "TEXT";
 	private	static final String	BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			public static final String	NAME		= UI_KEY + BASE_NAME;
+	public	static final String	NAME		= UI_KEY + BASE_NAME;
 	private	static final String	SETUP_MULTI_LINE_COPY	= "SETUP_MULTI_LINE_COPY";
 	private	static final String	SETUP_MULTI_LINE_LEFT	= "SETUP_MULTI_LINE_LEFT";
 	private	static final String	SETUP_MULTI_LINE_CENTER	= "SETUP_MULTI_LINE_CENTER";
@@ -149,7 +149,7 @@ public final class GalaxyTextShape extends GalaxyShape {
 
 	public GalaxyTextShape(IGameOptions options, boolean[] rndOpt)	{ super(options, rndOpt); }
 
-	@Override public void init(int n)		{
+	@Override void init(int n)	{
 		super.init(n);
 		lineSpacing = param4().getAsInt();
 
@@ -214,7 +214,7 @@ public final class GalaxyTextShape extends GalaxyShape {
 	}
 	@Override public String name()			{ return NAME; }
 	@Override public GalaxyShape get()		{ return this; }
-	@Override protected void initFinalOption1()		{
+	@Override void initFinalOption1()		{
 		finalOption1 = param1().get();
 		if (RANDOM_OPTION.equals(finalOption1) || randomizeShapeOptions[0]) {
 			List<String> optionList = new ArrayList<>(options1());
@@ -223,7 +223,7 @@ public final class GalaxyTextShape extends GalaxyShape {
 		}
 		option1 = max(0, options1().indexOf(finalOption1));
 	}
-	@Override protected void initFinalOption2()		{
+	@Override void initFinalOption2()		{
 		finalOption2 = param2().get();
 		if (RANDOM_OPTION.equals(finalOption2) || randomizeShapeOptions[1]) {
 			List<String> optionList = new ArrayList<>(options2());
@@ -232,11 +232,11 @@ public final class GalaxyTextShape extends GalaxyShape {
 		}
 		option2 = max(0, options2().indexOf(finalOption2));
 	}
-	@Override protected void initFinalOption3()		{ // not random yet
+	@Override void initFinalOption3()		{ // not random yet
 		finalOption3 = getOption3();
 		option3 = param3().get();
 	}
-	@Override protected void initFinalOption4()		{ // not random yet
+	@Override void initFinalOption4()		{ // not random yet
 		finalOption4 = getOption4();
 		option4 = param4().get();
 	}
@@ -249,17 +249,17 @@ public final class GalaxyTextShape extends GalaxyShape {
 	@Override public List<String> options1()		{ return param1().getOptions(); }
 	@Override public List<String> options2()		{ return param2().getOptions(); }
 
-	@Override protected float	minEmpireFactor()		{ return 4f; }
-	@Override protected boolean	allowExtendedPreview()	{ return false; }
-	@Override public void clean()						{ font = null; }
-	@Override protected int galaxyWidthLY()				{ 
+	@Override float	minEmpireFactor()			{ return 4f; }
+	@Override boolean allowExtendedPreview()	{ return false; }
+	@Override void clean()						{ font = null; }
+	@Override int galaxyWidthLY()				{ 
 		return (int) sqrt(1.4f * aspectRatio * maxStars * adjustedSizeFactor());
 	}
-	@Override protected int galaxyHeightLY()			{
+	@Override int galaxyHeightLY()			{
 		return (int) sqrt(1.4f / aspectRatio * maxStars * adjustedSizeFactor());
 	}
-	@Override protected boolean valid(StarPt p)			{ return textShape.contains(p.x, p.y); }
-	@Override protected float sizeFactor(String size)	{ return settingsFactor(1.0f); }
+	@Override boolean valid(StarPt p)		{ return textShape.contains(p.x, p.y); }
+	@Override float sizeFactor(String size)	{ return settingsFactor(1.0f); }
 
 	private Font font()	{
 		if (font == null) {

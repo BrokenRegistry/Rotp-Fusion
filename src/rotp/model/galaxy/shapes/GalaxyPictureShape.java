@@ -30,7 +30,7 @@ final class GalaxyPictureShape extends GalaxyShape {
 	private static final long serialVersionUID = 1L;
 	private	static final String SHORT_NAME	= "PICTURES";
 	private	static final String BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			static final String NAME		= UI_KEY + BASE_NAME;
+	static	final String NAME		= UI_KEY + BASE_NAME;
 	private	static final int DEFAULT_OPT_1	= 50;
 	private	static final int DEFAULT_OPT_2	= 100;
 	private	static final String DEFAULT_OPT_3 = "";
@@ -107,7 +107,7 @@ final class GalaxyPictureShape extends GalaxyShape {
 //	private int numLine()	{ return pixelsArray.numRows; }
 	private float sqr(float x) { return x*x;}
 
-	@Override protected void initFinalOption1()		{
+	@Override void initFinalOption1()		{
 		finalOption1 = param1().getToString();
 		option1 = param1().get();
 	}
@@ -124,11 +124,11 @@ final class GalaxyPictureShape extends GalaxyShape {
 
 	@Override public float maxScaleAdj()			{ return 1.1f; }
 
-	@Override public double starDist(StarPt p0, StarPt p1)	{	// TODO BR: starDist
+	@Override double starDist(StarPt p0, StarPt p1)	{	// TODO BR: starDist
 		return super.starDist(p0, p1);
 	}
 
-	@Override protected void singleInit(boolean full)	{	// TODO BR: VALIDATE
+	@Override void singleInit(boolean full)	{	// TODO BR: VALIDATE
 		super.singleInit(full);
 		// System.out.println("========== GalaxyPicturesShape.singleInit()");
 		alienSize = 1;
@@ -416,13 +416,13 @@ final class GalaxyPictureShape extends GalaxyShape {
 		// System.out.println("alienCD(int id): alienSize= " + alienSize + "  id= " + id + " idx= " + idx);
 		return alienCD[idx];
 	}
-    @Override protected float   minEmpireFactor()		{ return 4f; }	// TODO BR: VALIDATE
-    @Override protected boolean allowExtendedPreview()	{ return true; }	// TODO BR: VALIDATE
-	@Override public void clean()	{	// TODO BR: VALIDATE
+	@Override float   minEmpireFactor()	{ return 4f; }	// TODO BR: VALIDATE
+	@Override boolean allowExtendedPreview()	{ return true; }	// TODO BR: VALIDATE
+	@Override void clean()	{	// TODO BR: VALIDATE
 		starsPD  = null;
 		starsCD  = nebulaeCD;
 	}
-	@Override public void init(int n)	{	// TODO BR: VALIDATE
+	@Override void init(int n)	{	// TODO BR: VALIDATE
 		super.init(n);
 		// reset w/h vars since aspect ratio may have changed
 		initWidthHeight();
@@ -430,13 +430,13 @@ final class GalaxyPictureShape extends GalaxyShape {
 		xMult  = (float) width/xBM;
 		yMult  = (float) height/yBM;
 	}
-	@Override protected int galaxyWidthLY()	{	// TODO BR: VALIDATE
+	@Override int galaxyWidthLY()	{	// TODO BR: VALIDATE
 		return (int) (sqrt(nominalSystemNumber*adjustDensity*adjustedSizeFactor()*aspectRatio));
 	}
-	@Override protected int galaxyHeightLY()	{	// TODO BR: VALIDATE
+	@Override int galaxyHeightLY()	{	// TODO BR: VALIDATE
 		return (int) (sqrt(nominalSystemNumber*adjustDensity*adjustedSizeFactor()/aspectRatio));
 	}
-	@Override public void setRandom(StarPt pt)		{ setRandom(starsCD, pt); }	// TODO BR: VALIDATE
+	@Override void setRandom(StarPt pt)		{ setRandom(starsCD, pt); }	// TODO BR: VALIDATE
 	// modnar: add possibility for specific placement of homeworld/orion locations
 	@Override void setSpecific(StarPt pt)	{	// TODO BR: VALIDATE
 		if (indexWorld == 0) { // orion
@@ -450,6 +450,6 @@ final class GalaxyPictureShape extends GalaxyShape {
 		// Aliens homeworlds
 		setRandom(alienCD(empSystems.size()-1), pt);
 	}
-	@Override protected boolean valid(StarPt p)	{ return pixelsArray.validStar(p.x, p.y); }
-	@Override protected float sizeFactor(String size)	{ return settingsFactor(0.8f); }	// TODO BR: VALIDATE
+	@Override boolean valid(StarPt p)	{ return pixelsArray.validStar(p.x, p.y); }
+	@Override float sizeFactor(String size)	{ return settingsFactor(0.8f); }	// TODO BR: VALIDATE
 }

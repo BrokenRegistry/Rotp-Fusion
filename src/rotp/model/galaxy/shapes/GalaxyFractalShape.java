@@ -29,7 +29,7 @@ public final class GalaxyFractalShape extends GalaxyShape {
 	private static final long serialVersionUID = 1L;
 	private	static final String SHORT_NAME	= "FRACTAL";
 	private	static final String BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			public static final String NAME		= UI_KEY + BASE_NAME;
+	public	static final String NAME		= UI_KEY + BASE_NAME;
 	private	static final int DEFAULT_OPT_1	= 0;
 	private	static final int DEFAULT_OPT_2	= 0;
 	private static ShapeOptionList param1;
@@ -75,8 +75,8 @@ public final class GalaxyFractalShape extends GalaxyShape {
 	@Override public GalaxyShape get()				{ return this; }
 
 	@Override public float maxScaleAdj()			{ return 0.95f; }
-	@Override protected float	minEmpireFactor()	{ return 4f; }
-	@Override protected boolean	allowExtendedPreview()	{ return false; }
+	@Override float	minEmpireFactor()				{ return 4f; }
+	@Override boolean allowExtendedPreview()		{ return false; }
     @Override
     public void init(int n) {
         super.init(n);
@@ -84,18 +84,16 @@ public final class GalaxyFractalShape extends GalaxyShape {
         initWidthHeight();
     }
 
-    @Override
-    protected int galaxyWidthLY() { 
+	@Override int galaxyWidthLY() { 
 		return (int) (Math.sqrt(adjust_density
 				* Math.max(33, nominalSystemNumber) 
 				* adjustedSizeFactor()));
-    }
-    @Override
-    protected int galaxyHeightLY() { 
+	}
+	@Override int galaxyHeightLY() { 
 		return (int) (Math.sqrt(adjust_density
 				* Math.max(33, nominalSystemNumber)
-				* adjustedSizeFactor()));
-    }
+					* adjustedSizeFactor()));
+	    }
 
 	// returns the midpoint of point1 and point2
 	private static Point.Float midPoint(Point.Float point1, Point.Float point2) {
@@ -106,9 +104,7 @@ public final class GalaxyFractalShape extends GalaxyShape {
 	private static Point.Float twothirdPoint(Point.Float point1, Point.Float point2) {
         return new Point.Float(point1.x/3.0f + 2.0f*point2.x/3.0f, point1.y/3.0f + 2.0f*point2.y/3.0f);
     }
-	
-    @Override
-    public void setRandom(StarPt pt) {
+	@Override void setRandom(StarPt pt)	{
         // choose fractal type with options1
 		switch(option1) {
             case 0: {
@@ -401,6 +397,5 @@ public final class GalaxyFractalShape extends GalaxyShape {
 		}
         initWidthHeight();
     }
-    @Override
-    protected float sizeFactor(String size) { return settingsFactor(1.0f); }
+	@Override float sizeFactor(String size)	{ return settingsFactor(1.0f); }
 }

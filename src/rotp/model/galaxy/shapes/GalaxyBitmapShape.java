@@ -61,7 +61,7 @@ public final class GalaxyBitmapShape extends GalaxyShape {
 	private static final long serialVersionUID = 1L;
 	private	static final String SHORT_NAME	= "BITMAP";
 	private	static final String BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			public static final String NAME		= UI_KEY + BASE_NAME;
+	public	static final String NAME		= UI_KEY + BASE_NAME;
 	private	static final int DEFAULT_OPT_1	= 0;
 	private	static final int DEFAULT_OPT_2	= 0;
 	private	static final String DEFAULT_OPT_3 = "";
@@ -509,9 +509,9 @@ public final class GalaxyBitmapShape extends GalaxyShape {
 		densityFactor = (float) (volumeFactor/3.0);
 		adjustDensity = sqrt(densityFactor);
 	}
-    @Override protected float   minEmpireFactor() { return 4f; }
-    @Override protected boolean allowExtendedPreview()  { return true; }
-	@Override protected void singleInit(boolean full) {
+	@Override float   minEmpireFactor()			{ return 4f; }
+	@Override boolean allowExtendedPreview()	{ return true; }
+	@Override void singleInit(boolean full)		{
 		super.singleInit(full);
 		// System.out.println("========== GalaxyBitmapShape.singleInit()");
 		alienSize = 1;
@@ -601,14 +601,14 @@ public final class GalaxyBitmapShape extends GalaxyShape {
 
 		postSingleInit();
 	}
-	@Override public void clean() {
+	@Override void clean()	{
 		starsPD  = null;
 		redPD   = null;
 		greenPD = null;
 		bluePD  = null;
 		starsCD  = nebulaeCD;
 	}
-	@Override public void init(int n) {
+	@Override void init(int n)	{
 		super.init(n);
 		// reset w/h vars since aspect ratio may have changed
 		initWidthHeight();
@@ -616,13 +616,13 @@ public final class GalaxyBitmapShape extends GalaxyShape {
 		xMult  = (float) width/xBM;
 		yMult  = (float) height/yBM;
 	}
-	@Override protected int galaxyWidthLY() { 
+	@Override int galaxyWidthLY()	{
 		return (int) (Math.sqrt(nominalSystemNumber*adjustDensity*adjustedSizeFactor()*aspectRatio));
 	}
-	@Override protected int galaxyHeightLY() { 
+	@Override int galaxyHeightLY()	{
 		return (int) (Math.sqrt(nominalSystemNumber*adjustDensity*adjustedSizeFactor()/aspectRatio));
 	}
-	@Override protected void setRandom(StarPt pt)	{ setRandom(starsCD, pt); }
+	@Override void setRandom(StarPt pt)	{ setRandom(starsCD, pt); }
 	// modnar: add possibility for specific placement of homeworld/orion locations
 	@Override void setSpecific(StarPt pt)	{
 		if (indexWorld == 0) { // orion
@@ -636,5 +636,5 @@ public final class GalaxyBitmapShape extends GalaxyShape {
 		// Aliens homeworlds
 		setRandom(alienCD(empSystems.size()-1), pt);
 	}
-	@Override protected float sizeFactor(String size) { return settingsFactor(0.8f); }
+	@Override float sizeFactor(String size)	{ return settingsFactor(0.8f); }
 }

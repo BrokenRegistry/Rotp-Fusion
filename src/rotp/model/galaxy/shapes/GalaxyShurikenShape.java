@@ -33,7 +33,7 @@ public final class GalaxyShurikenShape extends GalaxyShape {
 	private static final long serialVersionUID = 1L;
 	private	static final String SHORT_NAME	= "SHURIKEN";
 	private	static final String BASE_NAME	= ROOT_NAME + SHORT_NAME;
-			public static final String NAME		= UI_KEY + BASE_NAME;
+	public	static final String NAME		= UI_KEY + BASE_NAME;
 	private	static final int DEFAULT_OPT_1	= 0;
 	private	static final int DEFAULT_OPT_2	= 0;
 	private static ShapeOptionList param1;
@@ -87,8 +87,7 @@ public final class GalaxyShurikenShape extends GalaxyShape {
 
 	@Override public float maxScaleAdj()			{ return 1.1f; }
 
-    @Override
-	public void init(int n) {
+	@Override void init(int n)	{
         super.init(n);
 
 		float gE = galaxyEdgeBuffer();
@@ -202,15 +201,12 @@ public final class GalaxyShurikenShape extends GalaxyShape {
         // reset w/h vars since aspect ratio may have changed
         initWidthHeight();
     }
-    @Override
-    protected int galaxyWidthLY() { 
-        return (int) (Math.sqrt(1.2*nominalSystemNumber*adjustedSizeFactor()));
-    }
-    @Override
-    protected int galaxyHeightLY() { 
-        return (int) (Math.sqrt(1.2*nominalSystemNumber*adjustedSizeFactor()));
-    }
-	@Override protected boolean valid(StarPt p)	{ return totalArea.contains(p.x, p.y); }
-    @Override
-    protected float sizeFactor(String size) { return settingsFactor(1.0f); }
+	@Override int galaxyWidthLY() {	
+		return (int) (Math.sqrt(1.2*nominalSystemNumber*adjustedSizeFactor()));
+	}
+	@Override int galaxyHeightLY()	{
+		return (int) (Math.sqrt(1.2*nominalSystemNumber*adjustedSizeFactor()));
+	}
+	@Override boolean valid(StarPt p)		{ return totalArea.contains(p.x, p.y); }
+	@Override float sizeFactor(String size)	{ return settingsFactor(1.0f); }
 }
