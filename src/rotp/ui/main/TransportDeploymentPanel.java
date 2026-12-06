@@ -232,8 +232,11 @@ public class TransportDeploymentPanel extends SystemPanel {
             return;
 
 		player().budget().makeTransortObsolete();
-        player().deployTransport(transportSprite().homeSystem());
-        mapHandler().clickedSprite(transportSprite().homeSystem());
+		SystemTransportSprite transportSprite = transportSprite();
+		transportSprite.transport().travelSpeed(0);
+		StarSystem homeSystem = transportSprite.homeSystem();
+		player().deployTransport(homeSystem);
+		mapHandler().clickedSprite(homeSystem);
         mapHandler().repaint();
     }
     public void decrement(boolean click) {

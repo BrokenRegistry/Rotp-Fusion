@@ -2,6 +2,9 @@
 
 ## What's New
 
+26-12-06 (BR)
+- Fixed an issue where changing the transport destination did not set the correct travel duration when Stargates were involved.
+
 26-12-05 (BR)
 - Fixed an issue where the "Bulleyes" shape did not always contain all the requested stars.
 - Improved the Bullseyes shapes generation time.

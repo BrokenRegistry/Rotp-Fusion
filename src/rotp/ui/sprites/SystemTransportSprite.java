@@ -41,6 +41,7 @@ public class SystemTransportSprite extends MapSprite {
         return homeSystem().empire() != null
                 && rotp.multiplayer.hotseat.HotSeatOrders.canEdit(homeSystem().empire().id);
     }
+	public Transport transport()	{ return homeSystem().colony().transport(); }
     public FlightPathSprite pathSpriteTo(StarSystem sys) {
         // no system transports for uncolonized systems
         if (!player().sv.isColonized(homeSystem().id))
@@ -48,12 +49,11 @@ public class SystemTransportSprite extends MapSprite {
         // cannot see transports than have not launched yet
         if (homeSystem() == sys)
             return null;
-
-        return new FlightPathSprite(homeSystem().colony().transport(), sys);
+		return new FlightPathSprite(transport(), sys);
     }
     public void cancel() {
         if (!canEditOrder()) return;
-        Transport tr = homeSystem().colony().transport();
+		Transport tr = transport();
         amt(tr.size());
         homeSystem().transportDestId = id(tr.destination());
         clickedDest = tr.destination();
@@ -86,12 +86,9 @@ public class SystemTransportSprite extends MapSprite {
         homeSystem().transportTravelTime = travelTime;
         homeSystem().colony().scheduleTransportsToSystem(clickedDest, amt(), travelTime, govern);
     }
-    public boolean canClear() {
-        Transport tr = homeSystem().colony().transport();
-        return tr.size() > 0;
-    }
-    public boolean canAccept() {
-        Transport tr = homeSystem().colony().transport();
+    public boolean canClear()	{ return transport().size() > 0; }
+    public boolean canAccept()	{
+        Transport tr = transport();
         return (clickedDest != null) && (amt() > 0) && ((clickedDest != tr.destination()) || (amt() != tr.size()));
     }
     public boolean increment(int n) {

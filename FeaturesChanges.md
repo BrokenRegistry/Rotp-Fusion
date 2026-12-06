@@ -584,6 +584,7 @@
 
 ### Fixes:
 
+- Fixed an issue where changing the transport destination did not set the correct travel duration when Stargates were involved.
 - Fixed an issue where the "Bulleyes" shape did not always contain all the requested stars.
 - Improved the Bullseyes shapes generation time.
 - Fixed a bug that prevented the Governor from sending a colonization ship, quipped with the appropriate module, to a system where another colonization ship was already in orbit but unable to colonize it due to an insufficient level.
