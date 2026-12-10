@@ -2,6 +2,9 @@
 
 ## What's New
 
+26-12-10 (BR)
+- Fixed Scatter Pack VII Missiles wrong description: They are Merculite missiles, not Hyper-X.
+
 26-12-06 (BR)
 - Fixed an issue where changing the transport destination did not set the correct travel duration when Stargates were involved.
 

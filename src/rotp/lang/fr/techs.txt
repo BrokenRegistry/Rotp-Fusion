@@ -1001,7 +1001,7 @@ MISSWPN_5_DETAIL    | Des missiles lents et hyper-précis qui infligent 15 point
 MISSWPN_6_NAME      | Missiles à têtes multiples VII
 MISSWPN_6_BRIEF     | 2 coups, Mirvage VII
 MISSWPN_6_BRIEF2    | 5 coups, Mirvage VII
-MISSWPN_6_DETAIL    | Versions Mirvage des fusées Hyper-X, se divisant en 7 ogives distinctes qui explosent chacune pour 10 points de dégâts, se déplacent à une vitesse de 3. Ils sont guidées par un ordinateur de ciblage +2, et ont une portée de 6. (Vitesse = 4 et portée = 8 pour la version 2 coups)
+MISSWPN_6_DETAIL    | Versions Mirvage des Missiles Merculite, se divisant en 7 ogives distinctes qui explosent chacune pour 10 points de dégâts, se déplacent à une vitesse de 3. Ils sont guidées par un ordinateur de ciblage +2, et ont une portée de 6. (Vitesse = 4 et portée = 8 pour la version 2 coups)
 
 MISSWPN_7_NAME      | Missiles Pulson
 MISSWPN_7_BRIEF     | 2 coups, Ciblage +4

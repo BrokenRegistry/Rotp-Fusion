@@ -584,6 +584,7 @@
 
 ### Fixes:
 
+- Fixed Scatter Pack VII Missiles wrong description: They are Merculite missiles, not Hyper-X.
 - Fixed an issue where changing the transport destination did not set the correct travel duration when Stargates were involved.
 - Fixed an issue where the "Bulleyes" shape did not always contain all the requested stars.
 - Improved the Bullseyes shapes generation time.
