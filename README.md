@@ -44,6 +44,11 @@ java -jar target/rotp-<timestamp>-mini.jar
 
 ## What's New
 
+26-12-15 (BR)
+- Fixed a crash in the Shield demo that occurred when launching it from a Setup Panel before any game session had been started. (Originally, this demo was only accessible from within the game.)
+- New option to display only colonization ships.
+- Fixed an issue where the colony panel would not refresh properly. (Changing certain settings failed to update the display.)
+
 26-12-10 (BR)
 - Fixed Scatter Pack VII Missiles wrong description: They are Merculite missiles, not Hyper-X.
 

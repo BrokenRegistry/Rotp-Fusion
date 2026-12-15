@@ -47,11 +47,13 @@ public interface IMapOptions extends IBaseOptsTools {
 	String DISPLAY_ALL			= "All";
 	String DISPLAY_NO_UNARMED	= "NoUnarmed";
 	String DISPLAY_ARMED		= "Armed";
+	String DISPLAY_ONLY_COLONY	= "Colony";
 	String DISPLAY_NO_TRANSPORT	= "NoTransport";
 	String DISPLAY_NONE			= "None";
 	public static final ParamList shipDisplay = new ParamList (MOD_UI, "SHIP_DISPLAY", "All")
 			.showFullGuide(true)
 			.put(DISPLAY_ALL,			MOD_UI + "SHOW_ALL_SHIPS")
+			.put(DISPLAY_ONLY_COLONY,	MOD_UI + "SHOW_ONLY_COLONYSHIPS")
 			.put(DISPLAY_NO_UNARMED,	MOD_UI + "SHOW_NO_UNARMED_SHIPS")
 			.put(DISPLAY_ARMED,			MOD_UI + "SHOW_ONLY_ARMED_SHIPS")
 			.put(DISPLAY_NO_TRANSPORT,	MOD_UI + "HIDE_TRANSPORT_SHIPS")

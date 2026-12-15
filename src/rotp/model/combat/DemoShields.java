@@ -587,7 +587,7 @@ public class DemoShields extends JPanel implements Base, ActionListener {
 	}
 	private void drawAttack(Graphics2D g, int weaponX, int weaponY, int impactX, int impactY,
 			int wpnNum, float dmg, int count, int boxW, int boxH, float force) {
-		IGameOptions opt = options();
+		IGameOptions opt = guiOptions();
 		count = 50;
 		int targetTLx	= targetCtr[0]-boxW/2; // Top Left points
 		int targetTLy	= targetCtr[1]-boxH/2;

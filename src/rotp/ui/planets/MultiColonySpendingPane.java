@@ -642,7 +642,7 @@ public class MultiColonySpendingPane extends BasePanel implements MouseListener,
 				colony.toggleOrder(cat);
 				colony.governIfNeeded();
 			}
-		repaint();
+		parent.repaintAll();
 	}
 
 	void toggleGovernor()	{ setGovernor(!isGovernor(false)); }

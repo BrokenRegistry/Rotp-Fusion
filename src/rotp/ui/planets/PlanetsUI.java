@@ -2201,34 +2201,27 @@ public class PlanetsUI extends BasePanel implements SystemViewer {
 			if (ctrlPressed)
 				adjAmt *= 20;
 
-            if (upArrow.contains(x,y))
-                incrementBuildLimit(adjAmt);
-            else if (downArrow.contains(x,y)) 
-                decrementBuildLimit(adjAmt);
-            else if (limitBox.isSelectableAt(x,y))
-                resetBuildLimit();
-            else if (shipDesignBox.isSelectableAt(x,y)){
-                if (rightClick)
-                    prevShipDesign(true);
-                else
-                    nextShipDesign(true);
-                instance.repaint();
-            }
-            else if (shipNameBox.isSelectableAt(x,y)){
-                if (rightClick)
-                    prevShipDesign(true);
-                else
-                    nextShipDesign(true);
-                instance.repaint();
-            }
-            else if (nextDesign.contains(x,y)){
-                nextShipDesign(true);
-                instance.repaint();
-            }
-            else if (prevDesign.contains(x,y)){
-                prevShipDesign(true);
-                instance.repaint();
-            }
+			if (upArrow.contains(x,y))
+				incrementBuildLimit(adjAmt);
+			else if (downArrow.contains(x,y)) 
+				decrementBuildLimit(adjAmt);
+			else if (limitBox.isSelectableAt(x,y))
+				resetBuildLimit();
+			else if (shipDesignBox.isSelectableAt(x,y))
+				if (rightClick)
+					prevShipDesign(true);
+				else
+					nextShipDesign(true);
+			else if (shipNameBox.isSelectableAt(x,y))
+				if (rightClick)
+					prevShipDesign(true);
+				else
+					nextShipDesign(true);
+			else if (nextDesign.contains(x,y))
+				nextShipDesign(true);
+			else if (prevDesign.contains(x,y))
+				prevShipDesign(true);
+			instance.repaint();
         }
 		@Override public void mouseDragged(MouseEvent arg0)	{
         if (!hotSeatCanEdit(player().id)) return; enterCurrentPane(this); }

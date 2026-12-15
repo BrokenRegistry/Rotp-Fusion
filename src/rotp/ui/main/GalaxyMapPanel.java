@@ -1534,42 +1534,64 @@ public class GalaxyMapPanel extends BasePanel implements IMapOptions, ActionList
 	public boolean showPioneers()		{ return showPioneers; }
 	public boolean showTroops()			{ return showTroops; }
 	public boolean showUnarmedShips()	{ return showUnarmed; }
+	public boolean showOnlyColonyShips(){ return onlyColony; }
+	public boolean doNotShowFleets()	{ return showNoShips; }
 
 	private static boolean showPioneers;
 	private static boolean showTroops;
 	private static boolean showArmed;
+	private static boolean onlyColony;
 	private static boolean showUnarmed;
-	public static void newShipDisplayValue(String s)	{
-		switch (s) {
+	private static boolean showNoShips;
+	public static void newShipDisplayValue(String show)	{
+		switch (show) {
 			case DISPLAY_ALL:
 				showPioneers= true;
 				showTroops	= true;
 				showArmed	= true;
+				onlyColony	= false;
 				showUnarmed	= true;
+				showNoShips	= false;
 				return;
 			case DISPLAY_NONE:
 				showPioneers= false;
 				showTroops	= false;
 				showArmed	= false;
+				onlyColony	= false;
 				showUnarmed	= false;
+				showNoShips	= true;
 				return;
 			case DISPLAY_NO_UNARMED:
 				showPioneers= false;
 				showTroops	= true;
 				showArmed	= true;
+				onlyColony	= false;
 				showUnarmed	= false;
+				showNoShips	= false;
 				return;
 			case DISPLAY_ARMED:
 				showPioneers= false;
 				showTroops	= false;
 				showArmed	= true;
+				onlyColony	= false;
 				showUnarmed	= false;
+				showNoShips	= false;
+				return;
+			case DISPLAY_ONLY_COLONY:
+				showPioneers= false;
+				showTroops	= false;
+				showArmed	= false;
+				onlyColony	= true;
+				showUnarmed	= false;
+				showNoShips	= false;
 				return;
 			case DISPLAY_NO_TRANSPORT:
 				showPioneers= false;
 				showTroops	= false;
 				showArmed	= true;
+				onlyColony	= false;
 				showUnarmed	= true;
+				showNoShips	= false;
 				return;
 		}
 	}

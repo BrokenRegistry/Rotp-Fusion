@@ -1077,7 +1077,7 @@ public class ShipFleet extends FleetBase {
         // don't draw unless we are clicking on this fleet
         boolean armed = isPotentiallyArmed(player());    
         if (!armed && !map.showUnarmedShips() && !clickingOnThisFleet)
-            return false;
+            return map.showOnlyColonyShips() && (isOrbiting() || hasColonyShip());
 
         // stop drawing unarmed AI fleets at a certain zoom level
         if (!armed && !empire().isPlayerControlled() && (map.scaleX() > GalaxyMapPanel.maxFleetUnarmedScale))
@@ -1090,6 +1090,11 @@ public class ShipFleet extends FleetBase {
 
         if (!map.parent().shouldDrawSprite(this))
             return false;
+
+		if (map.doNotShowFleets())
+			return isOrbiting();
+		if (map.showOnlyColonyShips())
+			return isOrbiting() || hasColonyShip();
 
         return true;
     }

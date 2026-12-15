@@ -346,6 +346,7 @@
 
 ### Miscellaneous:
 
+- New option to display only colonization ships.
 - Moved Galaxy shapes to their own package for better isolation.
 - The shape preview is now stopped using "throw Interrupt" instead of "throw Error"
 - The maximum number of star systems is now capped at 50,000, because even with sufficient memory, the time required for AI decision-making becomes unbearable in the late game... It is therefore pointless to offer false hope by suggesting even larger galaxies.
@@ -584,6 +585,8 @@
 
 ### Fixes:
 
+- Fixed a crash in the Shield demo that occurred when launching it from a Setup Panel before any game session had been started. (Originally, this demo was only accessible from within the game.)
+- Fixed an issue where the colony panel would not refresh properly. (Changing certain settings failed to update the display.)
 - Fixed Scatter Pack VII Missiles wrong description: They are Merculite missiles, not Hyper-X.
 - Fixed an issue where changing the transport destination did not set the correct travel duration when Stargates were involved.
 - Fixed an issue where the "Bulleyes" shape did not always contain all the requested stars.

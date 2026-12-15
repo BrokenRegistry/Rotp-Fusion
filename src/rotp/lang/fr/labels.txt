@@ -1298,7 +1298,7 @@ MAIN_ALLOCATE_GAIA_COMPLETE       | • %1 a été terraformée en un environnem
 MAIN_ALLOCATE_SABOTAGE_BASES      | • %1 a eu %2 bases de missiles détruites par des saboteurs [spy_race_pluraladjec].
 MAIN_ALLOCATE_SABOTAGE_FACTORIES  | • %1 a vu %2 usines détruites par des saboteurs [spy_race_pluraladjec].
 MAIN_ALLOCATE_COLONY_CAPTURED     | • %1 a été récemment capturé par les troupes %2.
-MAIN_ALLOCATE_ECO_LOCKED_WASTE    | • Les dépense écologiques de %1 sont manuellement verrouillées à un niveau insuffisant pour se débarasser de la pollution.
+MAIN_ALLOCATE_ECO_LOCKED_WASTE    | • Les dépenses écologiques de %1 sont manuellement verrouillées à un niveau insuffisant pour se débarasser de la pollution.
 MAIN_ALLOCATE_PROJECT_ENDED       | • %1 ne recherche plus de projet spécial : %2
 MAIN_ALLOCATE_CHANGE_SPENDING     | Les allocations de dépenses du système peuvent être ajustées maintenant.
 MAIN_ALLOCATE_NOTICE_NUMBER       | Avis %1 sur %2
@@ -3867,6 +3867,9 @@ SETTINGS_MOD_SHOW_NO_UNARMED_SHIPS_HELP	| Afficher les transports et les vaissea
 SETTINGS_MOD_SHOW_ONLY_ARMED_SHIPS		| Armés
 SETTINGS_MOD_SHOW_ONLY_ARMED_SHIPS_EXT	| Afficher uniquement les bâtiments de guerre
 SETTINGS_MOD_SHOW_ONLY_ARMED_SHIPS_HELP	| Afficher uniquement les bâtiments de guerre, masquer les transports et les vaisseaux non armés.
+SETTINGS_MOD_SHOW_ONLY_COLONYSHIPS		| Colons
+SETTINGS_MOD_SHOW_ONLY_COLONYSHIPS_EXT	| Afficher uniquement les vaisseaux de colonisation.
+SETTINGS_MOD_SHOW_ONLY_COLONYSHIPS_HELP	| Afficher uniquement les vaisseaux de colonisation, masquer tous les autres.
 SETTINGS_MOD_HIDE_TRANSPORT_SHIPS		| Pas de transports
 SETTINGS_MOD_HIDE_TRANSPORT_SHIPS_EXT	| Cacher les transports
 SETTINGS_MOD_HIDE_TRANSPORT_SHIPS_HELP	| Afficher uniquement les vaisseaux standards, et cacher les transports.

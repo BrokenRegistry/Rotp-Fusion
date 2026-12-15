@@ -72,17 +72,27 @@ public final class ShipDisplaySprite extends MapControlSprite  {
 
 		g2.setClip(startX, startY, width, height);
 
-		if (map.showArmedShips()) {
+		if (map.showOnlyColonyShips()) {
 			BufferedImage img = player().shipImage();
-			g2.drawImage(img, startX+s4, startY+s10, map);
+			int left = startX+s8;
+			int top = startY+s10;
+			g2.drawImage(img, left, top, map);
+			g2.setColor(Color.LIGHT_GRAY);
+			g2.fillOval(left + s6, top + s4, s5, s5);
 		}
-		if (map.showPioneers() || map.showTroops()) {
-			BufferedImage img = player().transportImage(50);
-			g2.drawImage(img, startX+s12, startY+s5, map);
-		}
-		if (map.showUnarmedShips()) {
-			BufferedImage img = player().scoutImage();
-			g2.drawImage(img, startX+s12, startY+s18, map);
+		else {
+			if (map.showArmedShips()) {
+				BufferedImage img = player().shipImage();
+				g2.drawImage(img, startX+s4, startY+s10, map);
+			}
+			if (map.showPioneers() || map.showTroops()) {
+				BufferedImage img = player().transportImage(50);
+				g2.drawImage(img, startX+s12, startY+s5, map);
+			}
+			if (map.showUnarmedShips()) {
+				BufferedImage img = player().scoutImage();
+				g2.drawImage(img, startX+s12, startY+s18, map);
+			}
 		}
 
 		g2.setClip(null);

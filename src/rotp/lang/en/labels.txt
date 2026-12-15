@@ -3867,6 +3867,9 @@ SETTINGS_MOD_SHOW_NO_UNARMED_SHIPS_HELP	| Show transports and armed ships, hide 
 SETTINGS_MOD_SHOW_ONLY_ARMED_SHIPS		| Armed
 SETTINGS_MOD_SHOW_ONLY_ARMED_SHIPS_EXT	| Only displays warships
 SETTINGS_MOD_SHOW_ONLY_ARMED_SHIPS_HELP	| Show only War ships, hide transports and unarmed ships.
+SETTINGS_MOD_SHOW_ONLY_COLONYSHIPS		| Colony ships
+SETTINGS_MOD_SHOW_ONLY_COLONYSHIPS_EXT	| Only displays colony ships.
+SETTINGS_MOD_SHOW_ONLY_COLONYSHIPS_HELP	| Only displays colony ships, and hide other ships and transports.
 SETTINGS_MOD_HIDE_TRANSPORT_SHIPS		| No Transports
 SETTINGS_MOD_HIDE_TRANSPORT_SHIPS_EXT	| Hide Transports
 SETTINGS_MOD_HIDE_TRANSPORT_SHIPS_HELP	| Show only regular ships, and hide transports.
