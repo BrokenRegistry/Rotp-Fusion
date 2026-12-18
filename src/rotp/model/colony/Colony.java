@@ -2280,7 +2280,7 @@ public final class Colony implements Base, IMappedObject, Serializable {
     }
 	private void checkForReserveFromRich() {
 		// Check if Rich and Ultra contribute to reserve
-		if (planet.isHighResource() && govOptions().isReserveFromRich()
+		if (!govUrgeResearch() && planet.isHighResource() && govOptions().isReserveFromRich()
 				&& !options().divertColonyExcessToResearch() && !budget().isNeedy()) {
 			int research = allocation(RESEARCH);
 			allocation(RESEARCH, 0);

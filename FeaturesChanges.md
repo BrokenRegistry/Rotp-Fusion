@@ -585,6 +585,7 @@
 
 ### Fixes:
 
+- The "research urgency" at the colony level will henceforth take precedence over the "Reserve from Rich" measure at the empire level.
 - Fixed a crash in the Shield demo that occurred when launching it from a Setup Panel before any game session had been started. (Originally, this demo was only accessible from within the game.)
 - Fixed an issue where the colony panel would not refresh properly. (Changing certain settings failed to update the display.)
 - Fixed Scatter Pack VII Missiles wrong description: They are Merculite missiles, not Hyper-X.

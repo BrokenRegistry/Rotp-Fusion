@@ -2,6 +2,9 @@
 
 ## What's New
 
+26-12-17 (BR)
+- The "research urgency" at the colony level will henceforth take precedence over the "Reserve from Rich" measure at the empire level.
+
 26-12-15 (BR)
 - Fixed a crash in the Shield demo that occurred when launching it from a Setup Panel before any game session had been started. (Originally, this demo was only accessible from within the game.)
 - New option to display only colonization ships.

@@ -44,6 +44,9 @@ java -jar target/rotp-<timestamp>-mini.jar
 
 ## What's New
 
+26-12-17 (BR)
+- The "research urgency" at the colony level will henceforth take precedence over the "Reserve from Rich" measure at the empire level.
+
 26-12-15 (BR)
 - Fixed a crash in the Shield demo that occurred when launching it from a Setup Panel before any game session had been started. (Originally, this demo was only accessible from within the game.)
 - New option to display only colonization ships.
@@ -51,18 +54,6 @@ java -jar target/rotp-<timestamp>-mini.jar
 
 26-12-10 (BR)
 - Fixed Scatter Pack VII Missiles wrong description: They are Merculite missiles, not Hyper-X.
-
-26-12-06 (BR)
-- Fixed an issue where changing the transport destination did not set the correct travel duration when Stargates were involved.
-
-26-12-05 (BR)
-- Fixed an issue where the "Bulleyes" shape did not always contain all the requested stars.
-- Improved the Bullseyes shapes generation time.
-
-26-12-04 (BR)
-- Moved Galaxy shapes to their own package for better isolation.
-- The shape preview is now stopped using "throw Interrupt" instead of "throw Error"
-
 
 
 ### [Features Historic](FeaturesChanges.md)
