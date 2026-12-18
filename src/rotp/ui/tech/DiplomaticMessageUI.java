@@ -173,7 +173,10 @@ public class DiplomaticMessageUI extends FadeInPanel
             messageRemark = diplomatEmpire.decode(message.remark(notif.otherEmpire()), player());
 
 		DiplomaticIncident incident = notification.view().embassy().casusBelliInc();
-		messageReason = incident.declineReason();
+		if (incident == null)
+			messageReason = "";
+		else
+			messageReason = incident.declineReason();
 
         commonInit();
         initForConsole();
