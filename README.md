@@ -45,6 +45,7 @@ java -jar target/rotp-<timestamp>-mini.jar
 ## What's New
 
 26-12-17 (BR)
+- Declaration of war notification: hover over the "+" circle in the bottom-left corner to view the *casus belli* for the war. (not always available)
 - The "research urgency" at the colony level will henceforth take precedence over the "Reserve from Rich" measure at the empire level.
 
 26-12-15 (BR)

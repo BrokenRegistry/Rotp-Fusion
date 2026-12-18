@@ -356,6 +356,7 @@ INC_BROKE_TRADE_TITLE             | Broke Trade Treaty
 INC_BROKE_TRADE_DESC              | The [your_empire] broke their Trade Treaty with the [my_empire].
 INC_ATTACKED_COLONY_TITLE         | Attacked Colony
 INC_ATTACKED_COLONY_DESC          | A fleet for the [attacker_empire] attacked the [defender_race] world in [system]. [amt] million citizens were lost.
+INC_ATTACKED_COLONY_REASON		| They still remember that you killed [amt] million of their citizens during the attack on their world in [system], [year] years ago.
 INC_CAPTURED_COLONY_TITLE         | Captured Colony
 INC_CAPTURED_COLONY_DESC          | Troops for the [attacker_empire] invaded and captured the [defender_race] world in [system]. [amt] million citizens were lost.
 INC_DESTROYED_COLONY_TITLE        | Destroyed Colony

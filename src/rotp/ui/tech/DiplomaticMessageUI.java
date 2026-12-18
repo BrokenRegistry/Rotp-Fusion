@@ -15,13 +15,10 @@
  */
 package rotp.ui.tech;
 
-import rotp.model.game.GameSession;
-
-import java.util.function.Consumer;
-
 import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Composite;
+import java.awt.Font;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -32,19 +29,24 @@ import java.awt.Point;
 import java.awt.RadialGradientPaint;
 import java.awt.Rectangle;
 import java.awt.event.ActionListener;
+import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
+import java.awt.geom.Ellipse2D;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import rotp.model.empires.DiplomaticTreaty;
 import rotp.model.empires.Empire;
 import rotp.model.empires.EmpireView;
+import rotp.model.game.GameSession;
+import rotp.model.incidents.DiplomaticIncident;
 import rotp.ui.FadeInPanel;
 import rotp.ui.RotPUI;
 import rotp.ui.diplomacy.DialogueManager;
@@ -63,11 +65,13 @@ public class DiplomaticMessageUI extends FadeInPanel
     // private static Color textBorderLo2 = new Color(52,126,126);
     // private static Color textBorderHi1  = new Color(110,240,240);
     // private static Color textBorderHi2  = new Color(115,252,252);
-    private static Color textC = Color.white;
-    private static Color textBgC = Color.darkGray;
-    private static Color optionC = Color.white;
-    private static Color hoverOptionC = Color.yellow;
-    private static Color disabledOptionC = Color.gray;
+    private static final Color textC = Color.white;
+    private static final Color textBgC = Color.darkGray;
+    private static final Color optionC = Color.white;
+    private static final Color hoverOptionC = Color.yellow;
+    private static final Color disabledOptionC = Color.gray;
+	private static final Color darkBrownC = new Color(112,85,68);
+
 
     // static Border outerTextAreaBorder, innerTextAreaBorder;
 
@@ -79,7 +83,9 @@ public class DiplomaticMessageUI extends FadeInPanel
     private Empire diplomatEmpire;
     private Image flag, dialogBox;
     private DiplomaticMessage message;
-    private String messageRemark, messageRemarkDetail;
+    private String messageRemark, messageRemarkDetail, messageReason;
+	private DiplomaticNotification notification;
+	private Ellipse2D declineReasonBox = new Ellipse2D.Float();
 
     private int talkTimeMs = 5000;
     private long startTimeMs;
@@ -87,6 +93,7 @@ public class DiplomaticMessageUI extends FadeInPanel
     private boolean hasSpoken = false;
     private boolean mouseSet = false;
     private boolean exited = false;
+	private boolean declineReason = false;
 
     public DiplomaticMessageUI() {
         // outerTextAreaBorder = new ThickBevelBorder(8, textBorderHi2, textBorderHi1, textBorderHi2, textBorderHi1, textBorderLo2, textBorderLo1, textBorderLo2, textBorderLo1);
@@ -134,6 +141,7 @@ public class DiplomaticMessageUI extends FadeInPanel
     }
     private boolean initMessage(DiplomaticNotification notif) {
         clearBuffer();
+		notification = notif;
         diplomatEmpire = notif.talker();
         if (diplomatEmpire.isPlayer()) {
             flag = player().flagNorm();
@@ -164,6 +172,9 @@ public class DiplomaticMessageUI extends FadeInPanel
         else 
             messageRemark = diplomatEmpire.decode(message.remark(notif.otherEmpire()), player());
 
+		DiplomaticIncident incident = notification.view().embassy().casusBelliInc();
+		messageReason = incident.declineReason();
+
         commonInit();
         initForConsole();
 
@@ -177,7 +188,7 @@ public class DiplomaticMessageUI extends FadeInPanel
                 message.escape();
         	return false;
         }
-        
+
         return true;
     }
     public void initReply(DiplomacyRequestReply reply) {
@@ -232,7 +243,7 @@ public class DiplomaticMessageUI extends FadeInPanel
     private Image paintToImage() {
         if (message == null) 
             err(messageRemark);
-        
+
         clearSelections();
         boolean talking = message.showTalking() && ((System.currentTimeMillis() - startTimeMs) < talkTimeMs);
         boolean receiving = message.showTalking() && ((System.currentTimeMillis() - startTimeMs) < 200);
@@ -300,8 +311,7 @@ public class DiplomaticMessageUI extends FadeInPanel
 
         // draw flag
         g.drawImage(flag, fX, fY, fW, fH, null);
-        
-        
+
         // draw empire info
         if (!diplomatEmpire.isPlayer()) {
             int empY = scaled(420);
@@ -348,6 +358,21 @@ public class DiplomaticMessageUI extends FadeInPanel
         int textBoxW = w-textBoxX-rMargin;
         int textBoxH = h-textBoxY;
 
+		// draw message reason request box
+		if (!messageReason.isEmpty()) {
+			int x = s10;
+			int y = h-s30;
+			int d = s20;
+			declineReasonBox.setFrame(x, y, d, d);
+			g.setColor(darkBrownC);
+			g.fill(declineReasonBox);
+
+			String txt = "+";
+			g.setColor(Color.LIGHT_GRAY);
+			g.setFont(narrowFont(20));
+			int sw = g.getFontMetrics().stringWidth(txt);
+			g.drawString(txt, x + (d-sw)/2, y+s15);
+		}
         drawText(g, receiving, textBoxX, textBoxY, textBoxW, textBoxH);
 
         g.dispose();
@@ -364,7 +389,7 @@ public class DiplomaticMessageUI extends FadeInPanel
         //    such as [your were framed]
         // message.numReplies() is the number of response options provided to the player
         // message.numDataLines() similar to response options but 2/line
-        
+
         g.setColor(textC);
 
         int x1 = x+s20;
@@ -374,6 +399,8 @@ public class DiplomaticMessageUI extends FadeInPanel
         boolean showRemarkOnly = false;
         // draw remark
         String displayText = messageRemarkDetail.isEmpty() ? messageRemark : messageRemark+" "+messageRemarkDetail;
+		if (declineReason)
+			displayText += NEWLINE + messageReason;
         if (!diplomatEmpire.isPlayer() && message.showTalking()) {
             showRemarkOnly = true;
             if (receiving)
@@ -397,6 +424,7 @@ public class DiplomaticMessageUI extends FadeInPanel
         }
         // now split just the remark text 
         List<String> remarkLines = wrappedLines(g, messageRemark, w1);
+
         int lineH = scaled(dispFontSize-2);
         int lastLineW = 0;
         // print the remark text
@@ -405,7 +433,20 @@ public class DiplomaticMessageUI extends FadeInPanel
             drawBorderedString(g, line, 1, x1, y1, textBgC,  textC);
             lastLineW = g.getFontMetrics().stringWidth(line);
         }
-        
+
+		if (declineReason) {
+			g.setColor(Color.lightGray);
+			Font font = plainFont(max(12, dispFontSize-6)).deriveFont(Font.ITALIC);
+			g.setFont(font);
+//			g.setFont(plainFont(max(12, dispFontSize-6)));
+			List<String> reasonLines = wrappedLines(g, messageReason, w1);
+			for (String line: reasonLines) {
+				y1 += lineH;
+				drawString(g, line, x1, y1);
+				lastLineW = g.getFontMetrics().stringWidth(line);
+			}
+		}
+
         if (!messageRemarkDetail.isEmpty()) {
             g.setColor(Color.lightGray);
             int fontH = unscaled(g.getFontMetrics().getHeight());
@@ -542,8 +583,18 @@ public class DiplomaticMessageUI extends FadeInPanel
             }
         }
     }
+	private void updateDeclineReason(InputEvent e)	{
+		if (messageReason.isEmpty())
+			declineReason = false;
+		else if (e instanceof MouseEvent && declineReasonBox.contains(((MouseEvent)e).getPoint()))
+			declineReason = true;
+		else
+			declineReason = e.isAltDown() || e.isControlDown() || e.isShiftDown();
+	}
+	@Override public void keyReleased(KeyEvent e)	{ updateDeclineReason(e); }
     @Override
     public void keyPressed(KeyEvent e) {
+		updateDeclineReason(e);
         if (!canAnswer()) return;
         if (waitingOnMessage())
                 return;
@@ -568,20 +619,22 @@ public class DiplomaticMessageUI extends FadeInPanel
 
     @Override
     public void mouseDragged(MouseEvent arg0) { }
-    @Override
-    public void mouseMoved(MouseEvent e) {
-        setMouseLocation(e.getX(), e.getY());
-    }
+	@Override public void mouseMoved(MouseEvent e)	{
+		if (!messageReason.isEmpty())
+			if (declineReasonBox.contains(e.getPoint()))
+				declineReason = true;
+			else
+				updateDeclineReason(e);
+		setMouseLocation(e.getX(), e.getY());
+	}
     @Override
     public void mouseClicked(MouseEvent arg0) { }
-    @Override
-    public void mouseEntered(MouseEvent arg0) { }
-    @Override
-    public void mouseExited(MouseEvent arg0) { }
-    @Override
-    public void mousePressed(MouseEvent arg0) { }
+    @Override public void mouseEntered(MouseEvent e)	{ updateDeclineReason(e); }
+    @Override public void mouseExited(MouseEvent e)		{ updateDeclineReason(e); }
+    @Override public void mousePressed(MouseEvent e)	{ updateDeclineReason(e); }
     @Override
     public void mouseReleased(MouseEvent e) {
+		updateDeclineReason(e);
         if (!canAnswer()) return;
         if (e.getButton() > 3)
             return;

@@ -70,6 +70,7 @@ public abstract class DiplomaticIncident implements Base, Serializable {
         return Math.abs(currentSeverity()) > Math.abs(inc.currentSeverity());
     }
 
+	public String declineReason()	{ return ""; }
     public String decode(String s)       { return s.replace("[year]", str(dateOccurred)); }
     public String displayOrder() { return TurnNotification.DIPLOMATIC_MESSAGE; }
     public float currentSeverity()	     { return severity*remainingTime()/duration(); }

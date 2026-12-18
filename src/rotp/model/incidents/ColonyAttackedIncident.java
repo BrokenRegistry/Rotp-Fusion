@@ -67,4 +67,12 @@ public class ColonyAttackedIncident extends DiplomaticIncident {
         s1 = galaxy().empire(empDefender).replaceTokens(s1, "defender");
         return s1;
     }
+	@Override public String declineReason()	{
+		int when = galaxy().currentYear() - dateOccurred;
+		String msg = text("INC_ATTACKED_COLONY_REASON");
+		msg = msg.replace("[system]", systemName());
+		msg = msg.replace("[amt]", str(popLost));
+		msg = msg.replace("[year]", str(when));
+		return msg;
+	}
 }

@@ -356,6 +356,7 @@ INC_BROKE_TRADE_TITLE             | Traité commercial rompu
 INC_BROKE_TRADE_DESC              | [your_empire] a rompu leur traité commercial avec [my_empire].
 INC_ATTACKED_COLONY_TITLE         | Colonie attaquée
 INC_ATTACKED_COLONY_DESC          | Une flotte [attacker_empireof] a attaqué le monde [defender_raceadjec] dans [system]. [amt] millions de citoyens ont été perdus.
+INC_ATTACKED_COLONY_REASON		| Ils se souviennent encore du fait que vous avez tué [amt] millions de leurs citoyens lors de l’attaque de leur monde dans le système [system], il y a [year] ans.
 INC_CAPTURED_COLONY_TITLE         | Colonie capturée
 INC_CAPTURED_COLONY_DESC          | Les troupes de [attacker_empire] ont envahi et capturé le monde [defender_race_pluralnounof] dans [system]. [amt] millions de citoyens ont été perdus.
 INC_DESTROYED_COLONY_TITLE        | Colonie détruite
@@ -3029,7 +3030,7 @@ SETTINGS_MOD_MONSTER_RULES_UI_HELP       | →SETTINGS_MOD_MONSTER_RULES_UI_DESC
 
 // BR: add UI panel for Systems options
 SETTINGS_MOD_SYSTEMS_OPTIONS_TITLE   | Configuration avancée des Étoiles et des Planètes
-SETTINGS_MOD_SYSTEMS_OPTIONS_UI      | - Options avancées de planète -
+SETTINGS_MOD_SYSTEMS_OPTIONS_UI      | - Options avancées des planètes -
 SETTINGS_MOD_SYSTEMS_OPTIONS_UI_DESC | Ouvre un sous-menu contenant des paramètres Planétaires plus avancés.
 SETTINGS_MOD_SYSTEMS_OPTIONS_UI_HELP | Ouvre un sous-menu contenant des paramètres Planétaires plus avancés.<br>Ces paramètres sont définitifs.<br>Ces paramètres sont enregistrés avec le jeu.
 
