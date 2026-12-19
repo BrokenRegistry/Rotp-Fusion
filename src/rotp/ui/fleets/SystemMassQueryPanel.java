@@ -18,6 +18,7 @@ package rotp.ui.fleets;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.FontMetrics;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -36,14 +37,17 @@ import java.awt.event.MouseWheelListener;
 import java.awt.geom.Area;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.List;
 
+import rotp.model.colony.Colony;
 import rotp.model.empires.Empire;
 import rotp.model.galaxy.StarSystem;
 import rotp.model.ships.Design;
 import rotp.ui.BasePanel;
 import rotp.ui.main.MainUI;
 import rotp.ui.main.SystemPanel;
+import rotp.util.AdviceBox;
 
 public class SystemMassQueryPanel extends BasePanel {
     private static final long serialVersionUID = 1L;
@@ -285,6 +289,10 @@ public class SystemMassQueryPanel extends BasePanel {
     }
     class SystemAction extends BasePanel implements MouseListener, MouseMotionListener, MouseWheelListener {
         private static final long serialVersionUID = 1L;
+
+		private static final Color enabledArrowColor = Color.black;
+		private static final Color disabledArrowColor = new Color(65,65,65);
+
         // polygon coordinates for left & right increment buttons
         private final int leftButtonX[] = new int[3];
         private final int leftButtonY[] = new int[3];
@@ -301,6 +309,17 @@ public class SystemMassQueryPanel extends BasePanel {
         private final Rectangle chainRallyBox = new Rectangle();
         private final Polygon prevDesign = new Polygon();
         private final Polygon nextDesign = new Polygon();
+
+		private final Polygon upArrow = new Polygon();
+		private final Polygon downArrow = new Polygon();
+		private final int upButtonX[] = new int[3];
+		private final int upButtonY[] = new int[3];
+		private final int downButtonX[] = new int[3];
+		private final int downButtonY[] = new int[3];
+		private AdviceBox limitBox = new AdviceBox();
+		private int currBuildLimit;
+		private int currentBuildSparePct;
+
         private Shape hoverBox;
         Area textureArea;
 
@@ -313,6 +332,7 @@ public class SystemMassQueryPanel extends BasePanel {
             addMouseListener(this);
             addMouseMotionListener(this);
             addMouseWheelListener(this);
+			limitBox.init(this, null, null, "MAIN_HELP_5J");
         }
         @Override
         public String textureName()            { return TEXTURE_BROWN; }
@@ -329,9 +349,15 @@ public class SystemMassQueryPanel extends BasePanel {
 
             if (topParent.showingQueryPanel()) {
                 int midMargin = s90;
-                drawShipIcon(g,s5,s5,midMargin-s10,s60);
-                drawNameSelector(g,midMargin+s5,h-s100-s28,w-midMargin-s15,s30);
-                drawRallyPointButton(g,midMargin+s5,h-s93,w-s15-midMargin,s25);
+				drawShipIcon(g, s5, s5, midMargin-s10, s60);
+				int midLeftX = midMargin + s5;
+				int midRightX = w - midMargin - s15;
+				int y = h - s100 - s28;
+				drawShipCompletion(g, midLeftX, y, midRightX, s20);
+				y += s13;
+				drawNameSelector(g, midLeftX, y, midRightX, s24);
+				y += s27;
+				drawRallyPointButton(g, midLeftX, y, midRightX, s20);
                 drawShipSpendingButton(g,0,h-s67,w,s35);
                 drawTransportButton(g,0,h-s35,w,s35);
                 textureArea = null;
@@ -513,9 +539,9 @@ public class SystemMassQueryPanel extends BasePanel {
             int leftM = x;
             int rightM = x+w;
             int buttonW = s10;
-            int buttonTopY = y+s5;
-            int buttonMidY = y+s15;
-            int buttonBotY = y+s25;
+			int buttonTopY = y + s4;
+			int buttonMidY = y + s12;
+			int buttonBotY = y + s20;
             leftButtonX[0] = leftM; leftButtonX[1] = leftM+buttonW; leftButtonX[2] = leftM+buttonW;
             leftButtonY[0] = buttonMidY; leftButtonY[1] = buttonTopY; leftButtonY[2] = buttonBotY;
 
@@ -542,8 +568,8 @@ public class SystemMassQueryPanel extends BasePanel {
 
             int barX = x+s12;
             int barW = w-s24;
-            int barY = y+s5;
-            int barH = h-s10;
+			int barY = y + s4;
+			int barH = h - s8;
             g.setColor(Color.black);
             g.fillRect(barX, barY, barW, barH);
             shipNameBox.setBounds(barX, barY, barW, barH);
@@ -551,10 +577,10 @@ public class SystemMassQueryPanel extends BasePanel {
             g.setColor(FleetUI.sliderBoxBlue);
             g.setFont(narrowFont(18));
             String name = topParent.currDesign == null ? text("FLEETS_MULTIPLE_DESIGNS") : topParent.currDesign.name();
-            scaledFont(g,name,barW-s5,18,8);
+			scaledFont(g, name, barW-s5, 15, 8);
             int sw = g.getFontMetrics().stringWidth(name);
             int x0 = barX+((barW-sw)/2);
-            drawString(g,name, x0, barY+s16);
+			drawString(g,name, x0, barY + s13);
 
             if (hoverBox == shipNameBox) {
                 Stroke prev = g.getStroke();
@@ -584,7 +610,7 @@ public class SystemMassQueryPanel extends BasePanel {
             g.setStroke(prevStroke);
 
             String s = text("FLEETS_RELOCATE_LABEL");
-            scaledFont(g, s, w-s5, 17, 10);
+			scaledFont(g, s, w-s5, 16, 10);
             if (!player().canRallyFleets())
                 g.setColor(SystemPanel.grayText);
             else if (hoverBox == rallyPointBox)	
@@ -593,7 +619,7 @@ public class SystemMassQueryPanel extends BasePanel {
                 g.setColor(SystemPanel.blackText);
             int sw = g.getFontMetrics().stringWidth(s);
             int x0 = x+((w-sw)/2);
-            drawString(g,s, x0, y+h-s7);
+			drawString(g, s, x0, y+h-s5);
         }
         private void drawTransportButton(Graphics2D g, int x, int y, int w, int h) {
             transportBox.setBounds(x, y, w, h);
@@ -650,6 +676,113 @@ public class SystemMassQueryPanel extends BasePanel {
                 g.setStroke(prevStroke);
             }
         }
+		private List<Colony> colonies() {
+			List<StarSystem> systems = topParent.filteredSystems;
+
+			List<Colony> colonies = new ArrayList<>();
+			if (systems.isEmpty())
+				return colonies;
+
+			for (StarSystem sys1: systems) {
+				Colony c = sys1.colony();
+				if (c != null)
+					colonies.add(c);
+			}
+			return colonies;
+		}
+		private void drawShipCompletion(Graphics2D g, int x, int y, int w, int h) {
+			List<Colony> colonies = colonies();
+			if (colonies.isEmpty())
+				return;
+
+			Colony colony	= colonies.get(0);
+			currBuildLimit	= colony.shipyard().buildLimit();
+			currentBuildSparePct = colony.govShipBuildSparePct();
+			for (Colony c : colonies) {
+				currBuildLimit = min(currBuildLimit, c.shipyard().buildLimit());
+				currentBuildSparePct = min(currentBuildSparePct, c.govShipBuildSparePct());
+			}
+
+			int buildUsePct	= 100 - currentBuildSparePct;
+			boolean noSparePct	= currentBuildSparePct != 0;
+			boolean showBuildSparePct = isAltDown();
+
+			g.setFont(narrowFont(15));
+			String govPct = text("MAIN_COLONY_SHIPYARD_GOV_PCT");
+			String limit = text("MAIN_COLONY_SHIPYARD_LIMIT");
+			String label = showBuildSparePct ? govPct : limit;
+			FontMetrics fm = g.getFontMetrics();
+			int sw1 = max(fm.stringWidth(govPct), fm.stringWidth(limit));
+			String none = text("MAIN_COLONY_SHIPYARD_LIMIT_NONE");
+			int sw2 = fm.stringWidth(none);
+			String limitStr = currBuildLimit == 0 ? none : str(currBuildLimit); 
+			String amt = showBuildSparePct ?
+					text("MAIN_COLONY_SHIPYARD_GOV_PCT_VAL", buildUsePct) :
+					limitStr;
+			g.setColor(Color.black);
+			int sw3 = g.getFontMetrics().stringWidth(amt);
+
+			int x1 = x+s12;
+			int y1 = y+s8;
+			int x2 = x1+sw1+s5;
+			int x3 = x1+sw1+s5+max(sw2,sw3)+s5;
+			int y3 = y1+s2;
+			if (noSparePct && (colony.isGovernor() || showBuildSparePct)) {
+				int r = 100 + (120*currentBuildSparePct)/100;
+				g.setColor(new Color(r, r/3, 0));
+			}
+			else
+				g.setColor(Color.black);
+			drawString(g,label, x1, y1);
+			g.setColor(Color.black);
+			drawString(g,amt, x2, y1);  
+
+			limitBox.setBounds(x2-s3, y1-s15 ,x3-x2, s18);
+			limitBox.setSelectionBounds(x1, y1-s15 ,x3-x1, s18);
+			if (hoverBox == limitBox) {
+				Stroke prevStroke = g.getStroke();
+				g.setStroke(stroke2);
+				g.setColor(SystemPanel.yellowText);
+				g.draw(limitBox);
+				g.setStroke(prevStroke);
+			}
+
+			int hArrow = s8;
+			int yUp = y3-s7;
+			upButtonX[0] = x3+s6; upButtonX[1] = x3; upButtonX[2] = x3+s12;
+			upButtonY[0] = yUp-hArrow; upButtonY[1] = yUp; upButtonY[2] = yUp;
+
+			int yDown = yUp+hArrow+s1;
+			downButtonX[0] = x3+s6; downButtonX[1] = x3; downButtonX[2] = x3+s12;
+			downButtonY[0] = yDown; downButtonY[1] = yDown-hArrow; downButtonY[2] = yDown-hArrow;
+
+			g.setColor(enabledArrowColor);
+			g.fillPolygon(upButtonX, upButtonY, 3);
+
+			if (currBuildLimit == 0)
+				g.setColor(disabledArrowColor);
+			else
+				g.setColor(enabledArrowColor);
+			g.fillPolygon(downButtonX, downButtonY, 3);
+
+			upArrow.reset();
+			downArrow.reset();
+			for (int i=0;i<upButtonX.length;i++) {
+				upArrow.addPoint(upButtonX[i], upButtonY[i]);
+				downArrow.addPoint(downButtonX[i], downButtonY[i]);
+			}
+			Stroke prevStroke = g.getStroke();
+			g.setStroke(stroke2);
+			if (hoverBox == upArrow) {
+				g.setColor(SystemPanel.yellowText);
+				g.drawPolygon(upArrow);
+			}
+			else if ((hoverBox == downArrow) && (currBuildLimit > 0)) {
+				g.setColor(SystemPanel.yellowText);
+				g.drawPolygon(downArrow);
+			}
+			g.setStroke(prevStroke);
+        }
         private void nextShipDesign(boolean click) {
             Design prev = topParent.currDesign;
             topParent.currDesign = player().shipLab().nextDesignFrom(topParent.currDesign, false);
@@ -689,6 +822,66 @@ public class SystemMassQueryPanel extends BasePanel {
             }
             return starBackground;
         }
+		private void incrementGovBuildPct(int amt)	{
+			currentBuildSparePct -= amt; // negative because Use is displayed
+			if (currentBuildSparePct > 90)
+				currentBuildSparePct = 0;
+			else if (currentBuildSparePct < 0)
+				currentBuildSparePct = 90;
+			List<Colony> colonies = colonies();
+			softClick();
+			for (Colony col: colonies) {
+				col.govShipBuildSparePct(currentBuildSparePct);
+				col.governIfNeeded();
+			}
+			topParent.repaint();
+		}
+		private void resetGovBuildPct()	{
+			List<Colony> colonies = colonies();
+			softClick();
+			for (Colony col: colonies) {
+				col.resetShipBuildSparePct();
+				col.governIfNeeded();
+			}
+			repaint();
+		}
+		private void incrementBuildLimit(int amt)	{
+			currBuildLimit += amt;
+			List<Colony> colonies = colonies();
+			softClick();
+			for (Colony c: colonies) {
+				currBuildLimit = c.shipyard().buildLimit(currBuildLimit); // BR: Feedback is to apply stargate limitation
+			    c.governIfNeeded();
+			}
+			topParent.repaint();
+		}
+		private void decrementBuildLimit(int amt)	{
+			if (currBuildLimit == 0)
+				return;
+			currBuildLimit = max(0, currBuildLimit-amt);
+			List<Colony> colonies = colonies();
+			softClick();
+			for (Colony c: colonies) {
+				currBuildLimit = c.shipyard().buildLimit(currBuildLimit); // BR: Feedback is to apply stargate limitation
+				c.governIfNeeded(true);
+			}
+			topParent.repaint();
+		}
+		private void resetBuildLimit()	{
+			if (topParent.filteredSystems.isEmpty())
+				return;
+			StarSystem sys = topParent.filteredSystems.get(0);
+			Colony col = sys == null ? null : sys.colony();
+			if (col == null)
+				return;
+			boolean updated = col.shipyard().resetBuildLimit();
+			if (updated) {
+				softClick();
+				repaint();
+			}
+			else
+				misClick();
+		}
         @Override
         public void mouseClicked(MouseEvent arg0) { }
 		@Override public void mouseEntered(MouseEvent e)	{ clearHoverSprite(e, topParent); }
@@ -747,10 +940,50 @@ public class SystemMassQueryPanel extends BasePanel {
                 topParent.showSpendingPanel();
                 repaint();
             }
-            else if (this.chainRallyBox.contains(x,y)){
+            else if (chainRallyBox.contains(x,y)) {
                 toggleChainRally();
                 topParent.repaint();
             }
+			else {
+				if (isAltDown()) {
+					int adjAmt = 5;
+					if (e.isShiftDown())
+						adjAmt = 20;
+					else if (e.isControlDown())
+						adjAmt = 50;
+					if (upArrow.contains(x,y)) {
+						incrementGovBuildPct(adjAmt);
+						topParent.repaint();
+					}
+					else if (downArrow.contains(x,y)) {
+						incrementGovBuildPct(-adjAmt);
+						topParent.repaint();
+					}
+					else if (limitBox.contains(x,y)) {
+						resetGovBuildPct();
+						topParent.repaint();
+					}
+				}
+				else {
+					int adjAmt = 1;
+					if (e.isShiftDown())
+						adjAmt = 5;
+					else if (e.isControlDown())
+						adjAmt = 20;
+					if (upArrow.contains(x,y)) {
+						incrementBuildLimit(adjAmt);
+						topParent.repaint();
+					}
+					else if (downArrow.contains(x,y)) {
+						decrementBuildLimit(adjAmt);
+						topParent.repaint();
+					}
+					else if (limitBox.contains(x,y)) {
+						resetBuildLimit();
+						topParent.repaint();
+					}
+				}
+			}
         }
         @Override
         public void mouseDragged(MouseEvent arg0) { }
@@ -782,20 +1015,55 @@ public class SystemMassQueryPanel extends BasePanel {
                 hoverBox = stopTransportsBox;
             else if (chainRallyBox.contains(x,y))
                 hoverBox = chainRallyBox;
+			else if (upArrow.contains(x,y))
+				hoverBox = upArrow;
+			else if (downArrow.contains(x,y))
+				hoverBox = downArrow;
+			else if (limitBox.contains(x,y))
+				hoverBox = limitBox;
 
             if (hoverBox != prevHover)
                 repaint();
         }
-        @Override
-        public void mouseWheelMoved(MouseWheelEvent e) {
-            if (!topParent.showingQueryPanel())
-                    return;
-            if (e.getWheelRotation() < 0)
-                nextShipDesign(false);
-            else
-                prevShipDesign(false);
-
-            topParent.repaint();
-        }
+		@Override public void mouseWheelMoved(MouseWheelEvent e)	{
+			if (!topParent.showingQueryPanel())
+				return;
+			int x = e.getX();
+			int y = e.getY();
+			if (limitBox.contains(x,y)) {
+				boolean shiftPressed = e.isShiftDown();
+				boolean ctrlPressed = e.isControlDown();
+				boolean altPressed = e.isAltDown();
+				if (altPressed) {
+					int adjAmt = 5;
+					if (shiftPressed)
+						adjAmt = 20;
+					else if (ctrlPressed)
+						adjAmt = 50;
+					if (e.getWheelRotation() < 0)
+						incrementGovBuildPct(adjAmt);
+					else
+						incrementGovBuildPct(-adjAmt);
+					return;
+				}
+				int adjAmt = 1;
+				if (shiftPressed)
+					adjAmt = 5;
+				else if (ctrlPressed)
+					adjAmt = 20;
+				if (e.getWheelRotation() < 0)
+					incrementBuildLimit(adjAmt);
+				else
+					decrementBuildLimit(adjAmt);
+				return;
+			}
+			if (shipDesignBox.contains(x,y) || shipNameBox.contains(x,y)) {
+				if (e.getWheelRotation() < 0)
+					nextShipDesign(false);
+				else
+					prevShipDesign(false);
+				topParent.repaint();
+			}
+	}
     }
 }

@@ -11,6 +11,9 @@ When updating, you can reuse the same folder.
 
 <b><ins>Very last changes:</ins></b>
 
+26-12-19 (BR)
+- Added "Build Limit" in the Fleets panel.
+
 26-12-18 (BR)
 - Fixed notification crash when they are not triggered by an incident. (resulting from the addition os yesterday)
 
@@ -22,9 +25,6 @@ When updating, you can reuse the same folder.
 - Fixed a crash in the Shield demo that occurred when launching it from a Setup Panel before any game session had been started. (Originally, this demo was only accessible from within the game.)
 - New option to display only colonization ships.
 - Fixed an issue where the colony panel would not refresh properly. (Changing certain settings failed to update the display.)
-
-26-12-10 (BR)
-- Fixed Scatter Pack VII Missiles wrong description: They are Merculite missiles, not Hyper-X.
 
 
 #### [Features Historic](https://github.com/BrokenRegistry/Rotp-Fusion/blob/main/FeaturesChanges.md)

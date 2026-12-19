@@ -2,6 +2,9 @@
 
 ## What's New
 
+26-12-19 (BR)
+- Added "Build Limit" in the Fleets panel.
+
 26-12-18 (BR)
 - Fixed notification crash when they are not triggered by an incident. (resulting from the addition os yesterday)
 

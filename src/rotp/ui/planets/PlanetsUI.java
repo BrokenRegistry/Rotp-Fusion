@@ -25,6 +25,7 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
@@ -1915,19 +1916,20 @@ public class PlanetsUI extends BasePanel implements SystemViewer {
 			boolean showBuildSparePct = isAltDown();
 
 			g.setFont(narrowFont(16));
-			String label = showBuildSparePct ?
-					text("MAIN_COLONY_SHIPYARD_GOV_PCT") :
-					text("MAIN_COLONY_SHIPYARD_LIMIT");
-			int sw1 = g.getFontMetrics().stringWidth(label);
+			String govPct = text("MAIN_COLONY_SHIPYARD_GOV_PCT");
+			String limit = text("MAIN_COLONY_SHIPYARD_LIMIT");
+			String label = showBuildSparePct ? govPct : limit;
+			FontMetrics fm = g.getFontMetrics();
+			int sw1 = max(fm.stringWidth(govPct), fm.stringWidth(limit));
 			String none = text("MAIN_COLONY_SHIPYARD_LIMIT_NONE");
-			int sw2 = g.getFontMetrics().stringWidth(none);
+			int sw2 = fm.stringWidth(none);
 			
 			String limitStr = currBuildLimit == 0 ? none : str(currBuildLimit); 
 			String amt = showBuildSparePct ?
 					text("MAIN_COLONY_SHIPYARD_GOV_PCT_VAL", buildUsePct) :
 					limitStr;
 			g.setColor(Color.black);
-			int sw3 = g.getFontMetrics().stringWidth(amt);
+			int sw3 = fm.stringWidth(amt);
 
 			int x1 = x+s12;
 			int y1 = y+s8;

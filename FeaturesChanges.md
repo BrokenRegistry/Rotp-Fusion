@@ -416,6 +416,7 @@
 
 ### User Interfaces:
 
+- Added "Build Limit" in the Fleets panel.
 - Galaxy generation now takes place in a dedicated thread; this allows you to observe the creation process in real time and adjust parameters if the process proves too lengthy.
 - Optimized the empire connection process, including the addition of stars and pathfinding.
 - Removed previous limitations regarding empire connections; the process can now be interrupted.
