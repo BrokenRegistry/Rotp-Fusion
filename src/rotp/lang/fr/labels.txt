@@ -487,8 +487,11 @@ GAME_MENU_RESTART                 | Redémarrer
 GAME_VERSION                      | Version : %1
 GAME_SHRINK                       | Rétrécir -
 GAME_ENLARGE                      | Élargir
+GAME_CONTRACT					| Contracter -
+GAME_STRETCH					| Étirer
 GAME_MENU_REPLAY_LAST_TURN        | Rejouer le tour
 GAME_WINDOW_SIZE                  | ( %1 % )
+GAME_WINDOW_RATIO				| ( %1 )
 GAME_MENU_CHECK_FOR_UPDATE		| Cliquez pour vérifier si une nouvelle version est disponible sur Github (Xilmi & BrokenRegistry).<br>Les liens vers les versions plus à jours seront affichés.
 GAME_MENU_NO_NEW_VERSION		| Il n’y a pas de nouvelle version disponible.
 GAME_MENU_GOT_NEW_VERSION		| Une nouvelle version est disponible.

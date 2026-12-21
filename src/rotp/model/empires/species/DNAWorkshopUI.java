@@ -132,7 +132,7 @@ public final class DNAWorkshopUI extends BasePanel implements RotPComponents {//
 	private PreferredShipSet prefFleet;
 	private PreferredShipSize prefSize;
 	private RaceKey raceKey;
-	private int settingSize;
+	private int settingSize, hMargin, wMargin;
 	private String emptyDescription;
 
 	private RSettingPanel hasPopUp;
@@ -156,9 +156,16 @@ public final class DNAWorkshopUI extends BasePanel implements RotPComponents {//
 
 		addVariableSpace(this, 0, 0);
 		contentPane	= new ContentPanel(allowEdit);
-		add(contentPane, newGbc(1,1, 1,1, 0,0, SOUTHEAST, NONE, new Insets(0, 0, 0, 0), 0,0));
-		fleetPanel = new FleetPanel(new Dimension(scaled(Rotp.IMG_W)*3/10, scaled(Rotp.IMG_H)*3/10));
-		add(fleetPanel, newGbc(0,0, 0,2, 0,0, NORTHWEST, NONE, new Insets(s15, s25, 0, 0), 0,0));
+		hMargin = unscaled(Rotp.winH())-Rotp.IMG_H;
+		if (hMargin > 0)
+			hMargin = scaled(hMargin)/2;
+
+		wMargin = unscaled(Rotp.winW())-Rotp.IMG_W;
+		if (wMargin > 0)
+			wMargin = scaled(wMargin)/2;
+		add(contentPane, newGbc(1,1, 1,1, 0,0, SOUTHEAST, NONE, new Insets(0, 0, hMargin, wMargin), 0,0));
+		fleetPanel = new FleetPanel(new Dimension(scaled(368), scaled(230)));
+		add(fleetPanel, newGbc(0,0, 0,2, 0,0, NORTHWEST, NONE, new Insets(hMargin + s15, wMargin + s25, 0, 0), 0,0));
 
 		if (allowEdit)
 			dnaFactory().setSettingTools(guiOptions().selectedPlayerCustomRace());
@@ -248,22 +255,35 @@ public final class DNAWorkshopUI extends BasePanel implements RotPComponents {//
 	private Image backImage()	{
 		if (backImage == null) {
 
+			int blank = unscaled(Rotp.winW())-Rotp.IMG_W;
+			if (blank > 0)
+				blank = scaled(blank)/2;
+
 			int w = getWidth();
 			int h = getHeight();
 			backImage = createImage(w, h);
 			Graphics2D g = (Graphics2D) backImage.getGraphics();
 			setRenderingHints(g);
+			BufferedImage starBG = newStarBackground(this, w, h);
+			g.setColor(Color.BLACK);
+			g.fillRect(0, 0, w, h);
+			g.drawImage(starBG, 0, 0, w, h, this);
 
 			// draw avatar
 			if (!allowEdit) {
 				// draw background image
 				BufferedImage labImg = species().laboratory();
-				g.drawImage(labImg, 0,0, w, h, 0, 0, labImg.getWidth(), labImg.getHeight(), null);
+				int sw = Rotp.IMG_W;
+				int sh = Rotp.IMG_H;
+				g.drawImage(labImg, wMargin,hMargin, w-wMargin,h-hMargin, 0,0, sw,sh, null);
 
 				// draw avatar
+				int dy2 = h - hMargin;
+				int dy1 = dy2 - scaled(4*sh/6);
+				int dx2 = scaled(4*sw/6);
 				species().resetScientist();
 				Image avatarImg = species().scientistQuiet();
-				g.drawImage(avatarImg, 0,2*h/6, 4*w/6,h, 0,0, avatarImg.getWidth(this), avatarImg.getHeight(this), null);
+				g.drawImage(avatarImg, wMargin,dy1, wMargin+dx2,dy2, 0,0, sw, sh, null);
 			}
 			else if (avatarKey.isDefaultValue()) {
 				// draw background image
@@ -275,20 +295,28 @@ public final class DNAWorkshopUI extends BasePanel implements RotPComponents {//
 				Race avatar = Species.getAnim(avatarKey.settingValue());
 				// draw background image
 				BufferedImage labImg = avatar.laboratory();
-				g.drawImage(labImg, 0,0, w, h, 0, 0, labImg.getWidth(), labImg.getHeight(), null);
+				int sw = Rotp.IMG_W;
+				int sh = Rotp.IMG_H;
+				g.drawImage(labImg, wMargin,hMargin, w-wMargin,h-hMargin, 0,0, sw,sh, null);
 
 				// draw avatar
+				int dy2 = h - hMargin;
+				int dy1 = dy2 - scaled(4*sh/6);
+				int dx2 = scaled(4*sw/6);
 				avatar.resetScientist();
 				Image avatarImg = avatar.scientistQuiet();
-				g.drawImage(avatarImg, 0,2*h/6, 4*w/6,h, 0,0, avatarImg.getWidth(this), avatarImg.getHeight(this), null);
+				g.drawImage(avatarImg, wMargin,dy1, wMargin+dx2,dy2, 0,0, sw, sh, null);
 			}
 
 			// draw Title
 			String title = guiTitle();
 			g.setFont(narrowFont(50));
 			int sw = g.getFontMetrics().stringWidth(title);
-			int x = w*2/3 - sw/2;
-			drawBorderedString(g, title, 2, x, s60, Color.darkGray, Color.white);
+			int cw = contentPane.getWidth();
+			int cx = contentPane.getX();
+			int cy = contentPane.getY();
+			int x = cx + (cw-sw)/2;
+			drawBorderedString(g, title, 2, x, cy - s10, Color.darkGray, Color.white);
 
 			g.dispose();
 		}

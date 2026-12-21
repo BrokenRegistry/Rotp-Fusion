@@ -141,6 +141,7 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
     boolean hideText = false;
     int startingScale = 100;
     int startingScreen = -1;
+	float startingRatio	= 1.6f;
     String startingDisplayMode;
     public static Image defaultBackground;
     Image backImg1, backImg2;
@@ -416,6 +417,7 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
 
     public GameUI() {
         startingScale = UserPreferences.screenSizePct();
+		startingRatio = UserPreferences.screenRatio();
         startingScreen = UserPreferences.selectedScreen();
         startingDisplayMode = UserPreferences.displayMode();
         languagePanel = new GameLanguagePane(this);
@@ -491,7 +493,7 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
         initModel();
     }
     private void initModel() {
-        setOpaque(false);
+        setOpaque(true);
         addMouseListener(this);
         addMouseMotionListener(this);
         languagePanel.setVisible(false);
@@ -529,12 +531,16 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
 			newGameText.displayText(text("GAME_MENU_NEW_GAME_NEW_DICE"));
 			loadGameText.displayText(text("GAME_MENU_LOAD_OPTIONS"));
 			saveGameText.displayText(text("GAME_MENU_SAVE_OPTIONS"));
+			shrinkText.displayText(text("GAME_CONTRACT"));
+			enlargeText.displayText(text("GAME_STRETCH"));
 			break;
 		default:
 			continueText.displayText(text("GAME_MENU_CONTINUE"));
 			newGameText.displayText(text("GAME_MENU_NEW_GAME"));
 			loadGameText.displayText(text("GAME_MENU_LOAD_GAME"));
 			saveGameText.displayText(text("GAME_MENU_SAVE_GAME"));
+			shrinkText.displayText(text("GAME_SHRINK"));
+			enlargeText.displayText(text("GAME_ENLARGE"));
 		}
 	}
 
@@ -550,7 +556,7 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
     public void animate() {
         if (onTop && glassPane() != null)
             return;
-        
+
         animationTimer--;
         slideshowFade -=.1f;
         if (animationTimer <= 0) {
@@ -604,7 +610,8 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
         Image back = background();
         int imgW = back.getWidth(null);
         int imgH = back.getHeight(null);
-        g.drawImage(back, 0, 0, getWidth(), getHeight(), 0, 0, imgW, imgH, this);
+//		g.drawImage(back, leftMS, 0, rightMS, getHeight(), 0, 0, imgW, imgH, this);
+		g.drawImage(back, 0, 0, w, getHeight(), 0, 0, imgW, imgH, this);
 
         Composite prevComp = g.getComposite();
         float textAlpha = min(1,max(0,slideshowFade));
@@ -632,7 +639,7 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
         String titleStr3 = text("GAME_TITLE_LINE_3");
 
         if (titleImg == null) {
-            titleImg = newBufferedImage(getWidth(), scaled(200));
+			titleImg = newBufferedImage(w, s200);
             Graphics2D imgG = titleImg.createGraphics();
             setRenderingHints(imgG);
             int bigFont = scaledLogoFont(imgG, titleStr1+titleStr3, w*3/4, 80, 65);
@@ -670,20 +677,22 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
         if (languagePanel.fontsReady) {
             int lw = languagePanel.w;
             int lh = languagePanel.h;
-            languagePanel.setBounds(w-lw-s15,s5,lw,lh);
+			int lL = w-s55;
+			int lx = w-lw-s15;
+			languagePanel.setBounds(lx-s15,s5,lw,lh);
 
             if (languagePanel.isVisible()) {
                 g.setColor(langShade());
-                g.fillRoundRect(w-s55, s5, s40, s40,s10,s10);
+                g.fillRoundRect(lL, s5, s40, s40,s10,s10);
             }
             Image img = image("LANGUAGE_ICON");
-            g.drawImage(img, w-s55, s5, s40, s40, this);
-            languageBox.setBounds(w-s55, s5, s40, s40);
+			g.drawImage(img, lL, s5, s40, s40, this);
+			languageBox.setBounds(lL, s5, s40, s40);
 
             String langText = LanguageManager.current().selectedLanguageName();
             g.setFont(narrowFont(24));
             int langSW = g.getFontMetrics().stringWidth(langText);
-            int langX = w-s55-langSW-s10;
+			int langX = lL-langSW-s10;
             g.setColor(logoFore[0]);
             drawShadowedString(g, langText, 2, langX, s30, Color.black, logoFore[0]);
         }
@@ -706,7 +715,9 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
             settingsText.disabled(false);
             settingsText.drawCentered(g);
             manualText.reset();
-            exitText.reset();
+//            exitText.reset();
+            exitText.disabled(!canExit());
+            exitText.drawCentered(g);
             restartText.disabled(false);
             restartText.drawCentered(g);
         }
@@ -728,10 +739,13 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
             exitText.drawCentered(g);
         }
         // draw Shrink/Enlarge at top Right
-        winSizeText.displayText(text("GAME_WINDOW_SIZE", UserPreferences.screenSizePct()));
+		if (isCtrlDown())
+			winSizeText.displayText(text("GAME_WINDOW_RATIO", fmt(UserPreferences.screenRatio(), 2)));
+		else
+			winSizeText.displayText(text("GAME_WINDOW_SIZE", UserPreferences.screenSizePct()));
         winSizeText.visible(shrinkText.isHovered() || enlargeText.isHovered());
-        shrinkText.visible(UserPreferences.windowed());
-        enlargeText.visible(UserPreferences.windowed());
+        shrinkText.visible(UserPreferences.isWindowed());
+        enlargeText.visible(UserPreferences.isWindowed());
         shrinkText.draw(g);
         enlargeText.draw(g);
         winSizeText.draw(g);
@@ -837,14 +851,15 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
             : rotp.multiplayer.hotseat.HotSeatPersistence.canSave(session()); }
     private boolean canOpenManual()  { return manualExists(); }
     private boolean canExit()        { return true; }
-    private boolean canRestart()     { 
-    	return !UserPreferences.displayMode().equals(startingDisplayMode) 
-            || (UserPreferences.screenSizePct() != startingScale)
-            || (UserPreferences.selectedScreen() != startingScreen);
-    }
+	private boolean canRestart()	{ 
+		return !UserPreferences.displayMode().equals(startingDisplayMode) 
+				|| (UserPreferences.screenSizePct() != startingScale)
+				|| (UserPreferences.selectedScreen() != startingScreen)
+				|| (UserPreferences.screenRatio() != startingRatio);
+	}
 
-    private String getPage(String adress) {
-    	try {
+	private String getPage(String adress) {
+		try {
 			URL url = new URL(adress);
 			Scanner sc = new Scanner(url.openStream());
 			StringBuffer sb = new StringBuffer();
@@ -858,14 +873,14 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
 			e.printStackTrace();
 			return "";
 		}
-    }
+	}
 	private GitInfo getGitInfo (String repo) {
 		String baseLink = "https://github.com/" + repo + "/Rotp-Fusion/releases/";
 		String githubLink	= baseLink + "latest/";
 		String rawResult	= getPage(githubLink);
 		String[] resArr		= rawResult.split(",|\\<|\\>");
 		List <String> version = new ArrayList<>();
-	
+
 		for (String line : resArr) {
 			if (line.contains("app-argument=")) {
 				boolean ok = false;
@@ -1068,8 +1083,32 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
 				return;
         }
     }
+	private void contractFrame() {
+		if (!UserPreferences.isWindowed())
+			return;
+		if (UserPreferences.contractFrame()) {
+			Rotp.setFrameSize();
+			rescaleMenuOptions();
+			titleImg = null;
+			languagePanel.initBounds();
+			UserPreferences.save();
+			repaint();
+		}
+	}
+	private void stretchFrame() {
+		if (!UserPreferences.isWindowed())
+			return;
+		if (UserPreferences.stretchFrame()) {
+			Rotp.setFrameSize();
+			rescaleMenuOptions();
+			titleImg = null;
+			languagePanel.initBounds();
+			UserPreferences.save();
+			repaint();
+		}
+	}
     private void shrinkFrame() {
-        if (!UserPreferences.windowed())
+        if (!UserPreferences.isWindowed())
             return;
         if (UserPreferences.shrinkFrame()) {
             Rotp.setFrameSize();
@@ -1081,16 +1120,16 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
        }
     }
     private void expandFrame() {
-        if (!UserPreferences.windowed())
+        if (!UserPreferences.isWindowed())
             return;
-       if (UserPreferences.expandFrame()) {
+        if (UserPreferences.expandFrame()) {
             Rotp.setFrameSize();
             rescaleMenuOptions();
             titleImg = null;
             languagePanel.initBounds();
             UserPreferences.save();
             repaint();
-       }    
+        }
     }
 	private void openRedditPage()	{ openUrlPage("http://www.reddit.com/r/rotp"); }
 	private void openUrlPage(String url)	{
@@ -1307,15 +1346,15 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
         else if (newGameText.contains(x,y))
 			newGame(e.isControlDown());
         else if (loadGameText.contains(x,y))
-        	if (e.isControlDown())
-        		loadOptions();
-        	else
-        		loadGame();
+			if (e.isControlDown())
+				loadOptions();
+			else
+				loadGame();
         else if (saveGameText.contains(x,y))
-        	if (e.isControlDown())
-        		saveOptions();
-        	else
-        		saveGame();
+			if (e.isControlDown())
+				saveOptions();
+			else
+				saveGame();
         else if (settingsText.contains(x,y))
             goToSettings();
         else if (exitText.contains(x,y))
@@ -1323,9 +1362,15 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
         else if (restartText.contains(x,y))
             restartGame();
         else if (shrinkText.contains(x,y))
-            shrinkFrame();
+			if (e.isControlDown())
+				contractFrame();
+			else
+				shrinkFrame();
         else if (enlargeText.contains(x,y))
-            expandFrame();
+			if (e.isControlDown())
+				stretchFrame();
+			else
+				expandFrame();
         else if (versionText.contains(x,y))
         	versionAction();
 		else if (lastVersionText.contains(x,y))

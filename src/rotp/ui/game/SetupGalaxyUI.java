@@ -94,11 +94,11 @@ import rotp.model.empires.species.Species;
 import rotp.model.empires.species.SpecificCROption;
 import rotp.model.galaxy.AllShapes;
 import rotp.model.galaxy.GalaxyFactory.GalaxyCopy;
+import rotp.model.galaxy.Nebula;
 import rotp.model.galaxy.shapes.GalaxyShape;
 import rotp.model.galaxy.shapes.GalaxyShape.CompanionWorld;
 import rotp.model.galaxy.shapes.GalaxyShape.EmpireSystem;
 import rotp.model.galaxy.shapes.GalaxyShape.StarPt;
-import rotp.model.galaxy.Nebula;
 import rotp.model.game.DynOptions;
 import rotp.model.game.GameSession;
 import rotp.model.game.IGalaxyOptions.ListShapeParam;
@@ -239,6 +239,8 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
     private boolean showGrid = false;
     private boolean prevShowGrid = false;
 	private boolean isTuneGalaxy = false;
+	private int xRatioOffset = scaled(unscaled(Rotp.winW())-Rotp.IMG_W)/2;
+	private int yRatioOffset = scaled(unscaled(Rotp.winH())-Rotp.IMG_H)/2;
 
     private int wBigMug		= s76;
     private int hBigMug		= s82;
@@ -1059,9 +1061,7 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 		for (Box box: oppAbilities)
 			box.setBounds(0,0,0,0);
 		// background image
-		// this.backImg = null;			// TO DO BR: Remove
 		g.drawImage(backImg(), 0, 0, w, h, this);
-		// drawFixButtons(g, false);	// TO DO BR: Remove
 		drawFixButtons(g, forceUpdate);
 		forceUpdate = false;
 		drawButtons(g);
@@ -1109,7 +1109,7 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 		int boundH	= scaled(144) / (numCols+2);
 		int spaceW	= mugW + ((boxW-s60-numCols*mugW) / (numCols-1));
 		int spaceH	= mugH + s60 / (numCols-1);
-		int y0		= scaled(214);
+		int y0		= yRatioOffset + scaled(214);
 
 		Stroke prevStroke = g.getStroke();
 		Color borderC = GameUI.setupFrame();
@@ -1438,7 +1438,7 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 		int buttonW = s300;
 		int buttonX = leftBoxX + (boxW-buttonW)/2;
         hotSeatButton.setVisible(isOnTop && !starting);
-        hotSeatButton.setBounds(buttonX, s5, buttonW, s32);
+		hotSeatButton.setBounds(buttonX, yRatioOffset + s5, buttonW, s32);
         hotSeatButton.setText(hotSeatSetup == null ? text("HOTSEAT_SETUP_SINGLE")
                 : text(playByEmail ? "PBEM_SETUP_BUTTON" : "HOTSEAT_SETUP_BUTTON", hotSeatSetup.humans().size()));
 		//showTiming = true; // TO DO BR: COMMENTS
@@ -1491,16 +1491,22 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 		drawShadowedString(g, warning, 2, sx, sy, GameUI.borderDarkColor(), GameUI.borderBrightColor());
 	}
 	private void drawHelpButton(Graphics2D g) {
-		helpBox.setBounds(s20,s20,s20,s25);
+		helpBox.setBounds(xRatioOffset+s20, yRatioOffset+s20, s25, s25);
 		g.setColor(darkBrownC);
-		g.fillOval(s20, s20, s20, s25);
-		g.setFont(narrowFont(25));
+		g.fillOval(helpBox.x, helpBox.y, helpBox.width, helpBox.height);
+		g.setFont(narrowFont(24));
 		if (helpBox == hoverBox)
 			g.setColor(Color.yellow);
 		else
 			g.setColor(Color.white);
 
-		drawString(g,"?", s26, s40);
+		int sw = g.getFontMetrics().stringWidth("?");
+		int dx = (helpBox.width - sw)/2;
+		drawString(g,"?", helpBox.x+dx, helpBox.y+s21);
+		Stroke prev = g.getStroke();
+		g.setStroke(stroke1);
+		g.drawOval(helpBox.x, helpBox.y, helpBox.width, helpBox.height);
+		g.setStroke(prev);
 	}
 	private void drawFixButtons(Graphics2D g, boolean all) {
 		Stroke prev;
@@ -2121,8 +2127,8 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 		isTuneGalaxy = true;
 		showGrid = true;
 		ParamSubUI subUI = new ParamSubUI( MOD_UI, ADVANCED_SYSTEMS_UI_KEY);
-		int x = scaled(20);
-		int y = scaled(15);
+		int x = xRatioOffset + s20;
+		int y = s15;
 		int w = scaled(660);
 		int h = scaled(550);
 		Rectangle rec = new Rectangle(x, y, w, h);
@@ -2171,10 +2177,10 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 		g.drawImage(back, 0, 0, w, h, 0, 0, imgW, imgH, this);
 
 		// shade Box Dimensions
-		leftBoxX = s80;
-		rightBoxX = scaled(665);
+		leftBoxX = xRatioOffset + s80;
+		rightBoxX = xRatioOffset + scaled(665);
 		boxW = scaled(505);
-		boxY = s95;
+		boxY = yRatioOffset + s95;
 		leftBoxH = scaled(615);
 		rightBoxH = scaled(605); // BR: was 575
 		// draw opponents title
@@ -2182,7 +2188,7 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 		g.setFont(narrowFont(50));
 		int sw1 = g.getFontMetrics().stringWidth(title1);
 		int x1 = leftBoxX+((boxW-sw1)/2);
-		int y0 = s80;
+		int y0 = yRatioOffset + s80;
 		drawBorderedString(g, title1, 2, x1, y0, Color.darkGray, Color.white);
 
 		// draw galaxy title
@@ -2496,74 +2502,74 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 
 		// draw settings button
 		int smallButtonH = s27; // 27 for 3 buttons // 30 for 2 buttons
-		int smallButtonW = scaled(160); // 150 for 3 buttons // 180 for 2 buttons
+		int smallButtonW = s160; // 150 for 3 buttons // 180 for 2 buttons
 		// BR: buttons positioning
 		// Tune galaxy button
-		int yb = 610;
-		int xb = 700;
-		int dx = 145;
-		dy = 30;
+		int yb = yRatioOffset + scaled(610);
+		int xb = xRatioOffset + s700;
+		int dx = scaled(145);
+		dy = s30;
 		//smallButtonW = scaled(180);
 		smallButtonH = s30;
 		g.setPaint(GameUI.buttonBackgroundColor());
-		tuneGalaxyBox.setBounds(scaled(xb), scaled(yb+dy), smallButtonW, smallButtonH);
+		tuneGalaxyBox.setBounds(xb, yb+dy, smallButtonW, smallButtonH);
 		tuneGalaxyBox.fillButtonFullImg(g);
 
 		switch (opts.compactOptionOnly().get().toUpperCase()) {
 			case "YES": {
-				int bw = 110;
-				yb = 610; // 615 for 3 buttons (1 row) // 610 for 2 buttons
-				xb = 1140 - bw;
-				dx = bw+10; // 145 for 3 buttons // 200 for 2 buttons 1 row // 241 for centered
-				dy = 30; // for 1 row
-				smallButtonW = scaled(bw); // 150 for 3 buttons // 180 for 2 buttons
+				int bw = s110;
+				yb = yRatioOffset + scaled(610); // 615 for 3 buttons (1 row) // 610 for 2 buttons
+				xb = xRatioOffset + scaled(1140) - bw;
+				dx = bw + s10; // 145 for 3 buttons // 200 for 2 buttons 1 row // 241 for centered
+				dy = s30; // for 1 row
+				smallButtonW = bw; // 150 for 3 buttons // 180 for 2 buttons
 				smallButtonH = s30; // 27 for 3 buttons // 30 for 2 buttons
 				// draw Merged settings button
 				g.setPaint(GameUI.buttonBackgroundColor());
-				compactSetupBox.setBounds(scaled(xb), scaled(yb+dy), smallButtonW, smallButtonH);
+				compactSetupBox.setBounds(xb, yb+dy, smallButtonW, smallButtonH);
 				compactSetupBox.fillButtonFullImg(g);
 				// draw Merged settings button
-				compactOptionBox.setBounds(scaled(xb-dx), scaled(yb+dy), smallButtonW, smallButtonH);
+				compactOptionBox.setBounds(xb-dx, yb+dy, smallButtonW, smallButtonH);
 				compactOptionBox.fillButtonFullImg(g);
 				settingsBox.setBounds(0, 0, 0, 0);
 				break;
-				}
+			}
 			case "NO":
 			default: {
-				yb = 610; // 615 for 3 buttons (1 row) // 610 for 2 buttons
-				xb = 960; // 984 for 3 buttons // 960 for 2 buttons 1 row // 948 for centered
-				dx = 200; // 145 for 3 buttons // 200 for 2 buttons 1 row // 241 for centered
-				dy = 30; // for 1 row
-				smallButtonW = scaled(180); // 150 for 3 buttons // 180 for 2 buttons
+				yb = scaled(610); // 615 for 3 buttons (1 row) // 610 for 2 buttons
+				xb = xRatioOffset + scaled(960); // 984 for 3 buttons // 960 for 2 buttons 1 row // 948 for centered
+				dx = s200; // 145 for 3 buttons // 200 for 2 buttons 1 row // 241 for centered
+				dy = s30; // for 1 row
+				smallButtonW = s180; // 150 for 3 buttons // 180 for 2 buttons
 				smallButtonH = s30; // 27 for 3 buttons // 30 for 2 buttons
 				g.setPaint(GameUI.buttonLeftBackground());
-				settingsBox.setBounds(scaled(xb), scaled(yb+dy), smallButtonW, smallButtonH);
+				settingsBox.setBounds(xb, yb+dy, smallButtonW, smallButtonH);
 				settingsBox.fillButtonFullImg(g);
 				compactSetupBox.setBounds(0, 0, 0, 0);
 				compactOptionBox.setBounds(0, 0, 0, 0);
 				break;
-				}
+			}
 		}
 
 		int buttonH = s45;
 		int buttonW = scaled(220);
-		int yB = 685+10; // 2 Button's Rows Offset, was 685
-		xb = 950; // was 950
-		dx = 241;
+		int yB = h - yRatioOffset - buttonH - s25; // 2 Button's Rows Offset, was 685
+		xb = xRatioOffset + scaled(950); // was 950
+		dx = scaled(241);
 		// draw START button
-		exitBox.setBounds(scaled(xb), scaled(yB), buttonW, buttonH);
+		exitBox.setBounds(xb, yB, buttonW, buttonH);
 
 		// draw BACK button
 		xb -= dx;
 		g.setPaint(GameUI.buttonLeftBackground());
-		backBox.setBounds(scaled(xb), scaled(yB), buttonW, buttonH);
+		backBox.setBounds(xb, yB, buttonW, buttonH);
 		backBox.fillButtonFullImg(g);
 
 		// draw DEFAULT button
 		buttonH = s30;
 		buttonW = defaultButtonWidth(g);
-		yb = scaled(yB+15);
-		xb = scaled(xb)-buttonW-buttonSep;
+		yb = yB + s15;
+		xb -= (buttonW + buttonSep);
 		g.setPaint(GameUI.buttonLeftBackground());
 		defaultBox.setBounds(xb, yb, buttonW, buttonH);
 		defaultBox.fillButtonFullImg(g);
@@ -2580,7 +2586,7 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 
 		// draw GUIDE button
 		buttonW = guideButtonWidth(g);
-		xb = s20;
+		xb = xRatioOffset + s20;
 		guideBox.setBounds(xb, yb, buttonW, buttonH);
 
 		drawFixButtons(g, true);

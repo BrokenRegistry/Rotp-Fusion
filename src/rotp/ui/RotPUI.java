@@ -156,14 +156,18 @@ public final class RotPUI extends BasePanel implements ActionListener, KeyListen
         ANIMATION_TIMER = 1000/FPS;
         instance.resetTimer();
     }
-    public static int scaledSize(int i) {
-        if (i < 1)
-            return (int) Math.ceil(Rotp.resizeAmt()*i);
-        else if (i > 1)
-            return (int) Math.floor(Rotp.resizeAmt()*i);
-        else
-            return i;
-    }
+	public static int scaledWidth(float f)		{ return (int) (Rotp.IMG_W() * f * Rotp.resizeAmt()); }
+	public static int scaledHeight(float f)		{ return (int) (Rotp.IMG_H() * f * Rotp.resizeAmt()); }
+	public static float unscaledWidth(float f)	{ return f / (Rotp.IMG_W() * Rotp.resizeAmt()); }
+	public static float unscaledHeight(float f)	{ return f / (Rotp.IMG_H() * Rotp.resizeAmt()); }
+	public static int scaledSize(int i)	{
+		if (i > 1)
+			return (int) Math.floor(Rotp.resizeAmt()*i);
+		else if (i < 1)
+			return (int) Math.ceil(Rotp.resizeAmt()*i);
+		else
+			return i;
+	}
     public static int unscaledSize(int i) {
         return (int) Math.max(0, Math.ceil(i/Rotp.resizeAmt()));
     }

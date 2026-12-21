@@ -60,6 +60,7 @@ public class UserPreferences implements IMainOptions {
 	private static String sensitivityMode = SENSITIVITY_HIGH;
 	private static String saveDir = "";
 	private static float uiTexturePct = 0.20f;
+	private static float screenRatio = 1229f/768;
 	private static int screenSizePct = 93;
 	private static int selectedScreen = -1; // BR: to specify the destination display
 	private static int backupTurns = 5; // modnar: change default turns between backups to 5
@@ -90,7 +91,8 @@ public class UserPreferences implements IMainOptions {
 	public static void showMemory(boolean b) { showMemory = b; }
 	public static boolean showMemory()	     { return showMemory; }
 	public static boolean fullScreen()	     { return displayMode.equals(FULLSCREEN_MODE); }
-	public static boolean windowed()	     { return displayMode.equals(WINDOW_MODE); }
+	public static boolean windowed()	     { return false; } // BR: will be removed
+	public static boolean isWindowed()	     { return displayMode.equals(WINDOW_MODE); }
 	public static boolean borderless()	     { return displayMode.equals(BORDERLESS_MODE); }
 	public static String displayMode()	     { return displayMode; }
 	public static void displayMode(String s) { displayMode = s; }
@@ -112,7 +114,7 @@ public class UserPreferences implements IMainOptions {
 	public static boolean sensitivityLow()	     { return sensitivityMode.equals(SENSITIVITY_LOW); }
 
 	private static boolean graphicLow()		{ return graphicsMode().equals(GRAPHICS_LOW); }
-	private static boolean graphicHigh()		{ return graphicsMode().equals(GRAPHICS_HIGH); }
+	private static boolean graphicHigh()	{ return graphicsMode().equals(GRAPHICS_HIGH); }
 	public static boolean graphicRetina()	{ return graphicsMode().equals(GRAPHICS_RETINA); }
 	public static boolean playAnimations()  { return !graphicLow(); }
 	public static boolean antialiasing()	{ return graphicHigh() || graphicRetina(); }
@@ -124,6 +126,7 @@ public class UserPreferences implements IMainOptions {
 	public	static void		selectedScreen(int i)			{ selectedScreen = i; }
 	public	static int		selectedScreen()				{ return selectedScreen; }
 	public	static int		screenSizePct()					{ return screenSizePct; }
+	public	static float	screenRatio()					{ return screenRatio; }
 	public	static String	saveDirectoryPath()				{
 		if (saveDir.isEmpty())
 			return Rotp.jarPath();
@@ -196,6 +199,7 @@ public class UserPreferences implements IMainOptions {
 			out.println(keyFormat("SHOW_MEMORY")+ yesOrNo(showMemory));
 			out.println(keyFormat("DISPLAY_YEAR")+ yesOrNo(displayYear));
 			out.println(keyFormat("SCREEN_SIZE_PCT")+ screenSizePct());
+			out.println(keyFormat("SCREEN_SIZE_RATIO") + screenRatio());
 			out.println(keyFormat("SELECTED_SCREEN")+ selectedScreen());
 			out.println(keyFormat("UI_TEXTURE_LEVEL")+(int) (uiTexturePct()*100));
 			out.println(keyFormat("DISABLE_ADVISOR") + yesOrNo(disableAdvisor));
@@ -263,6 +267,7 @@ public class UserPreferences implements IMainOptions {
 			case "SENSITIVITY":  sensitivityMode = sensitivityFromSettingName(val); return;
 			case "SHOW_MEMORY":  showMemory = yesOrNo(val); return;
 			case "SCREEN_SIZE_PCT": setScreenSizePct(Integer.valueOf(val)); return;
+			case "SCREEN_SIZE_RATIO": setScreenRatio(Float.valueOf(val)); return;
 			case "SELECTED_SCREEN": setSelectedScreen(Integer.valueOf(val)); return;
 			case "UI_TEXTURE_LEVEL": uiTexturePct(Integer.valueOf(val)); return;
 			case "LANGUAGE": selectLanguage(val); return;
@@ -327,6 +332,23 @@ public class UserPreferences implements IMainOptions {
 		setScreenSizePct(screenSizePct+5);
 		return oldSize != screenSizePct;
 	}
+	private static void setScreenRatio(float f) {
+		if (f==-1) {
+			screenRatio = f;
+			return;
+		}
+		screenRatio = Math.max(1,Math.min(f,3));
+	}
+	public static boolean contractFrame() {
+		float oldRatio = screenRatio;
+		setScreenRatio(screenRatio - 0.05f);
+		return oldRatio != screenRatio;
+	}
+	public static boolean stretchFrame() {
+		float oldRatio = screenRatio;
+		setScreenRatio(screenRatio + 0.05f);
+		return oldRatio != screenRatio;
+	}
 	public static String displayModeToSettingName(String s) {
 		switch(s) {
 			case WINDOW_MODE:	  return "Windowed";
@@ -336,10 +358,10 @@ public class UserPreferences implements IMainOptions {
 		return "Windowed";
 	}
 	private static String displayModeFromSettingName(String s) {
-		switch(s) {
-			case "Windowed":   return WINDOW_MODE;
-			case "Borderless": return BORDERLESS_MODE;
-			case "Fullscreen": return FULLSCREEN_MODE;
+		switch(s.toUpperCase()) {
+			case "WINDOWED":   return WINDOW_MODE;
+			case "BORDERLESS": return BORDERLESS_MODE;
+			case "FULLSCREEN": return FULLSCREEN_MODE;
 		}
 		return WINDOW_MODE;
 	}

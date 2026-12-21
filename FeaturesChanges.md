@@ -416,6 +416,10 @@
 
 ### User Interfaces:
 
+- Optimized the display of configuration screens for aspect ratios other than 1.6.
+  - To test this, I implemented a way to select the aspect ratio while in windowed mode. This feature is now integrated into the game: press "Ctrl" to toggle between adjusting the window size and adjusting the aspect ratio.
+  - The minimum height is now set at 768. Below this value, some screens become unreadable anyway.
+- When a restart is required, the "Exit" option is now also available.
 - Added "Build Limit" in the Fleets panel.
 - Galaxy generation now takes place in a dedicated thread; this allows you to observe the creation process in real time and adjust parameters if the process proves too lengthy.
 - Optimized the empire connection process, including the addition of stars and pathfinding.

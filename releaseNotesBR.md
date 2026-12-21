@@ -11,6 +11,12 @@ When updating, you can reuse the same folder.
 
 <b><ins>Very last changes:</ins></b>
 
+26-12-21 (BR)
+- Optimized the display of configuration screens for aspect ratios other than 1.6.
+  - To test this, I implemented a way to select the aspect ratio while in windowed mode. This feature is now integrated into the game: press "Ctrl" to toggle between adjusting the window size and adjusting the aspect ratio.
+  - The minimum height is now set at 768. Below this value, some screens become unreadable anyway.
+- When a restart is required, the "Exit" option is now also available.
+
 26-12-19 (BR)
 - Added "Build Limit" in the Fleets panel.
 
@@ -20,11 +26,6 @@ When updating, you can reuse the same folder.
 26-12-17 (BR)
 - Declaration of war notification: hover over the "+" circle in the bottom-left corner to view the *casus belli* for the war. (not always available)
 - The "research urgency" at the colony level will henceforth take precedence over the "Reserve from Rich" measure at the empire level.
-
-26-12-15 (BR)
-- Fixed a crash in the Shield demo that occurred when launching it from a Setup Panel before any game session had been started. (Originally, this demo was only accessible from within the game.)
-- New option to display only colonization ships.
-- Fixed an issue where the colony panel would not refresh properly. (Changing certain settings failed to update the display.)
 
 
 #### [Features Historic](https://github.com/BrokenRegistry/Rotp-Fusion/blob/main/FeaturesChanges.md)

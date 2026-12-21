@@ -1290,8 +1290,8 @@ public abstract class BaseModPanel extends BasePanel implements MouseListener, M
 			}			
 		}
 		private void autoSize(int width)		{
-			int iW = scaled(Rotp.IMG_W - 20);
-			int iH = scaled(Rotp.IMG_H - 20);
+			int iW = scaled(Rotp.IMG_W() - 20);
+			int iH = scaled(Rotp.IMG_H() - 20);
 			int testW, preTest;
 			bgC  = fullHelp ? helpColor : GameUI.setupFrame();
 			bdrC = new Color(bgC.getRed(), bgC.getGreen(), bgC.getBlue(), 160);
@@ -1330,8 +1330,8 @@ public abstract class BaseModPanel extends BasePanel implements MouseListener, M
 		private void init(Rectangle dest,
 				int xShift, int yShift, int xCover, int yCover, int xMargin, int yMargin) {
 			int xb, xd, yb, yd;
-			int iW = scaled(Rotp.IMG_W);
-			int iH = scaled(Rotp.IMG_H);
+			int iW = scaled(Rotp.IMG_W());
+			int iH = scaled(Rotp.IMG_H());
 			xCover = min(xCover, dest.width/2);
 			yCover = min(yCover, dest.height/2);
 			

@@ -63,9 +63,17 @@ public final class Rotp {
     public static final String repName   = RotpGovernor.governorRepName();
     public static final int IMG_W = 1229;
     public static final int IMG_H = 768;
+	private static int winW	= IMG_W;
+	private static int winH	= IMG_H;
 	private static boolean noOptions	= true;		// BR: Options are not ready to be called
 	private static boolean initialized	= false;	// BR: Options are not ready to be called
     private static Rand random = new Rand(); // BR: to allow RNG reset
+	public static int IMG_W()		{ return IMG_W; }
+	public static int IMG_H()		{ return IMG_H; }
+	public static int winW()		{ return winW; }
+	public static int winH()		{ return winH; }
+	public static int xMargin()		{ return (winW - IMG_W)/2; }
+	public static int xMarginS()	{ return (int) (resizeAmt()/2 * (winW - IMG_W)); }
     public static Rand rand()		{ return random; }
     public static void rand(Rand r)	{ random = r; }
 
@@ -244,36 +252,40 @@ public final class Rotp {
     }
     public static void setFrameSize() {
         resizeAmt = -1;
-        double adj = resizeAmt();
-        int vFrame = 0;
-        int hFrame = 0;
-        int maxX = (int)((hFrame+IMG_W)*adj);
-        int maxY = (int)((vFrame+IMG_H)*adj);
+		Dimension size = getSize();
         FontManager.current().resetFonts();
         if (logging)
-            System.out.println("setting size to: "+maxX+" x "+maxY);
-        frame.getContentPane().setPreferredSize(new Dimension(maxX,maxY));
+			System.out.println("setting size to: " + size.width + " x " + size.height);
+		frame.getContentPane().setPreferredSize(new Dimension(size.width, size.height));
         frame.pack();
     }
-    public static Dimension getSize() {
-    	Rectangle rect = device().getDefaultConfiguration().getBounds();
-    	return new Dimension(rect.width, rect.height);
-    }
+	public static Dimension getSize() {
+		Rectangle rect = device().getDefaultConfiguration().getBounds();
+		if (UserPreferences.isWindowed()) {
+			float sizeAdj = UserPreferences.screenSizePct() / 100f;
+			winW = (int) (sizeAdj * rect.width);
+			winH = (int) (winW / UserPreferences.screenRatio());
+			if (winH < IMG_H) {
+				winH = IMG_H;
+				winW = (int) (winH * UserPreferences.screenRatio());
+				SoundManager.current().playAudioClip("MisClick");
+			}
+			return new Dimension(winW, winH);
+		}
+			winW = rect.width;
+			winH = rect.height;
+		return new Dimension(rect.width, rect.height);
+	}
     public static float resizeAmt() {
-        int pct = UserPreferences.windowed() ? UserPreferences.screenSizePct() : 100;
-        float sizeAdj = pct / 100f;
         if (resizeAmt < 0) {
+			int pct = UserPreferences.isWindowed() ? UserPreferences.screenSizePct() : 100;
             if (pct==-1)
             	resizeAmt = 1f;
             else {
                 Dimension size = getSize();
-                int sizeW = (int) (sizeAdj*size.width);
-                int sizeH = (int) (sizeAdj*size.height);
-                int maxX = sizeH*8/5;
-                int maxY = sizeW*5/8;
-                if (maxY > sizeH)
-                    maxY = maxX*5/8;
-                resizeAmt = (float) maxY/768;
+				float adjW = (float) size.width/IMG_W;
+				float adjH = (float) size.height/IMG_H;
+				resizeAmt = adjH > adjW? adjW : adjH;
             }
             //(new BasePanel()).loadScaledIntegers();
             new BasePanel();

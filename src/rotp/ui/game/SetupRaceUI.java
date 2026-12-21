@@ -44,6 +44,7 @@ import java.util.List;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 
+import rotp.Rotp;
 import rotp.model.empires.species.Species;
 import rotp.model.game.IGameOptions;
 import rotp.model.game.IRaceOptions;
@@ -75,19 +76,21 @@ public final class SetupRaceUI extends BaseModPanel implements MouseWheelListene
 
     private final Color darkBrownC = new Color(112,85,68);
 
-    private int w10Or = scaled(200);
-    private int w6Ext = scaled(80);
+	private int xRatioOffset = scaled(unscaled(Rotp.winW())-Rotp.IMG_W)/2;
+	private int yRatioOffset = scaled(unscaled(Rotp.winH())-Rotp.IMG_H)/2;
+	private int w10Or = s200;
+	private int w6Ext = s80;
     private int w6Ext() { return isOS()? 0 : w6Ext; }
 
     // Left Frame
-    private int xLeftFrame() { return scaled(220) - w6Ext; }
-    private int yLeftFrame = scaled(110);
+	private int xLeftFrame() { return xRatioOffset + scaled(220) - w6Ext; }
+	private int yLeftFrame = yRatioOffset + s110;
     private int wLeftFrame() { return w10Or + w6Ext(); }
     private int hLeftFrame = scaled(485);
 
     // Center Frame
     private int xCtrFrame() { return xLeftFrame() + wLeftFrame() -s3; };
-    private int yCtrFrame = scaled(103);
+    private int yCtrFrame = yRatioOffset + scaled(103);
     private int wCtrFrame = scaled(395);
     private int hCtrFrame = scaled(499);
 
@@ -106,7 +109,7 @@ public final class SetupRaceUI extends BaseModPanel implements MouseWheelListene
 
     // Colors
     private int xColors() { return xRightFrame() + wShEdge; };
-    private int yColors = yRightFrame + hRightFrame - scaled(40);
+	private int yColors = yRightFrame + hRightFrame - s40;
     private int wColors = s21;  // modnar: add new colors, change color box sizes
     private int hColors = s15;
 
@@ -128,7 +131,7 @@ public final class SetupRaceUI extends BaseModPanel implements MouseWheelListene
     private Species playerSpecies;
 
     // Other Parameters
-    private final int FIELD_W		= scaled(160);
+	private final int FIELD_W		= s160;
     private final int FIELD_H		= s24;
     private JTextField leaderName	= new JTextField("");
     private Box	leaderBox			= new Box("SETUP_RACE_LEADER");
@@ -262,8 +265,8 @@ public final class SetupRaceUI extends BaseModPanel implements MouseWheelListene
 	@Override protected void loadHotKeysUI() {
     	HelpUI helpUI = RotPUI.helpUI();
         helpUI.clear();
-        int xHK = scaled(100);
-        int yHK = scaled(70);
+        int xHK = s100;
+        int yHK = s70;
         int wHK = scaled(360);
         helpUI.addBrownHelpText(xHK, yHK, wHK, 17, text("SETUP_RACE_HELP_HK"));
         helpUI.open(this);
@@ -482,17 +485,19 @@ public final class SetupRaceUI extends BaseModPanel implements MouseWheelListene
 	private void drawFixButtons(Graphics2D g, boolean all) {
         Stroke prev = g.getStroke();
 
-        // Help button
-        if (hoverBox == helpBox || all) {
-	        g.setFont(narrowFont(25));
-	        if (helpBox == hoverBox)
-	            g.setColor(Color.yellow);
-	        else
-	            g.setColor(Color.white);
-	        drawString(g,"?", s26, s40);
-	        g.setStroke(stroke1);
-	        g.drawOval(helpBox.x, helpBox.y, helpBox.width, helpBox.height);
-    	}
+		// Help button
+		if (hoverBox == helpBox || all) {
+			g.setFont(narrowFont(24));
+			if (helpBox == hoverBox)
+				g.setColor(Color.yellow);
+			else
+				g.setColor(Color.white);
+			int sw = g.getFontMetrics().stringWidth("?");
+			int dx = (helpBox.width - sw)/2;
+			drawString(g,"?", helpBox.x+dx, helpBox.y+s21);
+			g.setStroke(stroke1);
+			g.drawOval(helpBox.x, helpBox.y, helpBox.width, helpBox.height);
+		}
 
         g.setFont(bigButtonFont(false));
 		// left button
@@ -648,7 +653,7 @@ public final class SetupRaceUI extends BaseModPanel implements MouseWheelListene
 //        Race race = Species.getSpeciesAnim(newGameOptions().selectedPlayerRace());
 //        Species species = new Species(newGameOptions().selectedPlayerRace());
         int x0 = colorBox[0].x;
-        int y0 = scaled(240); // BR: squeezed
+		int y0 = yRatioOffset + scaled(240); // BR: squeezed
 		// BR: show custom race name and descriptions
 		String raceName = playerSpecies.setupName();
 		String desc1 = playerSpecies.getDescription(1);
@@ -991,7 +996,7 @@ public final class SetupRaceUI extends BaseModPanel implements MouseWheelListene
         g.setFont(narrowFont(50));
         int sw = g.getFontMetrics().stringWidth(title);
         int x0 = (w - sw) / 2;
-        int y0 = s80;
+        int y0 = yRatioOffset + s80;
         drawBorderedString(g, title, 2, x0, y0, Color.darkGray, Color.white);
 
         // draw shading, modnar: extend right side
@@ -1057,25 +1062,28 @@ public final class SetupRaceUI extends BaseModPanel implements MouseWheelListene
         }
 
         // draw Help Button
-        helpBox.setBounds(s20,s20,s20,s25);
+		helpBox.setBounds(xRatioOffset+s18, yRatioOffset+s20, s25, s25);
         g.setColor(darkBrownC);
         g.fillOval(helpBox.x, helpBox.y, helpBox.width, helpBox.height);
 
-        // draw left button
+		int yB = h - yRatioOffset - buttonH - s25;
+		// draw left button
+		int xB = xRatioOffset + scaled(710);
         g.setPaint(GameUI.buttonLeftBackground());
-        cancelBox.setBounds(scaled(710), scaled(685+10), buttonW, buttonH);
+		cancelBox.setBounds(xB, yB, buttonW, buttonH);
         cancelBox.fillButtonFullImg(g);
 
-        // draw right button
+		// draw right button
+		xB = xRatioOffset + scaled(950);
         g.setPaint(GameUI.buttonRightBackground());
-        exitBox.setBounds(scaled(950), scaled(685+10), buttonW, buttonH);
+		exitBox.setBounds(xB, yB, buttonW, buttonH);
         exitBox.fillButtonFullImg(g);
 
 		// setBounds DEFAULT button
 		buttonH = s30;
 		buttonW = defaultButtonWidth(g);
-		int xB	= cancelBox.x - (buttonW + buttonSep);
-		int yB	= cancelBox.y + s15;
+		xB	= cancelBox.x - (buttonW + buttonSep);
+		yB	+= s15;
 		defaultBox.setBounds(xB, yB, buttonW, buttonH);
 
 		// setBounds LAST button
@@ -1091,7 +1099,7 @@ public final class SetupRaceUI extends BaseModPanel implements MouseWheelListene
 
 		// setBounds GUIDE button
 		buttonW = guideButtonWidth(g);
-		xB = s20;
+		xB = xRatioOffset + s20;
 		guideBox.setBounds(xB, yB, buttonW, buttonH);
 
 		// BR: Player Race Customization

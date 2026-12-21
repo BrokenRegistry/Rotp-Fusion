@@ -145,12 +145,12 @@ public interface Base extends InputEventUtil {
     public default void sessionVar(String key, Object value) {
         GameSession.var(key, value);
     }
-    public default int scaled(int i) {
-        return RotPUI.scaledSize(i);
-    }
-    public default int unscaled(int i) {
-        return RotPUI.unscaledSize(i);
-    }
+	default int scaledW(float f)		{ return RotPUI.scaledWidth(f); }
+	default float unscaledW(float f)	{ return RotPUI.unscaledWidth(f); }
+	default int scaledH(float f)		{ return RotPUI.scaledHeight(f); }
+	default float unscaledH(float f)	{ return RotPUI.unscaledHeight(f); }
+	default int scaled(int i)			{ return RotPUI.scaledSize(i); }
+	default int unscaled(int i)			{ return RotPUI.unscaledSize(i); }
     public default void mapClick()    { playAudioClip("MapClick"); }
     public default void buttonClick() { playAudioClip("ButtonClick"); }
     public default void menuClick()   { playAudioClip("MenuClick"); }
