@@ -965,8 +965,6 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
 	}
 	private void checkForUpdate()	{
 		contactingGitHub = true;
-		sleep(2000);
-		System.out.println("checkForUpdate() Sleep End");
 		lastVersionText.displayText("");
 		lastVerJarText.displayText("");
 		lastVerMiniText.displayText("");
