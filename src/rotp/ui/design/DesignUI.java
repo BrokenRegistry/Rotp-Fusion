@@ -1435,7 +1435,8 @@ public class DesignUI extends BasePanel {
 
             int x1 = (boxW - w1) / 2;
             int y1 = (boxH - h1) / 2;
-			
+			int x2 = x1+w1;
+
 			// modnar: one-step progressive image downscaling, slightly better
 			// there should be better methods
 			if (scale < 0.5) {
@@ -1452,7 +1453,16 @@ public class DesignUI extends BasePanel {
 			// modnar: use (slightly) better downsampling
 			g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
 			g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-            g2.drawImage(img, x1+s5, y1+s5, x1+w1, y1+h1, 0, 0, w0, h0, this);
+			g2.drawImage(img, x1+s5, y1+s5, x2, y1+h1, 0, 0, w0, h0, this);
+
+			g2.setFont(narrowFont(12));
+			g2.setColor(Color.GRAY);
+			float initiative = des.initiative() + player().shipInitiativeBonus();
+			String str = fmt(initiative, 0);
+			int sw = g2.getFontMetrics().stringWidth(str);
+			int xi = x2 - sw;
+			int yi = y1 + s12;
+			g2.drawString(str, xi, yi);
         }
         @Override
         public void mouseClicked(MouseEvent mouseEvent) {}
@@ -1889,6 +1899,7 @@ public class DesignUI extends BasePanel {
             g0.setClip(null);
         }
         private void drawSummaryInfo(Graphics2D g, ShipDesign des, int x, int y, int w, int h) {
+			// Title
             String name;
             if (selectedSlot < 0) 
                 name = text("SHIP_DESIGN_PROTOTYPE_TITLE");
@@ -1900,33 +1911,31 @@ public class DesignUI extends BasePanel {
             scaledFont(g, name, w-s10, 32, 24);
             int titleW = g.getFontMetrics().stringWidth(name);
             int x0 = x+((w-titleW)/2);
-            int y0 = y+s35;
+			int y0 = y+s35;
             drawShadowedString(g, name, 3, x0, y0, SystemPanel.textShadowC, SystemPanel.orangeText);
             g.setColor(darkBrown);
             g.fillRect(x, y0+s10, w, h-s85);
 
+			// Content Left
             int xofs1 = 0;
             int xofs2 = 0;
-            int fontSize = 17;
+			int fontSize = 16;
             String language = LanguageManager.current().selectedLanguageName();
             if (language.equals("Français")) {
-            	xofs1 = w*5/100;
-            	xofs2 = s10;
+				xofs1 = w*5/100;
+				xofs2 = s10;
             }
             else if (language.equals("Deutsch")) {
-            	xofs1 = w*3/100;
-            	xofs2 = s10;
-            	fontSize = 16;
+				xofs1 = w*3/100;
+				xofs2 = s10;
             }
-            else if (language.equals("Español")) {
-            	xofs2 = s10;
-            	fontSize = 16;
-            }
+			else if (language.equals("Español"))
+				xofs2 = s10;
 
             int x1 = x+s10;
             int x2 = x+(w*55/100)-xofs1;
 
-            int rowH=(h-s85-s25)/7;
+            int rowH=(h-s85-s25)/8;
 
             g.setFont(narrowFont(fontSize));
             g.setColor(Color.black);
@@ -1944,7 +1953,10 @@ public class DesignUI extends BasePanel {
             if (des.availableSpace() < 0)
                 g.setColor(errorRedC);
             drawString(g,text("SHIP_DESIGN_AVAIL_SPACE_LABEL"), x1, y6);
+			int y7 = y6+rowH;
+			int yB = y7+rowH;
 
+			// Buttons
             int autoScoutWidth = 0;
             {
                 scoutButtonArea.setBounds(0,0,0,0);
@@ -1954,10 +1966,9 @@ public class DesignUI extends BasePanel {
                 autoScoutWidth = buttonW;
                 if (shipDesign().active()) {
                     g.setColor(Color.black);
-                    int y7 = y6 + rowH;
                     int buttonH = rowH;
                     int buttonX = x1;
-                    int buttonY = y7 - rowH / 2 - s3;
+					int buttonY = yB - rowH / 2 - s3;
                     scoutButtonArea.setBounds(buttonX, buttonY, buttonW, buttonH);
 
                     boolean hovering = hoverTarget == scoutButtonArea;
@@ -1999,13 +2010,12 @@ public class DesignUI extends BasePanel {
                 attackButtonArea.setBounds(0,0,0,0);
                 if (shipDesign().active() && shipDesign().isArmed()) {
                     g.setColor(Color.black);
-                    int y7 = y6 + rowH;
                     String str = text("SHIP_DESIGN_AUTO_ATTACK");
                     int sw = g.getFontMetrics().stringWidth(str);
                     int buttonW = sw + s20;
                     int buttonH = rowH;
                     int buttonX = x1 +autoScoutWidth+s20;
-                    int buttonY = y7 - rowH / 2 - s3;
+					int buttonY = yB - rowH / 2 - s3;
                     attackButtonArea.setBounds(buttonX, buttonY, buttonW, buttonH);
 
                     boolean hovering = hoverTarget == attackButtonArea;
@@ -2045,7 +2055,7 @@ public class DesignUI extends BasePanel {
             }
 
             if (!des.active())
-                drawColorOptions(g, x1, y6, w-s20, rowH);
+				drawColorOptions(g, x1, y7, w-s20, rowH);
 
             {
                 scoutButtonArea.setBounds(0,0,0,0);
@@ -2055,10 +2065,9 @@ public class DesignUI extends BasePanel {
                 autoScoutWidth = buttonW;
                 if (shipDesign().active()) {
                     g.setColor(Color.black);
-                    int y7 = y6 + rowH;
                     int buttonH = rowH;
                     int buttonX = x1;
-                    int buttonY = y7 - rowH / 2 - s3;
+					int buttonY = yB - rowH / 2 - s3;
                     scoutButtonArea.setBounds(buttonX, buttonY, buttonW, buttonH);
 
                     boolean hovering = hoverTarget == scoutButtonArea;
@@ -2100,13 +2109,12 @@ public class DesignUI extends BasePanel {
                 attackButtonArea.setBounds(0,0,0,0);
                 if (shipDesign().active() && shipDesign().isArmed()) {
                     g.setColor(Color.black);
-                    int y7 = y6 + rowH;
                     String str = text("SHIP_DESIGN_AUTO_ATTACK");
                     int sw = g.getFontMetrics().stringWidth(str);
                     int buttonW = sw + s20;
                     int buttonH = rowH;
                     int buttonX = x1 +autoScoutWidth+s20;
-                    int buttonY = y7 - rowH / 2 - s3;
+					int buttonY = yB - rowH / 2 - s3;
                     attackButtonArea.setBounds(buttonX, buttonY, buttonW, buttonH);
 
                     boolean hovering = hoverTarget == attackButtonArea;
@@ -2228,18 +2236,18 @@ public class DesignUI extends BasePanel {
             drawString(g,text("SHIP_DESIGN_BEAM_DEF_LABEL"), x2+s10, y4);
             drawString(g,text("SHIP_DESIGN_ATTACK_LEVEL_LABEL"), x2+s10, y5);
             drawString(g,text("SHIP_DESIGN_COMBAT_SPEED_LABEL"), x2+s10, y6);
+			drawString(g,text("SHIP_DESIGN_INITIATIVE_LABEL"), x2+s10, y7);
 
             {
                 colonizeButtonArea.setBounds(0,0,0,0);
                 if (shipDesign().active() && shipDesign().hasColonySpecial()) {
                     g.setColor(Color.black);
-                    int y7 = y6 + rowH;
                     str = text("SHIP_DESIGN_AUTO_COLONIZE");
                     sw = g.getFontMetrics().stringWidth(str);
                     int buttonW = sw + s20;
                     int buttonH = rowH;
                     int buttonX = max(x2+s30, attackButtonArea.x + attackButtonArea.width + s20);
-                    int buttonY = y7 - rowH / 2 - s3;
+					int buttonY = yB - rowH / 2 - s3;
                     colonizeButtonArea.setBounds(buttonX, buttonY, buttonW, buttonH);
 
                     boolean hovering = hoverTarget == colonizeButtonArea;
@@ -2300,6 +2308,10 @@ public class DesignUI extends BasePanel {
             str = ""+ des.combatSpeed();
             sw = g.getFontMetrics().stringWidth(str);
             drawString(g,str, x3-sw, y6);
+			float initiative = des.initiative() + player().shipInitiativeBonus();
+			str = fmt(initiative, 0);
+			sw = g.getFontMetrics().stringWidth(str);
+			drawString(g,str, x3-sw, y7);
 
             if (selectedSlot < 0) {
                 renameButtonArea.setBounds(0,0,0,0);

@@ -41,7 +41,6 @@ import rotp.model.empires.Empire;
 import rotp.model.empires.EmpireView;
 import rotp.model.empires.ShipView;
 import rotp.model.empires.SpyNetwork;
-import rotp.model.ships.Design;
 import rotp.model.ships.ShipDesign;
 import rotp.model.tech.TechTree;
 import rotp.ui.BasePanel;
@@ -117,7 +116,6 @@ public final class RacesMilitaryUI extends BasePanel implements MouseListener, M
             paintPlayerData(g);
         else
             paintAIData(g);
-
     }
     private void initModel() {
         setBackground(RacesUI.darkerBrown);
@@ -495,21 +493,21 @@ public final class RacesMilitaryUI extends BasePanel implements MouseListener, M
     private void drawShipDesignListing(Graphics2D g, Empire emp, int x, int y, int w, int h, Color bg) {
         g.setColor(bg);
         g.fillRect(x, y, w, h);
-        
+
         for (Rectangle r: renameBoxes.values())
             r.setBounds(0,0,0,0);
-        
+
         if (ships().isEmpty()) {
             drawNoShipData(g,emp,x,y,w,h);
             return;
         }
-        
+
         int listH = h;
         int rowH = s80;
         int fullListH = ships().size()*rowH;
         shipListBox.setBounds(x,y,w,listH);
         shipYMax = max(0, fullListH-listH);
-        
+
         List<ShipView> ships1 = ships();
         if (emp.isPlayer())
             Collections.sort(ships1, ShipView.VIEW_ACTIVE);
@@ -618,7 +616,7 @@ public final class RacesMilitaryUI extends BasePanel implements MouseListener, M
         drawShipTactical2(g, view, x2, y, x3-x2, h);
         drawShipWeapons(g, view, x3, y, x4-x3, h);
         drawShipSpecials(g, view, x4, y, x5-x4, h);
-                
+
         Stroke prev = g.getStroke();
         g.setStroke(stroke1);
         g.setColor(brownDividerC);
@@ -635,15 +633,15 @@ public final class RacesMilitaryUI extends BasePanel implements MouseListener, M
         int w0 = x+w-x0-s5;
         int y0 = y+s5;
         int h0 = h-s10;
-        
+
         ShipDesign d = view.design();
 
         if (!renameBoxes.containsKey(d))
             renameBoxes.put(d, new Rectangle());
         Rectangle nameBox = renameBoxes.get(d);
-        
+
         Color c0 = hoverNameBox == nameBox ? SystemPanel.yellowText : SystemPanel.whiteText;
-        
+
         g.setFont(narrowFont(20));
         String s = view.reportingName();
         scaledFont(g,s,w0-s10,20,10);
@@ -654,7 +652,7 @@ public final class RacesMilitaryUI extends BasePanel implements MouseListener, M
             drawShadowedString(g, s, 1, x1, y1, SystemPanel.blackText, c0);
 
         nameBox.setBounds(x1-s5,y1-s18,sw+s10,s22);
-        
+
         String status, status2 = null;
         if (view.empire().isPlayer()) {
             if (d.scrapped()) 
@@ -677,7 +675,7 @@ public final class RacesMilitaryUI extends BasePanel implements MouseListener, M
         x1 = x+((x0-x-sw)/2);
         y1 += s20;
         drawString(g,status, x1, y1);
-        
+
         if (status2 != null) {
             g.setFont(narrowFont(15));
             sw = g.getFontMetrics().stringWidth(status2);
@@ -698,7 +696,7 @@ public final class RacesMilitaryUI extends BasePanel implements MouseListener, M
         g.drawImage(shipIconBackImg(), x, y, this);
         g.setClip(prevClip);
 
-        Design d = view.design();
+		ShipDesign d = view.design();
         Image img = d.image();
 
         int w0 = img.getWidth(null);
@@ -715,6 +713,16 @@ public final class RacesMilitaryUI extends BasePanel implements MouseListener, M
 		if (d.empire().isPlayer() && d.active() && d.isDefaultDesign()) {
 			img = globalDefaultDesignIcon(s10, Color.green);
 			g.drawImage(img, x1+s2, y1+s2, this);
+		}
+		if (weaponScanned(view)) {
+			g.setFont(narrowFont(12));
+			g.setColor(Color.GRAY);
+			float initiative = d.initiative() + view.empire().shipInitiativeBonus();
+			String str = fmt(initiative, 0);
+			int sw = g.getFontMetrics().stringWidth(str);
+			int xi = x1 + w1 - sw ;
+			int yi = y1 + s12;
+			g.drawString(str, xi, yi);
 		}
     }
     private void drawShipTactical1(Graphics2D g, ShipView view, int x, int y, int w, int h) { 
@@ -809,7 +817,7 @@ public final class RacesMilitaryUI extends BasePanel implements MouseListener, M
             wpnScanned = wpnScanned || view.weaponKnown(i);
             totalWpnCount += d.wpnCount(i);
         }
-        
+
         y0 += lineH;
         if (!wpnScanned)
             drawString(g,text("RACES_MILITARY_UNSCANNED_LONG"), x0, y0);
@@ -865,6 +873,12 @@ public final class RacesMilitaryUI extends BasePanel implements MouseListener, M
             drawString(g,c, x+w-sw, y+h-s10);
         }
     }
+	private boolean weaponScanned(ShipView view)	{
+		for (int i=0; i<ShipDesign.maxWeapons(); i++)
+			if (!view.weaponKnown(i))
+				return false;
+		return true;
+	}
     private void openRenameDialog(ShipDesign d) {
         renameShipUI.targetDesign(d);
         enableGlassPane(renameShipUI);

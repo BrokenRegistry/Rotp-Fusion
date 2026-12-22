@@ -5166,6 +5166,7 @@ SHIP_DESIGN_DAMAGE_LABEL          | Dommage
 SHIP_DESIGN_POWER_LABEL           | Puiss.
 SHIP_DESIGN_RANGE_LABEL           | Portée
 SHIP_DESIGN_SPEED_LABEL           | Vitesse
+SHIP_DESIGN_INITIATIVE_LABEL	| Initiative
 SHIP_DESIGN_COST_LABEL            | Coût
 SHIP_DESIGN_DESCRIPTION_LABEL     | Description
 SHIP_DESIGN_RANGE_VALUE           | %1 a.l.

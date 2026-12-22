@@ -5166,6 +5166,7 @@ SHIP_DESIGN_DAMAGE_LABEL          | Damage
 SHIP_DESIGN_POWER_LABEL           | Power
 SHIP_DESIGN_RANGE_LABEL           | Range
 SHIP_DESIGN_SPEED_LABEL           | Speed
+SHIP_DESIGN_INITIATIVE_LABEL	| Initiative
 SHIP_DESIGN_COST_LABEL            | Cost
 SHIP_DESIGN_DESCRIPTION_LABEL     | Description
 SHIP_DESIGN_RANGE_VALUE           | %1 light-years

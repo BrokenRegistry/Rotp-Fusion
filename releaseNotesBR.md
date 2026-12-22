@@ -11,6 +11,9 @@ When updating, you can reuse the same folder.
 
 <b><ins>Very last changes:</ins></b>
 
+26-12-22 (BR)
+- Added the initiative level to the ship design screen, as well as to the top-right of the ship icons in the empire’s military view.
+
 26-12-21 (BR)
 - Optimized the display of configuration screens for aspect ratios other than 1.6.
   - To test this, I implemented a way to select the aspect ratio while in windowed mode. This feature is now integrated into the game: press "Ctrl" to toggle between adjusting the window size and adjusting the aspect ratio.
