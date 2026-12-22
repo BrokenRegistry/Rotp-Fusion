@@ -12,6 +12,7 @@ When updating, you can reuse the same folder.
 <b><ins>Very last changes:</ins></b>
 
 26-12-22 (BR)
+- Checking for updates now takes place in a separate process; it will therefore no longer cause the panel to freeze when GitHub is slow to respond.
 - Added the initiative level to the ship design screen, as well as to the top-right of the ship icons in the empire’s military view.
 
 26-12-21 (BR)

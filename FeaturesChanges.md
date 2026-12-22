@@ -416,6 +416,7 @@
 
 ### User Interfaces:
 
+- Checking for updates now takes place in a separate process; it will therefore no longer cause the panel to freeze when GitHub is slow to respond.
 - Added the initiative level to the ship design screen, as well as to the top-right of the ship icons in the empire’s military view.
 - Optimized the display of configuration screens for aspect ratios other than 1.6.
   - To test this, I implemented a way to select the aspect ratio while in windowed mode. This feature is now integrated into the game: press "Ctrl" to toggle between adjusting the window size and adjusting the aspect ratio.

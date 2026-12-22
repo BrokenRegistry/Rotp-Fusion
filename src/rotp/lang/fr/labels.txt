@@ -493,6 +493,7 @@ GAME_MENU_REPLAY_LAST_TURN        | Rejouer le tour
 GAME_WINDOW_SIZE                  | ( %1 % )
 GAME_WINDOW_RATIO				| ( %1 )
 GAME_MENU_CHECK_FOR_UPDATE		| Cliquez pour vérifier si une nouvelle version est disponible sur Github (Xilmi & BrokenRegistry).<br>Les liens vers les versions plus à jours seront affichés.
+GAME_MENU_CONTACTING_GITHUB		| Établissement d’une connexion avec GitHub.
 GAME_MENU_NO_NEW_VERSION		| Il n’y a pas de nouvelle version disponible.
 GAME_MENU_GOT_NEW_VERSION		| Une nouvelle version est disponible.
 GAME_MENU_LAST_VERSION			| Une nouvelle version est disponible au dépot de %1.<br>Il s’agit de la version la plus récente.

@@ -154,8 +154,10 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
     private boolean showLastUpdatedLink = false;
     private boolean showNewUpdatedLink  = false;
     private boolean checkedForUpdate    = false;
+	private boolean contactingGitHub	= false;
     private long currentVersion;
     private GitInfo	gitInfoBR, gitInfoXilmi, gitInfoLast, gitInfoNew;
+	private Thread checkForUpdate;
 
 	public static void  setOnTop()					{ onTop = true; }
     public static void  colorSet(int set)		  { colorSet = set; }
@@ -189,6 +191,7 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
     public static Color loadListMask()            { return loadListMask[opt()]; }
     public static Color sortLabelBackColor()      { return sortLabelBackColor[opt()]; }
 
+	// #=== Statics Methods
     public static LinearGradientPaint modBackground(float x0, float x1, int alpha) {
         Point2D start = new Point2D.Float(x0, 0); // BR adjustable for 10 or 16 species
         Point2D end = new Point2D.Float(x1, 0);
@@ -397,7 +400,6 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
             buttonBorder = new ThickBevelBorder(6, 1, borderBrightColor(), borderMidColor(), borderDarkColor());
         return buttonBorder;
     }
-
     // private static int opt = -1;
     private static final String[] backImgKeys = { 
         "LANDSCAPE_RUINS_ORION", "LANDSCAPE_RUINS_ANTARAN", 
@@ -414,6 +416,7 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
          };
     private Image background() { return backImg; }
     public static int opt()   { return colorSet; }
+	// -#-
 
     public GameUI() {
         startingScale = UserPreferences.screenSizePct();
@@ -751,14 +754,22 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
         winSizeText.draw(g);
 
         // draw version at bottom right, then go up for other values
-        developerText.draw(g);
-        artistText.draw(g);
-        graphicDsnrText.draw(g);
-        writerText.draw(g);
-        soundText.draw(g);
-        translatorText.draw(g);
-        versionText.draw(g);
+		developerText.draw(g);
+		artistText.draw(g);
+		graphicDsnrText.draw(g);
+		writerText.draw(g);
+		soundText.draw(g);
+		translatorText.draw(g);
+		versionText.draw(g);
 
+		drawVersionBox(g);
+
+		g.setComposite(prevComp);
+		if (showTiming)
+			System.out.println("Main Menu paintComponent Time = " + (System.currentTimeMillis()-timeStart) + " ms");	
+    }
+	private void drawVersionBox(Graphics2D g)	{
+		// draw version at bottom right, then go up for other values
 		if (showLastUpdatedLink) {
 			lastVersionText.displayText(text("GAME_MENU_LAST_RELEASE"));
 			lastVerJarText.displayText(text("GAME_MENU_LAST_JAR"));
@@ -774,18 +785,24 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
 			newVersionText.draw(g);
 		}
 
-    	int boxW  = scaled(450);
-        if (versionText == hoverBox) {
-        	String info = text("GAME_MENU_GITHUB_REPOSITORY", Rotp.repName)
-        			+ NEWLINE + NEWLINE + text("GAME_MENU_CHECK_FOR_UPDATE");
-        	if (checkedForUpdate)
-        		if (showLastUpdatedLink)
-        			info += NEWLINE + NEWLINE + text("GAME_MENU_GOT_NEW_VERSION");
-        		else
-        			info += NEWLINE + NEWLINE + text("GAME_MENU_NO_NEW_VERSION");
-        	drawInfo(g, info, versionText.x(), versionText.y(), boxW);
-        }
-		int offsetX = scaled(180);
+		int boxW  = scaled(450);
+		if (versionText == hoverBox) {
+			if (contactingGitHub) {
+				String info = text("GAME_MENU_CONTACTING_GITHUB");
+				drawInfo(g, info, versionText.x(), versionText.y(), boxW);
+			}
+			else {
+				String info = text("GAME_MENU_GITHUB_REPOSITORY", Rotp.repName)
+						+ NEWLINE + NEWLINE + text("GAME_MENU_CHECK_FOR_UPDATE");
+				if (checkedForUpdate)
+					if (showLastUpdatedLink)
+						info += NEWLINE + NEWLINE + text("GAME_MENU_GOT_NEW_VERSION");
+					else
+						info += NEWLINE + NEWLINE + text("GAME_MENU_NO_NEW_VERSION");
+				drawInfo(g, info, versionText.x(), versionText.y(), boxW);
+			}
+		}
+		int offsetX = s180;
 		int offsetY = s25;
 		if (showLastUpdatedLink && lastVerExeText == hoverBox) {
 			String info = text("GAME_MENU_ZIP_DESC", gitInfoLast.githubRepo());
@@ -807,11 +824,7 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
 			String info =  text("GAME_MENU_NEWER_VERSION", gitInfoNew.githubRepo());
 			drawInfo(g, info, newVersionText.x()+offsetX, newVersionText.y()+offsetY, boxW);
 		}
-
-        g.setComposite(prevComp);
-		if (showTiming)
-			System.out.println("Main Menu paintComponent Time = " + (System.currentTimeMillis()-timeStart) + " ms");	
-    }
+	}
     private void drawInfo(Graphics2D g, String info, int xLeft, int yBottom, int w) {
     	int fontSize = 15;
     	g.setFont(plainFont(fontSize));
@@ -944,7 +957,16 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
     	val = ((year*100L + month)*100L + day)*100L + hour;
     	return val;
     }
-	private void checkForUpdate() {
+	private Runnable contactGitHub()	{
+		return () -> {
+			try { checkForUpdate(); }
+			catch(Exception e) { }
+		};
+	}
+	private void checkForUpdate()	{
+		contactingGitHub = true;
+		sleep(2000);
+		System.out.println("checkForUpdate() Sleep End");
 		lastVersionText.displayText("");
 		lastVerJarText.displayText("");
 		lastVerMiniText.displayText("");
@@ -955,6 +977,7 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
 		currentVersion	= getValue(Rotp.buildTime);
 		gitInfoXilmi	= getGitInfo("Xilmi");
 		gitInfoBR		= getGitInfo("BrokenRegistry");
+		contactingGitHub = false;
 
 		showNewUpdatedLink  = false;
 		showLastUpdatedLink = gitInfoBR.version() > currentVersion || gitInfoXilmi.version() > currentVersion;
@@ -974,13 +997,16 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
 				}
 			}
 		}
+		checkedForUpdate = true;
+		repaint();
 	}
-    private void versionAction() {
-    		buttonClick();
-    		checkForUpdate();
-    		checkedForUpdate = true;
-    		repaint();
-    }
+	private void versionAction()	{
+		buttonClick();
+		if (checkForUpdate == null || !checkForUpdate.isAlive()) {
+			checkForUpdate = new Thread(contactGitHub());
+			checkForUpdate.start();
+		}
+	}
 
     private void rescaleMenuOptions() {
         restartText.rescale();
@@ -1014,19 +1040,19 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
     @Override public void advanceHelp()	{ cancelHelp(); }
     @Override public void cancelHelp()	{ RotPUI.helpUI().close(); }
     @Override public void keyReleased(KeyEvent e) {
-    	checkModifierKey(e);
+		checkModifierKey(e);
         int k = e.getKeyCode();
         switch (k) {
         case KeyEvent.VK_Z:
-        	hideText = false;
-        	repaint();
-        	return;
+			hideText = false;
+			repaint();
+			return;
         case KeyEvent.VK_V:
-        	if (e.isAltDown()) {
-        		checkForUpdate();
-            	repaint();
-            	return;
-        	}
+			if (e.isAltDown()) {
+				versionAction();
+				repaint();
+				return;
+			}
         }
     }
     @Override public void keyPressed(KeyEvent e) {
