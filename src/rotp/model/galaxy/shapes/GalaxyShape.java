@@ -564,6 +564,7 @@ public abstract class GalaxyShape implements Base, Serializable {
 		}
 
 		// add filler systems
+		currentStep = STEP_PLACE_FILLERS;
 		int fillerAttempts = 0;
 		if (fillerStars > 0) {
 			numFiller = 0;
@@ -574,18 +575,23 @@ public abstract class GalaxyShape implements Base, Serializable {
 				// Find a location
 				CtrPoint pt = getValidRandomSymmetric();
 				if (!isTooNearExistingSystem(pt.get(), fillerBuffer)) {
-					addSystem(pt.get());
+					StarPt sPt = pt.get();
+					sPt.setAsAsteroid();
+					addSystem(sPt);
+					numFiller++;
+
 					// Then fill the symmetry
 					// get the stars
 					final CtrPoint[] oppPt = getSymmetricSystems(pt);
 					//  no test needed, they are valid by symmetry.
 					for (CtrPoint opp : oppPt) {
-						addSystem(opp.get());
+						StarPt oPt = opp.get();
+						oPt.setAsAsteroid();
+						addSystem(oPt);
 						numFiller++;
 					}
 				}
 			}
-			numFiller *= empSystems.size();
 		}
 		return new int[] {attempts, fillerAttempts};
 	}

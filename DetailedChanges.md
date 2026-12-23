@@ -2,6 +2,9 @@
 
 ## What's New
 
+26-12-23 (BR)
+- Fixed Symmetric galaxy filler stars being too invasive...
+
 26-12-22 (BR)
 - Checking for updates now takes place in a separate process; it will therefore no longer cause the panel to freeze when GitHub is slow to respond.
 - Added the initiative level to the ship design screen, as well as to the top-right of the ship icons in the empire’s military view.

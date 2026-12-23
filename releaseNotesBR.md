@@ -11,6 +11,9 @@ When updating, you can reuse the same folder.
 
 <b><ins>Very last changes:</ins></b>
 
+26-12-23 (BR)
+- Fixed Symmetric galaxy filler stars being too invasive...
+
 26-12-22 (BR)
 - Checking for updates now takes place in a separate process; it will therefore no longer cause the panel to freeze when GitHub is slow to respond.
 - Added the initiative level to the ship design screen, as well as to the top-right of the ship icons in the empire’s military view.
@@ -23,13 +26,6 @@ When updating, you can reuse the same folder.
 
 26-12-19 (BR)
 - Added "Build Limit" in the Fleets panel.
-
-26-12-18 (BR)
-- Fixed notification crash when they are not triggered by an incident. (resulting from the addition os yesterday)
-
-26-12-17 (BR)
-- Declaration of war notification: hover over the "+" circle in the bottom-left corner to view the *casus belli* for the war. (not always available)
-- The "research urgency" at the colony level will henceforth take precedence over the "Reserve from Rich" measure at the empire level.
 
 
 #### [Features Historic](https://github.com/BrokenRegistry/Rotp-Fusion/blob/main/FeaturesChanges.md)

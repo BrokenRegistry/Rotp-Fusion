@@ -593,6 +593,7 @@
 
 ### Fixes:
 
+- Fixed Symmetric galaxy filler stars being too invasive...
 - Fixed notification crash when they are not triggered by an incident. (resulting from the addition os yesterday)
 - The "research urgency" at the colony level will henceforth take precedence over the "Reserve from Rich" measure at the empire level.
 - Fixed a crash in the Shield demo that occurred when launching it from a Setup Panel before any game session had been started. (Originally, this demo was only accessible from within the game.)

@@ -1730,6 +1730,21 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 					g.fillRect(x0, y0, lkSize, lkSize);
 			}
 		}
+		boolean showFillerStars = false; // BR: for debug; default = false
+		if (showFillerStars) {
+			g.setColor(Color.MAGENTA);
+			int lkSize = 3 * starSize / 2;
+			for (StarPt pt : shSystems)
+				if (pt != null && pt.isAsteroid()) {
+					int x0 = xOff + (int) (pt.x*factor);
+					int y0 = yOff + (int) (pt.y*factor);
+					if (colored)
+						g.fillRoundRect(x0-starShift, y0-starShift, lkSize, lkSize, lkSize, lkSize);
+					else
+						g.fillRect(x0, y0, lkSize, lkSize);
+				}
+		}
+
 		// Add Orion over the other stars
 		if (colored && showOrion && shSystems.size()>0) {
 			g.setColor(new Color(64, 64, 255)); // Start with Orion
