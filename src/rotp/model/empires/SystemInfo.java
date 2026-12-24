@@ -76,7 +76,7 @@ public class SystemInfo implements Serializable, Base {
     public float defenderCombatAdj(int i)  { return missing(i) ? 0  : view(i).defenderCombatAdj(); }
     public int spyReportAge(int i)       { return missing(i) ? -1 : view(i).spyReportAge(); }
     public int maxTransportsToSend(int i) { return missing(i) ? 0  : view(i).maxTransportsToSend(); }
-    public int maxTransportsToReceive(int i) { return missing(i) ? 0  : view(i).maxTransportsToReceive(); }
+//    public int maxTransportsToReceive(int i) { return missing(i) ? 0  : view(i).maxTransportsToReceive(); }
     public int rallyTurnsTo(int i, StarSystem s) { return view(i).rallyTurnsTo(s); }
     //public float popNeeded(int i)       { return missing(i) ? 0 : view(i).popNeeded(); }
     public float maxPopToGive(int i, float pct)    { return missing(i) ? 0 : view(i).maxPopToGive(pct); }

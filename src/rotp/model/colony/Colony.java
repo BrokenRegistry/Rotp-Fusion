@@ -123,7 +123,7 @@ public final class Colony implements Base, IMappedObject, Serializable {
     }
 
     private Empire empire;
-    private final Planet planet;
+	public final Planet planet;	// BR: final... So can be public
     private Transport transport;
 
     private float population = 0;
@@ -165,11 +165,11 @@ public final class Colony implements Base, IMappedObject, Serializable {
     // Pending spending work crosses the production/assessment checkpoint boundary.
     public boolean reallocationRequired = false;
 
-	public ProductionReport getProductionReport(boolean next) {
-		if (next)
-			return new NextProductionReport(this, planet().currentSize(), population(), inTransport(), empire.workerProductivity(), reserveIncome());
+	public ProductionReport getProductionReport(boolean upcoming) {
+		if (upcoming)
+			return new UpcomingProductionReport(this);
 		else
-			return new OldProductionReport(this, planet().currentSize(), population(), inTransport(), empire.workerProductivity(), reserveIncome());
+			return new CurrentProductionReport(this, planet.currentSize(), population(), inTransport(), empire.workerProductivity(), reserveIncome());
 	}
 	public ColonyBudget budget()	{	// player only
 		if (budget == null)
@@ -350,14 +350,14 @@ public final class Colony implements Base, IMappedObject, Serializable {
     private void buildFortress()    { fortressNum = empire.randomFortress(); }
     public boolean isAutopilot()    { return empire.isAIControlled(); }
     // MappedObject overrides
-    @Override public float x()      { return starSystem().x(); }
-    @Override public float y()      { return starSystem().y(); }
-    public StarSystem starSystem()  { return planet().starSystem(); }
+	@Override public float x()		{ return planet.system.x(); }
+	@Override public float y()		{ return planet.system.y(); }
+	public StarSystem starSystem()	{ return planet.system; }
     public Planet planet()          { return planet; }
     public Empire empire()          { return empire; }
 	public int empireId()			{ return empire.id; }
     TechTree tech()                 { return empire.tech(); }
-    public String name()            { return starSystem().name(); }
+	public String name()			{ return planet.system.name(); }
 
     public ColonySpendingCategory category(int i) { return spending[i]; }
     public ColonyShipyard shipyard() { return (ColonyShipyard) spending[SHIP]; }
@@ -538,9 +538,9 @@ public final class Colony implements Base, IMappedObject, Serializable {
     public void addColonyOrder(Colony.Orders order, float amt) {
         if (amt == 0)
             return;
-        if (planet().isEnvironmentHostile() && order == Orders.SOIL)
+		if (planet.isEnvironmentHostile() && order == Orders.SOIL)
             return;
-        if (!planet().isEnvironmentHostile() && order == Orders.ATMOSPHERE)
+		if (!planet.isEnvironmentHostile() && order == Orders.ATMOSPHERE)
             return;
         if (starSystem().inNebula() && order == Orders.SHIELD)
             return;
@@ -813,7 +813,7 @@ public final class Colony implements Base, IMappedObject, Serializable {
 		// BR: Add the real waste now, before the robotic level could change 
 		// add new waste created from this turn & clean it up
 		float newWaste = newWaste();
-		planet().addWaste(newWaste);
+		planet.addWaste(newWaste);
 
         float usedReserve = maxReserveIncome();
 
@@ -829,7 +829,7 @@ public final class Colony implements Base, IMappedObject, Serializable {
         ecology().commitTurn();
         research().commitTurn();
 
-        planet().removeExcessWaste();
+		planet.removeExcessWaste();
         adjustReserveIncome(-usedReserve);
 
         if ((shipyard().allocation() < 0) || (defense().allocation() < 0) || (industry().allocation() < 0)
@@ -1185,12 +1185,21 @@ public final class Colony implements Base, IMappedObject, Serializable {
     public float workingPopulation() { return population() - inTransport(); }
 	float usedFactories()			{ return usedFactories(workingPopulation()); }
 	int usedFactories(float prod)	{ return (int) min(industry().factories(), prod * industry().effectiveRobotControls()); }
-	public float nextTotalIncome()	{ // total Income After Next Turn Transports
-		final float nextTurnProd = productionAfterNextTurnTransports();
+	public float totalIncomeForecast()	{ // total Income After Next Turn Transports
+		final float nextTurnProd = productionForecast();
 		final float nextTurnRsv = min(nextTurnProd, reserveIncome());
 		return nextTurnProd + nextTurnRsv;
 	}
-	float productionAfterNextTurnTransports()	{
+	/**
+	 * Only incoming and outgoing transport
+	 * Local growth not included
+	 */
+	private float workingPopulationForecast()	{
+		float pop = population() - inTransport() + incomingTransportsNextTurn();
+		pop = min(pop, planet.currentSize());
+		return pop;
+	}
+	float productionForecast()	{
 		if (inRebellion())
 			return 0.0f;
 
@@ -1204,12 +1213,13 @@ public final class Colony implements Base, IMappedObject, Serializable {
 		float mod = isPlayer ? 1.0f : (opts.aiProductionModifier()*dynaMod);
 
 		// Currently, this assumes that all incoming transports will not be shot down.
-		float workingPop = populationAfterNextTurnTransports();
+		float workingPop = workingPopulationForecast();
 		float workerProd = workingPop * empire.workerProductivity();
 		float usedFactories = (int) min(industry().factories(), workingPop * industry().effectiveRobotControls());
 		float factoryOutput = mod*(workerProd + usedFactories);
 		return factoryOutput;
 	}
+	float wasteForecast()	{ return newWaste(workingPopulationForecast()); } // TODO BR: NEW
     public float production() {
         if (inRebellion())
             return 0.0f;
@@ -1236,7 +1246,7 @@ public final class Colony implements Base, IMappedObject, Serializable {
 		return mod * (workerProd + usedFactories());
     }
     public float maxProduction() {
-        float workerProd = planet().maxSize() * empire.workerProductivity();
+		float workerProd = planet.maxSize() * empire.workerProductivity();
         return workerProd + industry().maxFactories();
     }
     public float maxReserveUseable(){ return production(); }
@@ -1254,9 +1264,9 @@ public final class Colony implements Base, IMappedObject, Serializable {
 		if (embargoed() || inRebellion() || reserveIncome() > 1 || isGrowing())
 			return false;
 		if (empire.empireTaxOnlyDeveloped())
-			return !((planet().isArtifact() && !planet.isHighResource()) || planet.isLowResource()) && isDeveloped();
+			return !((planet.isArtifact() && !planet.isHighResource()) || planet.isLowResource()) && isDeveloped();
 		// Taxes non developed and developed Artifacts
-		if (planet().isArtifact() && !planet.isHighResource())
+		if (planet.isArtifact() && !planet.isHighResource())
 			return isDeveloped();
 		return true;
 	}
@@ -1301,15 +1311,6 @@ public final class Colony implements Base, IMappedObject, Serializable {
         return workingPopulation() + normalPopGrowth() + incomingTransports();
     }
     // GameSession.nextTurnProcess() processes transports before normal population growth.
-    /**
-     * Only incoming and outgoing transport
-     * Local growth not included
-     */
-    float populationAfterNextTurnTransports() {
-    	float pop = population() - inTransport() + incomingTransportsNextTurn();
-    	pop = min(pop, planet.currentSize());
-        return pop;
-    }
     private int incomingTransports()	{ return galaxy().friendlyPopApproachingSystem(starSystem()); }
     public float populationPct()	{ return (population() / planet.currentSize()); }
     private float expectedPopPct()	{ return (expectedPopulationLongTerm() / planet.currentSize()); }
@@ -1396,10 +1397,11 @@ public final class Colony implements Base, IMappedObject, Serializable {
         transport().reset(empire);
         // recalculate destination and this colony if applicable
         if (oldDest != null) {
+			oldDest.removePlannedIncomingTransport(transport());
             oldDest.colony().governIfNeeded();
         }
         if (empire.isPlayerControlled() && transportAutoEco()) {
-			smoothMaxSlider(ECOLOGY, nextTotalIncome());
+			smoothMaxSlider(ECOLOGY, totalIncomeForecast());
 			redistributeReducedEcoSpending();
         }
 
@@ -1436,12 +1438,12 @@ public final class Colony implements Base, IMappedObject, Serializable {
 		scheduleTransportsToSystem(dest, pop, true, true);
 	}
 	public void scheduleTransportsToSystem(StarSystem dest, int pop, boolean adjustPop, boolean govern) {
-    	if (dest == null) {
-    		// BR: Should not happen! but it happens!
-    		// little fix while searching for the initial bug to be fixed! 
-    		 clearTransport();
-    		 return;
-    	}
+		if (dest == null) {
+			// BR: Should not happen! but it happens!
+			// little fix while searching for the initial bug to be fixed! 
+			clearTransport();
+			return;
+		}
 
         // adjust pop to max allowed... But still send original pop to allow abandon!
         int xPop = min(pop, maxTransportsAllowed());
@@ -1453,11 +1455,13 @@ public final class Colony implements Base, IMappedObject, Serializable {
         if ((dest == starSystem()) || (xPop == 0))
             clearTransport();
         else {
-            StarSystem oldDest = transport().destination();
-            transport().size(pop);
-            transport().setDest(dest);
-            transport().setDefaultTravelSpeed();
+			final Transport tr = transport();
+			final StarSystem oldDest = tr.destination();
+			tr.size(pop);
+			tr.setDest(dest);
+			tr.setDefaultTravelSpeed();
             if (oldDest != null && oldDest != dest) {
+				oldDest.removePlannedIncomingTransport(tr);
                 oldDest.colony().governIfNeeded();
             }
         }
@@ -1471,7 +1475,7 @@ public final class Colony implements Base, IMappedObject, Serializable {
         	starSystem().transportSprite().clickedDest(dest);
         	empire.setVisibleShips();
         	if (transportAutoEco())
-        		smoothMaxSlider(ECOLOGY, nextTotalIncome());
+        		smoothMaxSlider(ECOLOGY, totalIncomeForecast());
         }
 		// recalculate governor if transports are sent but not if it's to restore the transient
 		if (govern) {
@@ -1817,7 +1821,7 @@ public final class Colony implements Base, IMappedObject, Serializable {
 
         float newWaste = popLost * 10;
         ecology().addWaste(newWaste);
-        planet().removeExcessWaste();
+		planet.removeExcessWaste();
 
         if (population() <= 0)
             destroy();
@@ -2773,30 +2777,30 @@ public final class Colony implements Base, IMappedObject, Serializable {
     }
     public boolean showTransports() {
         if (isPlayer(empire())) {
-        	int sentPop   = (int) inTransport();
-        	int friendPop = playerPopApproachingSystem();
-            int enemyPop  = enemyPopApproachingPlayerSystem();
-    		return (friendPop>0 || enemyPop>0 || sentPop>0);
-    	}
+			int sentPop   = (int) inTransport();
+			int friendPop = playerPopApproachingSystem();
+			int enemyPop  = enemyPopApproachingSystem();
+			return (friendPop>0 || enemyPop>0 || sentPop>0);
+		}
         else {
-        	int playerPop  = playerPopApproachingSystem();
-        	return (playerPop>0);
+			int playerPop  = playerPopApproachingSystem();
+			return (playerPop>0);
         }
     }
     public int plannedTransport(int destId) {
-    	StarSystem sys = starSystem();
-    	if ( sys.transportSprite != null) {
-    		StarSystem destSys = sys.transportSprite.clickedDest();
+		StarSystem sys = starSystem();
+		if ( sys.transportSprite != null) {
+			StarSystem destSys = sys.transportSprite.clickedDest();
 			if ( destSys != null && destSys.id == destId)
 				return sys.transportAmt();
 
 			destSys = sys.transportSprite.hoveringDest();
 			if ( destSys != null && destSys.id == destId)
 				return 0;
-    	}
-    	if (transporting() && transport().destSysId() == destId)
-    		return (int) inTransport();
-    	return 0;
+		}
+		if (transporting() && transport().destSysId() == destId)
+			return (int) inTransport();
+		return 0;
     }
     // Try to transport extra population to other plants.
     // Since 1.9 minimum cost to transport population is 10 BC which means
@@ -2809,15 +2813,9 @@ public final class Colony implements Base, IMappedObject, Serializable {
     // We chose targets more carefully.
     // Autotransport was Moved to Empire.autotransport()
 
-    public int enemyPopApproachingPlayerSystem() { // player call only
-        return galaxy().enemyPopApproachingPlayerSystem(starSystem());
-    }
-    public int playerPopApproachingSystem() { // player call only
-        return galaxy().playerPopApproachingSystem(starSystem());
-    }
-    private int incomingTransportsNextTurn() { // player call only
-        return galaxy().friendlyPopApproachingSystemNextTurn(starSystem());
-    }
+	public int enemyPopApproachingSystem()	{ return starSystem().enemyPopApproachingSystem(); }	// player call only
+	public int playerPopApproachingSystem()	{ return planet.system.empirePopApproachingSystem(player().id); }	// player call only
+	private int incomingTransportsNextTurn()	{ return starSystem().friendlyPopApproachingNextTurn(); }	// player call only
     private void buildStargate(final boolean wasPreviouslyBuildingStargate) {
         if (!this.shipyard().canBuildStargate()) {
             return;
@@ -2853,7 +2851,7 @@ public final class Colony implements Base, IMappedObject, Serializable {
 		if (!gov.showTriggeredROI())
 			return false;
 		float industryBC = totalIncome() * allocation(Colony.INDUSTRY)/MAX_TICKS;
-		float factoryNetCost = industry().bestFactoryCost(industryBC) / planet().productionAdj();
+		float factoryNetCost = industry().bestFactoryCost(industryBC) / planet.productionAdj();
 		float factoryNetROI	 = factoryNetProductivity() / factoryNetCost;
 		float workerToFactoryROI = empire.workerProductivity() / tech().populationCost() / factoryNetROI;
 		float workerToFactoryROILimit = gov.workerToFactoryROILimit();
@@ -2925,7 +2923,7 @@ public final class Colony implements Base, IMappedObject, Serializable {
 		private Integer playerBudgetBC	= null; // What the player want to force
 		private float budgetSubsidiesBC	= 0;	// BC available to fill all or part of the budget
 
-		public int resourcesSort()				{ return planet().resourcesSort(); }
+		public int resourcesSort()				{ return planet.resourcesSort(); }
 		private void resetGrant(boolean govern)	{
 			budgetSubsidiesBC(0);
 			governorBudgetBC(null);
@@ -2941,7 +2939,7 @@ public final class Colony implements Base, IMappedObject, Serializable {
 			if(isGovernor() && govAutoFundTag().isCrossed())
 				reserveNeededBC(0);
 			else
-				reserveNeededBC(max(0, ceil(productionAfterNextTurnTransports() - rawReserveIncome())));
+				reserveNeededBC(max(0, ceil(productionForecast() - rawReserveIncome())));
 		}
 		public void budgetReset(boolean shieldWithoutBases)	{ // For Ungoverned
 			colonyIsDeveloped = isDeveloped(shieldWithoutBases);
@@ -2986,11 +2984,11 @@ public final class Colony implements Base, IMappedObject, Serializable {
 		public boolean noMinimumReserve()		{ return getFundFromReserve(); }
 		public boolean isGovernorBudget()		{ return isGovernor() && govFundColony(); }
 		public boolean isNewColony()			{ return isGrowing(); }
-		public boolean isArtifact()				{ return planet().isArtifact(); }
-		public boolean isOrionArtifact()		{ return planet().isOrionArtifact(); }
-		public boolean isAntaran()				{ return planet().isAntaran(); }
+		public boolean isArtifact()				{ return planet.isArtifact(); }
+		public boolean isOrionArtifact()		{ return planet.isOrionArtifact(); }
+		public boolean isAntaran()				{ return planet.isAntaran(); }
 		public boolean colonyIsDeveloped()		{ return colonyIsDeveloped; }
-		public boolean isHighResource()			{ return planet().isHighResource(); }
+		public boolean isHighResource()			{ return planet.isHighResource(); }
 		public float budgetContributeBC()		{ return empire.divertColonyExcessToResearch()? 0 : totalPlanetaryExcessSpending(0)/2;
 		}
 		public void transfertBudget(boolean carryUnfunded)	{

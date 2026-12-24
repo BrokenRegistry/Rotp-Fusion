@@ -251,7 +251,7 @@ public class VIPStarView implements IVIPConsole {
 		if (sys.canShowIncomingTransports()) {
 			if (isPlayer) {
 				int friendPop = sys.colony().playerPopApproachingSystem();;
-				int enemyPop  = sys.colony().enemyPopApproachingPlayerSystem();
+				int enemyPop  = sys.colony().enemyPopApproachingSystem();
 				String str = "";
 				if (friendPop > 0)
 					str += text("Incoming population = ", friendPop);
@@ -348,7 +348,7 @@ public class VIPStarView implements IVIPConsole {
 				return out + "Maxed keeping ECO clean";
 			case COL_SMOOTH_MAX:
 				colony.keepEcoLockedToClean = true;
-				colony.smoothMaxSlider(category, colony.nextTotalIncome());
+				colony.smoothMaxSlider(category, colony.totalIncomeForecast());
 				colony.checkEcoAtClean();
 				return out + "Smart Maxed";
 			default:
@@ -411,7 +411,7 @@ public class VIPStarView implements IVIPConsole {
 				colony.checkEcoAtClean();
 				return out + "Set ECO to clean";
 			case COL_ECO_GROWTH:
-				colony.smoothMaxSlider(category, colony.nextTotalIncome());
+				colony.smoothMaxSlider(category, colony.totalIncomeForecast());
 				return out + "Smart Maxed";
 			case COL_ECO_TERRAFORM:
 				colony.checkEcoAtTerraform();

@@ -750,7 +750,7 @@ public class EmpireColonySpendingPane extends BasePanel {
             float prevTech = mapListener == null ? 0 : colony.totalPlanetaryResearch();
 
 			// Specific optimizations
-			colony.verifiedSmoothMaxSlider(category, e, true, colony.nextTotalIncome());
+			colony.verifiedSmoothMaxSlider(category, e, true, colony.totalIncomeForecast());
 
             // Common End
         	if (mapListener == null)
@@ -780,7 +780,7 @@ public class EmpireColonySpendingPane extends BasePanel {
             }
             float prevTech = mapListener == null ? 0 : colony.totalPlanetaryResearch();
            	boolean hadsShipSpending = colony.allocation(Colony.SHIP) > 0;
-			float income = colony.nextTotalIncome();
+			float income = colony.totalIncomeForecast();
 
             // Specific optimizations
            	if (e.isShiftDown() && e.isControlDown()) { // Smooth Max Under test

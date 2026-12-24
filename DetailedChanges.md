@@ -2,6 +2,10 @@
 
 ## What's New
 
+26-12-24 (BR)
+- Optimization of incoming transports to avoid the need for constant scanning of all transports across the galaxy, as well as all colonies for transports currently being prepared.
+- Initiation of the harmonization of the nomenclature for colonies "incoming" values.
+
 26-12-23 (BR)
 - Fixed Symmetric galaxy filler stars being too invasive...
 

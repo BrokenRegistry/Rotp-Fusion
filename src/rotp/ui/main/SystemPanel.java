@@ -277,8 +277,8 @@ public abstract class SystemPanel extends BasePanel implements SystemViewer, Map
         	} 
         	else {
         		int sentPop   = (int) sys.colony().inTransport();
-            	int friendPop = sys.colony().playerPopApproachingSystem();;
-                int enemyPop  = sys.colony().enemyPopApproachingPlayerSystem();
+				int friendPop = sys.colony().playerPopApproachingSystem();
+				int enemyPop  = sys.colony().enemyPopApproachingSystem();
             	String str;
             	int sw;
                 g.setFont(narrowFont(20));

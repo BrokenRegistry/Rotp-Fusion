@@ -202,17 +202,16 @@ public final class ColonyDefense extends ColonySpendingCategory {
     }
     @Override
     public void assessTurn() {
-        final Colony c = colony();
         if (shieldAtMaxLevel()) {
-            float orderAmt = c.orderAmount(Colony.Orders.SHIELD);
+			float orderAmt = colony.orderAmount(Colony.Orders.SHIELD);
             if (orderAmt > 0) {
-                c.removeColonyOrder(Colony.Orders.SHIELD);
-                if (!missileBasesCompleted()) 
-                    c.addColonyOrder(Colony.Orders.BASES, orderAmt*2/5);
+				colony.removeColonyOrder(Colony.Orders.SHIELD);
+				if (!missileBasesCompleted())
+					colony.addColonyOrder(Colony.Orders.BASES, orderAmt*2/5);
             }
         }
         if (missileBasesCompleted()) 
-            c.removeColonyOrder(Colony.Orders.BASES);
+			colony.removeColonyOrder(Colony.Orders.BASES);
     }
 	void commitTurn()	{
         // upgrade shield
@@ -259,7 +258,7 @@ public final class ColonyDefense extends ColonySpendingCategory {
     }
     public boolean isArmed()             { return activeBases() >= 1; }
     public int shieldLevel()             { return (int) (shield / 5) * 5; }
-    public int shieldLevelComp()         { return planet().starSystem().inNebula()? -1 : shieldLevel(); }
+	public int shieldLevelComp()	{ return planet().system.inNebula()? -1 : shieldLevel(); }
     @Override  public boolean canLowerMaintenance()	{ return rawBases() > 0; }
     @Override public void lowerMaintenance()		{ bases (Math.max(0, rawBases()-1)); }
     public float firepower(float shield) {
@@ -336,7 +335,7 @@ public final class ColonyDefense extends ColonySpendingCategory {
 
 		UpcomingResult uR = new UpcomingResult();
 		String adviceStr = uR.adviceHeader();
-		float newBC = uR.nextBC;
+		float newBC = uR.upcomingBC;
 
 		// Shielding
 		if (!shieldAtMaxLevel()) {

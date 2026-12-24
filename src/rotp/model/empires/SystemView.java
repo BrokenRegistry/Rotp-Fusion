@@ -430,11 +430,11 @@ public class SystemView implements IMappedObject, IFlagOptions, Base, Serializab
 		setFlagColor(color, id);
     }
     private void setNebulaFlagColor(Planet planet, int id) {
-    	int color;
-    	if (planet.starSystem().inNebula())
-    		color = flagInNebulaColor.getIndex();
-    	else
-    		color = flagNotNebulaColor.getIndex();
+		int color;
+		if (planet.system.inNebula())
+			color = flagInNebulaColor.getIndex();
+		else
+			color = flagNotNebulaColor.getIndex();
 		setFlagColor(color, id);
     }
 
@@ -974,15 +974,15 @@ public class SystemView implements IMappedObject, IFlagOptions, Base, Serializab
     public int rallyTurnsTo(StarSystem dest) {
             return (int) Math.ceil(system().rallyTimeTo(dest));
     }
-    public int maxTransportsToReceive() {
-        if (isColonized()) {
-            if (owner() == empire())
-                return currentSize() - (int) colony().workingPopulation();
-            else
-                return currentSize();
-        }
-        return 0;
-    }
+//    public int maxTransportsToReceive() {
+//        if (isColonized()) {
+//            if (owner() == empire())
+//                return currentSize() - (int) colony().futureWorkingPopulation();
+//            else
+//                return currentSize();
+//        }
+//        return 0;
+//    }
     public int maxTransportsToSend() {
         return population() <= 1 ? 0 : population() / 2;
     }

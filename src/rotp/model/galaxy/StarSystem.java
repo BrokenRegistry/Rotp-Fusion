@@ -140,30 +140,130 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
     private transient int twinkleCycle, twinkleOffset, drawRadius;
     private transient boolean displayed = false;
 	public transient float sortingValueFloat;
-	public transient int sortingValueInt;
+//	private transient int sortingValueInt;
+	// to minimize the scanning through all the fleets
+	private transient List<Transport> incomingTransports;
+	private transient List<Transport> plannedIncomingTransports;
+	private transient int friendlyNewPopLongTerm, friendlyNewPopNextTurn, friendlyNewPopMidTerm;	// TODO BR:
 
+    static StarSystem create(String key, Galaxy gal) {
+        StarSystem s = new StarSystem(key, gal.systemCount);
+        return s;
+    }
+    private StarSystem(String key, int num) {
+        starTypeKey = key;
+        id = num;
+        hashCode = id;
+        seed(); // BR: to initialize the seed
+		incomingTransports = new ArrayList<>();
+		plannedIncomingTransports = new ArrayList<>();
+    }
+	void validateOnLoad()	{
+		if (hasMonster())
+			if (monster.isOrionGuardian()) {
+				monster.sysId(id);
+				monster.setXY(this);
+			}
+
+		Galaxy gal = galaxy();
+		incomingTransports = new ArrayList<>();
+		for (Transport tr: gal.transports())
+			if (tr != null && tr.destination() == this)
+				incomingTransports.add(tr);
+
+		plannedIncomingTransports = new ArrayList<>();
+		for (int i=0; i<gal.numStarSystems(); i++) {
+			StarSystem system = gal.system(i);
+			if (system.planet().isColonized()) {
+				Colony col = system.planet().colony();
+				if ((col.empire() == empire()) && col.transporting() && (col.transport().destSysId() == id))
+					plannedIncomingTransports.add(col.transport());
+			}
+		}
+		updateFriendlyNewPop();
+	}
+	private void updateFriendlyNewPop()	{
+		final int empId = empId();
+		List<Transport>  transports = new ArrayList<>();
+		transports.addAll(orbitingTransports);
+		transports.addAll(incomingTransports);
+		transports.addAll(plannedIncomingTransports);
+
+		for (Transport tr: transports)
+			if (tr != null && tr.empId() == empId && tr.isActive() && tr.destSysId() == id)
+				if (tr.travelTurnsRemainingAdjusted() <= 1)
+					friendlyNewPopNextTurn += tr.size();
+				else
+					friendlyNewPopMidTerm += tr.size();
+
+		friendlyNewPopLongTerm	= friendlyNewPopNextTurn + friendlyNewPopMidTerm;
+	}
 	public int transportAmt()					{ return transportAmt; }
 	public void transportAmt(int amt)			{ transportAmt = amt; }
     public boolean transportAutoEco()			{ return colony().transportAutoEco(); }
     public void	   transportAutoEco(boolean b)	{ colony().transportAutoEco(b); }
     public boolean toggleTransportAutoEco()		{ return colony().toggleTransportAutoEco(); }
+	public int friendlyPopApproachingLongTerm()	{ return friendlyNewPopLongTerm; }
+	public int friendlyPopApproachingNextTurn()	{ return friendlyNewPopNextTurn; }
+	public int friendlyPopApproachingMidTerm()	{ return friendlyNewPopMidTerm; }
+	void removeIncomingTransport(Transport sh)	{	// !!! ONLY GALAXY IS ALLOWED TO CALL THESE
+		incomingTransports.remove(sh);
+		updateFriendlyNewPop();
+	}
+	void addIncomingTransport(Transport sh)		{	// !!! ONLY GALAXY IS ALLOWED TO CALL THESE
+		incomingTransports.add(sh);
+		plannedIncomingTransports.remove(sh);
+		updateFriendlyNewPop();
+	}
+	public void removePlannedIncomingTransport(Transport sh)	{
+		plannedIncomingTransports.remove(sh);
+		updateFriendlyNewPop();
+	}
+	public void addPlannedIncomingTransport(Transport sh)		{
+		plannedIncomingTransports.add(sh);
+		updateFriendlyNewPop();
+	}
+	public int empirePopApproachingSystem(int empId)	{
+		int pop = 0;
+		List<Transport>  transports = new ArrayList<>();
+		transports.addAll(orbitingTransports);
+		transports.addAll(incomingTransports);
+		transports.addAll(plannedIncomingTransports);
 
-    @Override public int hashCode() {
-    	if (hashCode == null)
-    		return super.hashCode(); // for backward compatibility
-    	return hashCode;
-    }
-    @Override public boolean equals(Object starSystem) {
-    	if (hashCode == null)
-    		return this==starSystem; // for backward compatibility
-    	if (starSystem == null)
-    		return false;
-    	if (this==starSystem)
-    		return true;
-    	if (starSystem instanceof StarSystem)
-    		return ((StarSystem) starSystem).hashCode() == this.hashCode();
-    	return false;
-    }
+		for (Transport tr: transports)
+			if (tr != null && tr.empId() == empId && tr.isActive() && tr.destSysId() == id)
+					pop += tr.size();
+		return pop;
+	}
+	private List<Transport> orbitingTransports()	{ return new ArrayList<>(orbitingTransports); }
+	private List<Transport> incomingTransports()	{ return new ArrayList<>(incomingTransports); }
+	public int enemyPopApproachingSystem(Empire emp)	{
+		if (emp == null)
+			return 0;
+		final int empId = emp.id;
+		int pop = 0;
+		for (Transport sh: incomingTransports())
+			if (sh != null && sh.destSysId() == id && sh.empId() != empId && emp.knowETA(sh))
+				pop += sh.size();
+		return pop;
+	}
+	public int enemyPopApproachingSystem()	{ return enemyPopApproachingSystem(empire()); }
+	@Override public int hashCode()	{
+		if (hashCode == null)
+			return super.hashCode(); // for backward compatibility
+		return hashCode;
+	}
+	@Override public boolean equals(Object starSystem) {
+		if (hashCode == null)
+			return this==starSystem; // for backward compatibility
+		if (starSystem == null)
+			return false;
+		if (this==starSystem)
+			return true;
+		if (starSystem instanceof StarSystem)
+			return ((StarSystem) starSystem).hashCode() == this.hashCode();
+		return false;
+	}
 	public StarSystem minTimeTo(List<StarSystem> targets, float speed)	{
 		if (targets.isEmpty())
 			return null;
@@ -181,11 +281,11 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
 		}
 		return system;
 	}
-    public Long seed() { // BR: seed for deterministic randomness
-    	if (seed == null)
-    		seed = (long) rng().nextInt(); // To allow seed multiplication
-    	return seed;
-    }
+	public Long seed() { // BR: seed for deterministic randomness
+		if (seed == null)
+			seed = (long) rng().nextInt(); // To allow seed multiplication
+		return seed;
+	}
     public SystemTransportSprite transportSprite() {
         if ((transportSprite == null) && isColonized()) {
             transportSprite = new SystemTransportSprite(this);
@@ -255,16 +355,6 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
         for (int i=0;i<size;i++)
             nearbySystems[i] = nearSystems.get(i).id;
     }
-    static StarSystem create(String key, Galaxy gal) {
-        StarSystem s = new StarSystem(key, gal.systemCount);
-        return s;
-    }
-    private StarSystem(String key, int num) {
-        starTypeKey = key;
-        id = num;
-        hashCode = id;
-        seed(); // BR: to initialize the seed
-    }
     @Override
     public int displayPriority()           { return 6; }
     @Override
@@ -333,31 +423,28 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
 
     public boolean piracy()                     { return piracy; }
     public void piracy(boolean b)               { piracy = b; }
-
-    //public List<Transport> transports()         { return orbitingTransports; }
-    public int orbitingTransports(int empId)    {
-        for (Transport tr: orbitingTransports) {
+    public int orbitingTransports(int empId)	{
+		for (Transport tr: orbitingTransports()) {
             if (tr.empId() == empId)
                 return tr.size();
         }
         return 0;
     }
     public List<ShipFleet> orbitingFleets()     {
-    	if(monster != null && monster.isFusionGuardian()) {
-    		List<ShipFleet> list = galaxy().ships.orbitingFleets(id);
-    		list.add(monster);
-    		return list;
-    	}
-    	return galaxy().ships.orbitingFleets(id);
+		if(monster != null && monster.isFusionGuardian()) {
+			List<ShipFleet> list = galaxy().ships.orbitingFleets(id);
+			list.add(monster);
+			return list;
+		}
+		return galaxy().ships.orbitingFleets(id);
     }
 	public List<ShipFleet> trespassingFleets(int trespId ) { return galaxy().ships.trespassingFleets(id, trespId, empId()); }
-    public List<ShipFleet> orbitingFleetsNoMonster() {
-    	return galaxy().ships.orbitingFleets(id);
-    }
+	public List<ShipFleet> orbitingFleetsNoMonster()	{ return galaxy().ships.orbitingFleets(id); }
     public List<ShipFleet> exitingFleets()      { return galaxy().ships.deployedFleets(id); }
     public List<ShipFleet> incomingFleets()     { return galaxy().ships.incomingFleets(id); }
 
     public boolean isColonized()                { return planet().isColonized(); }
+
     public Colony becomeColonized(String n, Empire e) {
         if (unnamed())
             name = n;
@@ -467,6 +554,7 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
             orbitingTransports.remove(tr);
             tr.land();
         }
+		updateFriendlyNewPop();
     }
     public boolean enemyShipsInOrbit(Empire emp) {
         List<ShipFleet> fleets = orbitingFleets();
@@ -478,13 +566,12 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
     }
 	boolean nonAlliedAlienShipsInOrbit(Empire emp)	{
         List<ShipFleet> fleets = orbitingFleets();
-        for (ShipFleet fleet: fleets) {
-        	if (fleet != null) {
-        		Empire flEmp = fleet.empire();
-        		if (flEmp!=emp && !flEmp.alliedWith(id) && fleet.isArmed())
-        			return true;
-        	}
-        }
+		for (ShipFleet fleet: fleets)
+			if (fleet != null) {
+				Empire flEmp = fleet.empire();
+				if (flEmp!=emp && !flEmp.alliedWith(id) && fleet.isArmed())
+					return true;
+			}
         return false;
     }
 	public boolean orbitingShipsBarColony(ShipFleet flCol)	{
@@ -560,8 +647,9 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
 			friendlyTransport.land();
 			orbitingTransports.remove(friendlyTransport);
 		}
+		updateFriendlyNewPop();
 	}
-	Transport getEmpireTransport(Empire emp)	{
+	private Transport getEmpireTransport(Empire emp)	{
 		for (Transport tr : orbitingTransports)
 			if (tr.empire() == emp)
 				return tr;
@@ -578,6 +666,7 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
         }
         session().replaceVarValue(tr, this);
         orbitingTransports.add(tr);
+		updateFriendlyNewPop();
         return tr;
     }
 	public Color getAttributeColor(String key, Palette palette) {
@@ -629,9 +718,9 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
         return "";
     }
 	public static final Comparator<StarSystem> INCREASING_FLOAT	= (StarSystem s1, StarSystem s2) -> (int)Math.signum(s1.sortingValueFloat - s2.sortingValueFloat);
-	public static final Comparator<StarSystem> DECREASING_FLOAT	= (StarSystem s1, StarSystem s2) -> (int)Math.signum(s2.sortingValueFloat - s1.sortingValueFloat);
-	public static final Comparator<StarSystem> INCREASING_INT	= (StarSystem s1, StarSystem s2) -> Integer.compare(s1.sortingValueInt,	s2.sortingValueInt);
-	public static final Comparator<StarSystem> DECREASING_INT	= (StarSystem s1, StarSystem s2) -> Integer.compare(s2.sortingValueInt,	s1.sortingValueInt);
+//	public static final Comparator<StarSystem> DECREASING_FLOAT	= (StarSystem s1, StarSystem s2) -> (int)Math.signum(s2.sortingValueFloat - s1.sortingValueFloat);
+//	public static final Comparator<StarSystem> INCREASING_INT	= (StarSystem s1, StarSystem s2) -> Integer.compare(s1.sortingValueInt,	s2.sortingValueInt);
+//	public static final Comparator<StarSystem> DECREASING_INT	= (StarSystem s1, StarSystem s2) -> Integer.compare(s2.sortingValueInt,	s1.sortingValueInt);
     public static final Comparator<StarSystem> NAME				= (StarSystem s1, StarSystem s2) -> s1.name().compareTo(s2.name());
     public static final Comparator<StarSystem> PLANET_TYPE		= (StarSystem s1, StarSystem s2) -> Integer.compare(s1.planet().type().hostility(),	s2.planet().type().hostility());
     public static final Comparator<StarSystem> NOTES			= (StarSystem s1, StarSystem s2) -> s1.notes().compareTo(s2.notes());
@@ -650,7 +739,7 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
 	public static final Comparator<StarSystem> CAPACITY			= (StarSystem s1, StarSystem s2) -> Float.compare(s1.colony().currentProductionCapacity(),	s2.colony().currentProductionCapacity());
 	public static final Comparator<StarSystem> BASES			= (StarSystem s1, StarSystem s2) -> Float.compare(s1.colony().defense().rawBases(),	s2.colony().defense().rawBases());
 	public static final Comparator<StarSystem> SHIELD			= (StarSystem s1, StarSystem s2) -> Integer.compare(s1.colony().defense().shieldLevelComp(),s2.colony().defense().shieldLevelComp());
-	public static final Comparator<StarSystem> INVASION_PRIORITY= (StarSystem s1, StarSystem s2) -> Float.compare(s1.empire().generalAI().invasionPriority(s1),	s2.empire().generalAI().invasionPriority(s2));
+//	public static final Comparator<StarSystem> INVASION_PRIORITY= (StarSystem s1, StarSystem s2) -> Float.compare(s1.empire().generalAI().invasionPriority(s1),	s2.empire().generalAI().invasionPriority(s2));
 //    public static Comparator<StarSystem> TRANSPORT_PRIORITY = (StarSystem s1, StarSystem s2) -> Base.compare(s1.empire().fleetCommanderAI().transportPriority(s1),s2.empire().fleetCommanderAI().transportPriority(s2));
 	public static final Comparator<StarSystem> ACCRUED			= (StarSystem s1, StarSystem s2) -> Float.compare(s1.colony().shipyard().shipAccruedBC(),	s2.colony().shipyard().shipAccruedBC());
 	public static final Comparator<StarSystem> STARGATE			= (StarSystem s1, StarSystem s2) -> Float.compare(s1.colony().starGateTimeToComplete(),	s2.colony().starGateTimeToComplete());
@@ -677,7 +766,7 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
     };
     public static StarSystem TARGET_SYSTEM;
     public static final Comparator<StarSystem> DISTANCE_TO_TARGET_SYSTEM = new DistanceToTargetSystemComparator();
-    public static final Comparator<StarSystem> TRANSPORT_TIME_TO_TARGET_SYSTEM = new TransportTimeToTargetSystemComparator();
+//    public static final Comparator<StarSystem> TRANSPORT_TIME_TO_TARGET_SYSTEM = new TransportTimeToTargetSystemComparator();
     public static Empire TARGET_EMPIRE;
     public static final Comparator<StarSystem> DISTANCE_TO_TARGET_EMPIRE = new DistanceToTargetEmpireComparator();
     //
@@ -1174,11 +1263,11 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
 			return Float.compare(sys1.squareDistanceTo(TARGET_SYSTEM), sys2.squareDistanceTo(TARGET_SYSTEM));
 		}
 	}
-	private static final class TransportTimeToTargetSystemComparator implements Comparator<StarSystem> {
-		@Override public int compare(StarSystem sys1, StarSystem sys2) {
-			return Float.compare(sys1.transportTimeTo(TARGET_SYSTEM), sys2.transportTimeTo(TARGET_SYSTEM));
-		}
-	}
+//	private static final class TransportTimeToTargetSystemComparator implements Comparator<StarSystem> {
+//		@Override public int compare(StarSystem sys1, StarSystem sys2) {
+//			return Float.compare(sys1.transportTimeTo(TARGET_SYSTEM), sys2.transportTimeTo(TARGET_SYSTEM));
+//		}
+//	}
 	private static final class DistanceToTargetEmpireComparator implements Comparator<StarSystem> {
 		@Override public int compare(StarSystem sys1, StarSystem sys2) {
 			return Float.compare(TARGET_EMPIRE.sv.distance(sys1.id), TARGET_EMPIRE.sv.distance(sys2.id));

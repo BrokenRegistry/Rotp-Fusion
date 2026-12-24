@@ -8,7 +8,7 @@ import rotp.model.game.IGovOptions;
 import rotp.model.planet.Planet;
 import rotp.model.tech.TechTree;
 
-public final class GovWorksheet extends NextProductionReport {
+public final class GovWorksheet extends UpcomingProductionReport {
 	private final GovernorOptions gov;
 //	private final Colony c;
 	private final TechTree tech;
@@ -21,7 +21,7 @@ public final class GovWorksheet extends NextProductionReport {
 	final boolean promoteShips, keepDirectShipAlloc, shouldBuildGate, promoteBases;
 	final float cleanupCost;
 	final float targetPopPercent;
-	final float expGrowth;
+	final float upComingGrowth;
 
 	float maxSize;
 	float targetPopMin, targetPopPctToBuy;
@@ -38,8 +38,7 @@ public final class GovWorksheet extends NextProductionReport {
 	public float targetPopPctToBuy()	{ return targetPopPctToBuy; }
 
 	GovWorksheet (Colony colony, boolean loweredShipPriority)	{
-		super(colony, colony.planet().currentSize(), colony.population(), colony.inTransport(),
-				colony.empire().workerProductivity(), colony.reserveIncome());
+		super(colony);
 		final ColonyShipyard shipyard	= colony.shipyard();
 		final Empire e	= colony.empire();
 		p	= colony.planet();
@@ -49,8 +48,8 @@ public final class GovWorksheet extends NextProductionReport {
 		tech	 = e.tech();
 
 		maxSize	= colony.ultimateMaxSize();
-		expGrowth	= p.normalPopGrowth(workingPopulation);
-		targetPopPercent	= gov.isAutotransportFull()? (1 - Math.max(expGrowth, 3)/colony.maxSize()) : 1f;
+		upComingGrowth	= p.normalPopGrowth(workingPopulation);
+		targetPopPercent	= gov.isAutotransportFull()? (1 - Math.max(upComingGrowth, 3)/colony.maxSize()) : 1f;
 		boolean hasRequest	= colony.prioritizeShips() || colony.prioritizeResearch();
 		if (gov.legacyGrowthMode() || !hasRequest) { // Force boost
 			minGrowth		= maxSize - workingPopulation - nextTurnTransport; // = max growth in this case;
@@ -60,7 +59,7 @@ public final class GovWorksheet extends NextProductionReport {
 			float workable	= Math.min(maxSize, industry.factories() / industry.robotControls());
 			float boostLim	= Math.max(workable, maxSize * gov.colonyEarlyBoostRatio());
 			if (gov.compensateGrowth())
-				minGrowth	= Math.max(expGrowth, gov.minColonyGrowth());
+				minGrowth	= Math.max(upComingGrowth, gov.minColonyGrowth());
 			else
 				minGrowth	= gov.minColonyGrowth();
 			targetPopMin	= Math.min(maxSize, workingPopulation + minGrowth);
@@ -181,11 +180,11 @@ public final class GovWorksheet extends NextProductionReport {
 			return true;
 
 		// True if minimum population is already there
-		float nextTurnPop	= workingPopulation + expGrowth;
-		float PopulationPct	= nextTurnPop/currentSize;
+		float upcomingPopulation	= workingPopulation + upComingGrowth;
+		float PopulationPct			= upcomingPopulation/currentSize;
 		if (PopulationPct >= gov.terraformPopulationRatio())
 			return true;
-		if (missingPop <= gov.terraformMissingPopulation())
+		if (longtermMissingPop <= gov.terraformMissingPopulation())
 			return true;
 
 		// True if one improvement is done in one turn.

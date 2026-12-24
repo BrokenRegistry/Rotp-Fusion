@@ -46,7 +46,7 @@ public abstract class ColonySpendingCategory implements Base, Serializable {
 	static final String perYearText = "MAIN_COLONY_COMPLETION_PER_YEAR";
 	public static final int MAX_TICKS = 50;
 
-	protected final Colony colony;
+	public final Colony colony;
 	ColonySpendingCategory (Colony c)	{ colony = c; }
 
     /**
@@ -84,8 +84,7 @@ public abstract class ColonySpendingCategory implements Base, Serializable {
         else
             return text(techText);
     }
-	Colony colony()				{ return colony; }
-	Planet planet()				{ return colony.planet(); }
+	Planet planet()				{ return colony.planet; }
 	Empire empire()				{ return colony.empire(); }
 	TechTree tech()				{ return empire().tech(); }
     public float orderedValue()       { return colony.locked(categoryType()) ? pct() : 0; }
@@ -109,33 +108,73 @@ public abstract class ColonySpendingCategory implements Base, Serializable {
 	public int govAllocationNeeded(boolean prioritized, GovWorksheet gws)	{
 		return refreshAllocationNeeded(prioritized, gws.keepDirectShipAlloc, gws.targetPopPercent, gws.totalIncome);
 	}
-	float incomeAdjust()	{ return planet().productionAdj(); }
+	float incomeAdjust()	{ return colony.planet.productionAdj(); }
 	class UpcomingResult	{
 		// Population
-		final float currentSize	= planet().currentSize();
+		final float currentSize	= colony.planet.currentSize();
 		final float currentPop	= colony.population();
 		final float sentPop		= colony.inTransport();
-		final float nextTurnTr	= galaxy().friendlyPopApproachingSystemNextTurn(colony.starSystem());
-		final float longTermTr	= galaxy().friendlyPopApproachingSystem(colony.starSystem());
+		final float nextTurnTr	= colony.planet.system.friendlyPopApproachingNextTurn();
+		final float midTermTr	= colony.planet.system.friendlyPopApproachingMidTerm();
+		final float longTermTr	= nextTurnTr + midTermTr;
 		// Production
-		final float workingPop	= currentPop - sentPop + nextTurnTr;
-		final float missingPop	= currentSize - currentPop + sentPop - longTermTr;
-		final float workerProd	= workingPop * empire().workerProductivity();
-		final float usedFact	= (int) min(colony.industry().factories(), workingPop * colony.industry().effectiveRobotControls());
-		final float nextProd	= colony.inRebellion() ? 0f : (workerProd + usedFact);
-		final float nextRsv		= min(nextProd, colony.reserveIncome());
-		final float raw2Net		= colony.inRebellion() ? 1f : colony.totalProductionIncome() / colony.production();
-		final float nextIncome	= nextProd * raw2Net * incomeAdjust(); // We expect the same charge ratio
-		final float nextTotalBC	= nextIncome + nextRsv;
-		final float nextBC		= max(0, pct() * nextTotalBC);
+		final float upcomingWorkingPop	= currentPop - sentPop + nextTurnTr;
+		final float longTermMissingPop	= currentSize - currentPop + sentPop - longTermTr;
+		final float upcomingWorkerProd	= upcomingWorkingPop * empire().workerProductivity();
+		final float upcomingUsedFact	= (int) min(colony.industry().factories(), upcomingWorkingPop * colony.industry().effectiveRobotControls());
+		final float upComingProd	= colony.inRebellion() ? 0f : (upcomingWorkerProd + upcomingUsedFact);
+		final float upcomingRsv		= min(upComingProd, colony.reserveIncome());
+		final float raw2Net			= colony.inRebellion() ? 1f : colony.totalProductionIncome() / colony.production();
+		final float upcomingIncome	= upComingProd * raw2Net * incomeAdjust(); // We expect the same charge ratio
+		final float upcomingTotalBC	= upcomingIncome + upcomingRsv;
+		final float upcomingBC		= max(0, pct() * upcomingTotalBC);
 
 		String adviceHeader()	{
 			String adv = text("MAIN_COLONY_HEADER_ADVISOR");
-			adv += text("MAIN_COLONY_TOTAL_FUNDS_HELP", fmt(nextIncome, 1), fmt(nextRsv, 1), fmt(nextTotalBC, 1));
-			if (nextBC == 0)
+			adv += text("MAIN_COLONY_TOTAL_FUNDS_HELP", fmt(upcomingIncome, 1), fmt(upcomingRsv, 1), fmt(upcomingTotalBC, 1));
+			if (upcomingBC == 0)
 				adv += NEWLINE + text("MAIN_COLONY_NO_LOCAL_FUNDS_HELP");
 			else
-				adv += NEWLINE + text("MAIN_COLONY_LOCAL_FUNDS_HELP", fmt(pct()*100, 0), fmt(nextBC, 1));
+				adv += NEWLINE + text("MAIN_COLONY_LOCAL_FUNDS_HELP", fmt(pct()*100, 0), fmt(upcomingBC, 1));
+			return adv;
+		}
+		String adviceSurplus(float bc)	{
+			if (!empire().divertColonyExcessToResearch())
+				return text("MAIN_COLONY_TO_TRESOR_HELP", fmt(bc/2));
+			else if (empire().tech().researchCompleted())
+				return text("MAIN_COLONY_TO_TRESOR_HELP", fmt(bc/2));
+			else
+				return text("MAIN_COLONY_TO_RESEARCH_HELP", fmt(bc));
+		}
+	}
+	class UpcomingResult2 extends UpcomingProductionReport	{
+		// Population
+		final float currentSize	= colony.planet.currentSize();
+		final float currentPop	= colony.population();
+		final float sentPop		= colony.inTransport();
+		final float nextTurnTr	= colony.planet.system.friendlyPopApproachingNextTurn();
+		final float midTermTr	= colony.planet.system.friendlyPopApproachingMidTerm();
+		final float longTermTr	= nextTurnTr + midTermTr;
+		// Production
+		final float upcomingWorkingPop	= currentPop - sentPop + nextTurnTr;
+		final float longTermMissingPop	= currentSize - currentPop + sentPop - longTermTr;
+		final float upcomingWorkerProd	= upcomingWorkingPop * empire().workerProductivity();
+		final float upcomingUsedFact	= (int) min(colony.industry().factories(), upcomingWorkingPop * colony.industry().effectiveRobotControls());
+		final float upComingProd	= colony.inRebellion() ? 0f : (upcomingWorkerProd + upcomingUsedFact);
+		final float upcomingRsv		= min(upComingProd, colony.reserveIncome());
+		final float raw2Net			= colony.inRebellion() ? 1f : colony.totalProductionIncome() / colony.production();
+		final float upcomingIncome	= upComingProd * raw2Net * incomeAdjust(); // We expect the same charge ratio
+		final float upcomingTotalBC	= upcomingIncome + upcomingRsv;
+		final float upcomingBC		= max(0, pct() * upcomingTotalBC);
+
+		UpcomingResult2(Colony col)	{ super(col); }
+		String adviceHeader()	{
+			String adv = text("MAIN_COLONY_HEADER_ADVISOR");
+			adv += text("MAIN_COLONY_TOTAL_FUNDS_HELP", fmt(upcomingIncome, 1), fmt(upcomingRsv, 1), fmt(upcomingTotalBC, 1));
+			if (upcomingBC == 0)
+				adv += NEWLINE + text("MAIN_COLONY_NO_LOCAL_FUNDS_HELP");
+			else
+				adv += NEWLINE + text("MAIN_COLONY_LOCAL_FUNDS_HELP", fmt(pct()*100, 0), fmt(upcomingBC, 1));
 			return adv;
 		}
 		String adviceSurplus(float bc)	{

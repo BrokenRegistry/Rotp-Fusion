@@ -717,7 +717,7 @@ public class MultiColonySpendingPane extends BasePanel implements MouseListener,
             Colony colony = sys.colony();
             if (colony != null) {
 				if(!colony.locked(selectedCat))
-					colony.smoothMaxSlider(selectedCat, colony.nextTotalIncome());
+					colony.smoothMaxSlider(selectedCat, colony.totalIncomeForecast());
                 if(selectedCat != ECOLOGY)
                 	colony.checkEcoAtClean();
                 if(selectedCat != RESEARCH && !colony.locked(RESEARCH))

@@ -108,7 +108,7 @@ public class Planet implements Base, IMappedObject, Serializable, ISystemsOption
 	private static final int baseSizeMax()		{ return PlanetBaseSizeMax.get(); }
 
     private String planetTypeKey;
-    private final StarSystem system;
+	public final StarSystem system;	// BR: final... So can be public
 
     private float baseSize = 0;
     private int terraformLevel = 0;
@@ -278,15 +278,15 @@ public class Planet implements Base, IMappedObject, Serializable, ISystemsOption
         if (colony != null) {
             systemEmp = colony.empire();
             colony.setPopulation(min(baseSize, colony.population()));
-            colony.empire().sv.refreshFullScan(starSystem().id);
+			colony.empire().sv.refreshFullScan(system.id);
         }
 
         // update system views
-        List<ShipFleet> fleets = starSystem().orbitingFleetsNoMonster();
+		List<ShipFleet> fleets = system.orbitingFleetsNoMonster();
         for (ShipFleet fl: fleets)
-            fl.empire().sv.refreshFullScan(starSystem().id);
+			fl.empire().sv.refreshFullScan(system.id);
         if (systemEmp != null)
-            systemEmp.sv.refreshFullScan(starSystem().id);
+			systemEmp.sv.refreshFullScan(system.id);
     }
     public void degradeToType(String pType) {      
         PlanetType deadType = PlanetType.keyed(pType);
@@ -313,16 +313,16 @@ public class Planet implements Base, IMappedObject, Serializable, ISystemsOption
             baseSize(type().randomSize());
         }
 
-        starSystem().abandoned(false);
+		system.abandoned(false);
         environment = ENVIRONMENT_HOSTILE;
         terraformLevel = 0;
 
         // update system views
-        List<ShipFleet> fleets = starSystem().orbitingFleetsNoMonster();
+		List<ShipFleet> fleets = system.orbitingFleetsNoMonster();
         for (ShipFleet fl: fleets)
-            fl.empire().sv.refreshFullScan(starSystem().id);
+			fl.empire().sv.refreshFullScan(system.id);
         if (systemEmp != null)
-            systemEmp.sv.refreshFullScan(starSystem().id);
+			systemEmp.sv.refreshFullScan(system.id);
     }
 	private int rotationDirection()	{ return rotationDirection; }
 
@@ -383,7 +383,6 @@ public class Planet implements Base, IMappedObject, Serializable, ISystemsOption
         baseSize(newSize);
     }
     public float currentSize()      { return baseSize() + terraformLevel; }
-    public StarSystem starSystem()  { return system; }
     public Colony colony()          { return colony; }
     public void setColony(Colony c) { colony = c; }
 
@@ -500,20 +499,19 @@ public class Planet implements Base, IMappedObject, Serializable, ISystemsOption
     private int   atmosphereIncrease()        { return (int) (20*session().populationBonus()); }
     public void enrichSoil() {
         if (isEnvironmentNormal()) {
-            starSystem().addEvent(new SystemTerraformingEvent("SYSEVENT_SOIL_ENRICHED"));
+			system.addEvent(new SystemTerraformingEvent("SYSEVENT_SOIL_ENRICHED"));
             makeEnvironmentFertile();
             float incr = fertileIncrease(baseSize());
             increaseBaseSize(incr);
         }
         else if (isEnvironmentFertile()) {
-            starSystem().addEvent(new SystemTerraformingEvent("SYSEVENT_GAIA_TERRAFORMING"));
+			system.addEvent(new SystemTerraformingEvent("SYSEVENT_GAIA_TERRAFORMING"));
             makeEnvironmentGaia();
             float incr = gaiaIncrease(baseSize());
             increaseBaseSize(incr);
         }
         if (colony != null)
-        	colony.empire().sv.refreshFullScan(starSystem().id);
-        	// BR: To reset the view
+			colony.empire().sv.refreshFullScan(system.id);	// BR: To reset the view
     }
     public void terraformAtmosphere() {
         // change env to NORMAL
@@ -525,12 +523,10 @@ public class Planet implements Base, IMappedObject, Serializable, ISystemsOption
             int incr = atmosphereIncrease();
             increaseBaseSize(incr);
             type = null;
-        	// type();
-        	initTerrain(type()); // BR: Make the environment follow!
-            starSystem().addEvent(new SystemTerraformingEvent("SYSEVENT_ATMOSPHERE_TERRAFORMED"));
+			initTerrain(type()); // BR: Make the environment follow!
+			system.addEvent(new SystemTerraformingEvent("SYSEVENT_ATMOSPHERE_TERRAFORMED"));
             if (colony != null)
-            	colony.empire().sv.refreshFullScan(starSystem().id);
-            	// BR: To reset the view
+			colony.empire().sv.refreshFullScan(system.id);	// BR: To reset the view
         }
     }
     public void terraformBiosphere(float amt) {

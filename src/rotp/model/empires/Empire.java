@@ -278,13 +278,14 @@ public final class Empire extends Species implements NamedObject {
 		budget().transferBudget();
 		spendingNotYetMade = true;
 		// This way the effect of the gauntlet will be shown
-		for (StarSystem sys: allColonizedSystems()) {
-			if (sys == null)
-				continue;
-			Colony col = sys.colony();
-			if (col != null)
-				col.setPreviousPopulation();
-		}
+		if (isHumanEmpire())
+			for (StarSystem sys: allColonizedSystems()) {
+				if (sys == null)
+					continue;
+				Colony col = sys.colony();
+				if (col != null)
+					col.setPreviousPopulation();
+			}
 	}
 	public boolean spendingNotYetMade()	{ return spendingNotYetMade; }
 	public void clearTransportImages()	{ transportImages = null; }

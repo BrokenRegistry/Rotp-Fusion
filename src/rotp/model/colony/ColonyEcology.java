@@ -150,11 +150,10 @@ public final class ColonyEcology extends ColonySpendingCategory {
 	private float wasteWillClean(float availableBC)	{  return wasteWillClean(availableBC, waste()); }
     @Override
     public void nextTurn(float totalProd, float totalReserve) {
-        final Colony c = colony();
-        final Planet p = planet();
+		final Planet p = colony.planet;
         final Empire emp = empire();
         TechTree tr = emp.tech();
-        newGrownPopulation = c.normalPopGrowth();
+		newGrownPopulation = colony.normalPopGrowth();
         wasteCleaned = 0;
 
         float prodBC = pct()* totalProd;
@@ -207,7 +206,7 @@ public final class ColonyEcology extends ColonySpendingCategory {
             newBiosphereIncrease = terraformCost / tr.topTerraformingTech().costPerMillion;
             newBC -= terraformCost;
             p.terraformBiosphere(newBiosphereIncrease);
-            terraformCompleted = (newBiosphereIncrease > 0) && (p.currentSize() >= c.maxSize());
+			terraformCompleted = (newBiosphereIncrease > 0) && (p.currentSize() >= colony.maxSize());
         }
 
         // try to buy new population
@@ -215,7 +214,7 @@ public final class ColonyEcology extends ColonySpendingCategory {
         newPurchasedPopulation = 0;
         if (newBC > 0) {
             newPurchasedPopulation = newBC / tr.populationCost();
-            newPurchasedPopulation = min(newPurchasedPopulation,(p.currentSize() - c.population() + c.inTransport() - newGrownPopulation));
+			newPurchasedPopulation = min(newPurchasedPopulation,(p.currentSize() - colony.population() + colony.inTransport() - newGrownPopulation));
             newPurchasedPopulation = max(newPurchasedPopulation,0);
             newBC -= (newPurchasedPopulation* tr.populationCost());
         }
@@ -242,48 +241,44 @@ public final class ColonyEcology extends ColonySpendingCategory {
     }
     @Override
     public void assessTurn() {
-        final Colony c = colony();
         float orderAmt = 0;
         if (atmosphereCompletedThisTurn()) {
-            orderAmt = max(orderAmt, c.orderAmount(Colony.Orders.ATMOSPHERE));
-            c.removeColonyOrder(Colony.Orders.ATMOSPHERE);
+			orderAmt = max(orderAmt, colony.orderAmount(Colony.Orders.ATMOSPHERE));
+			colony.removeColonyOrder(Colony.Orders.ATMOSPHERE);
         }
         if (soilEnrichCompletedThisTurn()) {
-            orderAmt = max(orderAmt, c.orderAmount(Colony.Orders.SOIL));
-            c.removeColonyOrder(Colony.Orders.SOIL);
+			orderAmt = max(orderAmt, colony.orderAmount(Colony.Orders.SOIL));
+			colony.removeColonyOrder(Colony.Orders.SOIL);
         }
         if (terraformCompletedThisTurn()) {
-            orderAmt = max(orderAmt, c.orderAmount(Colony.Orders.TERRAFORM));
-            c.removeColonyOrder(Colony.Orders.TERRAFORM);
+			orderAmt = max(orderAmt, colony.orderAmount(Colony.Orders.TERRAFORM));
+			colony.removeColonyOrder(Colony.Orders.TERRAFORM);
         }
         if (populationGrowthCompletedThisTurn()) {
-            orderAmt = max(orderAmt, c.orderAmount(Colony.Orders.POPULATION));
-            c.removeColonyOrder(Colony.Orders.POPULATION);
+			orderAmt = max(orderAmt, colony.orderAmount(Colony.Orders.POPULATION));
+			colony.removeColonyOrder(Colony.Orders.POPULATION);
         }
 
-        c.addFollowUpSpendingOrder(orderAmt);
+		colony.addFollowUpSpendingOrder(orderAmt);
     }
 	void commitTurn()	{
-        final Colony c = colony();
         addWaste(-wasteCleaned);
-        c.setPopulation(c.population() + newGrownPopulation + newPurchasedPopulation);
-        populationGrowthCompleted = ((newGrownPopulation+newPurchasedPopulation) > 0) && (c.population() >= c.maxSize());
+		colony.setPopulation(colony.population() + newGrownPopulation + newPurchasedPopulation);
+		populationGrowthCompleted = ((newGrownPopulation+newPurchasedPopulation) > 0) && (colony.population() >= colony.maxSize());
 
         // if affected by waste, deduct population due to decreased planet size
         if (!empire().ignoresPlanetEnvironment()) {
-            float pop = colony().population();
+			float pop = colony.population();
             float size = planet().sizeAfterWaste();
             if (pop > size) {
                 float over = pop - size;
                 float loss= over/pop * .1f * over;
                 loss=min(loss,over);
-                c.setPopulation(c.population()-loss);
+				colony.setPopulation(colony.population()-loss);
             }
         }
-        if (c.population() < 0)
-        {
-            err("ERROR: bad pop for ", c.name(), " pop:"+c.population(), " newGrown:", str(newGrownPopulation), " newPurchased:", str(newPurchasedPopulation));
-        }
+		if (colony.population() < 0)
+			err("ERROR: bad pop for ", colony.name(), " pop:"+colony.population(), " newGrown:", str(newGrownPopulation), " newPurchased:", str(newPurchasedPopulation));
 
         if (!empire().divertColonyExcessToResearch())
             empire().addReserve(unallocatedBC);
@@ -310,7 +305,7 @@ public final class ColonyEcology extends ColonySpendingCategory {
 	@Override public String[] upcomingResult()	{
 		final Planet p = planet();
 		UpcomingResult uR = new UpcomingResult();
-		float newBC = uR.nextBC;
+		float newBC = uR.upcomingBC;
 		float cost;
 		String adviceStr = uR.adviceHeader();
 
@@ -321,28 +316,28 @@ public final class ColonyEcology extends ColonySpendingCategory {
 
 		// Currently, this assumes that all incoming transports will not be shot down.
 		if (uR.nextTurnTr > 0)
-			adviceStr += NEWLINE + text("MAIN_COLONY_INCOMING_POP_HELP", fmt(uR.nextTurnTr, 0), fmt(uR.workingPop, 1));
+			adviceStr += NEWLINE + text("MAIN_COLONY_INCOMING_POP_HELP", fmt(uR.nextTurnTr, 0), fmt(uR.upcomingWorkingPop, 1));
 		final float futureTr = uR.longTermTr - uR.nextTurnTr;
 		if (futureTr > 0)
 			adviceStr += NEWLINE + text("MAIN_COLONY_FUTURE_TRANSP_HELP", fmt(futureTr, 0));
 
-		float expGrowth  = p.normalPopGrowth(uR.workingPop);
-		float expPop = min(uR.workingPop+expGrowth, uR.currentSize);
+		float expGrowth  = p.normalPopGrowth(uR.upcomingWorkingPop);
+		float expPop = min(uR.upcomingWorkingPop+expGrowth, uR.currentSize);
 		floatPopGrowth = expPop - uR.currentPop;  // BR: To allow fine tuning
 		expectedPopGrowth = (int) (expPop) - (int) uR.currentPop; // BR: ?!
-		final float afterGrowth = uR.workingPop + expGrowth;
+		final float afterGrowth = uR.upcomingWorkingPop + expGrowth;
 		adviceStr += NEWLINE + text("MAIN_COLONY_NORMAL_GROW_HELP", fmt(expGrowth, 1), fmt(afterGrowth, 1));
 
 		// check for waste cleanup
-		cost = colony.wasteCleanupCost(uR.workingPop);
+		cost = colony.wasteCleanupCost(uR.upcomingWorkingPop);
 		if (newBC < cost) {
 			adviceStr += NEWLINE + text("MAIN_COLONY_WASTE_BC_HELP", fmt(newBC, 1), fmt(cost, 1));
-			int tick = ceil(cost/uR.nextTotalBC * MAX_TICKS) - allocation();
+			int tick = ceil(cost/uR.upcomingTotalBC * MAX_TICKS) - allocation();
 			adviceStr += NEWLINE + text("MAIN_COLONY_WASTE_TICK_HELP", tick);
 			return new String[] {text(wasteText), adviceStr};
 		}
 
-		if (uR.nextBC == 0)
+		if (uR.upcomingBC == 0)
 			return new String[] {text(noneText), adviceStr};
 		if (newBC == cost)
 			return new String[] {text(cleanupText), adviceStr};
@@ -429,14 +424,13 @@ public final class ColonyEcology extends ColonySpendingCategory {
 		return new String[] {overflowText(), adviceStr};
 	}
     @Override public float[] excessSpending() {
-        final Colony c = colony();
-        if (c.allocation(categoryType()) == 0)
+		if (colony.allocation(categoryType()) == 0)
             return new float[] {0, 0};
 
-        float totalBC = totalAvailableBCthisCategory(c.totalProductionIncome(), c.maxReserveIncome());
-        
+		float totalBC = totalAvailableBCthisCategory(colony.totalProductionIncome(), colony.maxReserveIncome());
+
         // deduct cost to clean industrial waste
-        float cleanCost = c.wasteCleanupCost();
+		float cleanCost = colony.wasteCleanupCost();
         if (totalBC <= cleanCost)
             return new float[] {0, 0};
 
@@ -470,7 +464,7 @@ public final class ColonyEcology extends ColonySpendingCategory {
         }
 
         // deduct cost for size terraforming
-        float maxPopSize = c.maxSize();
+		float maxPopSize = colony.maxSize();
         float roomToGrow = maxPopSize - p.currentSize();
         if (roomToGrow > 0) {
             float tformCost = roomToGrow * tr.topTerraformingTech().costPerMillion;

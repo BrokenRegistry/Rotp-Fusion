@@ -346,6 +346,8 @@
 
 ### Miscellaneous:
 
+- Optimization of incoming transports to avoid the need for constant scanning of all transports across the galaxy, as well as all colonies for transports currently being prepared.
+- Initiation of the harmonization of the nomenclature for colonies "incoming" values.
 - New option to display only colonization ships.
 - Moved Galaxy shapes to their own package for better isolation.
 - The shape preview is now stopped using "throw Interrupt" instead of "throw Error"
