@@ -1870,19 +1870,25 @@ SETUP_GALAXY_SHAPE_LABEL          | Type de Galaxie
 SETUP_GALAXY_SIZE_HELP            | La taille de la galaxie déterminera le nombre de systèmes stellaires et pourra également limiter le nombre maximum d’empires.<br>Certaines modifications de taille réinitialisent le nombre d’adversaires à une valeur par défaut, que vous pourrez ensuite réajuster.<br><font color="#FF0000">Soyez prudent !</font> Le temps de calcul augmente de façon exponentielle avec la taille de la galaxie et le nombre d’empires. Si vous vous abusez, à un moment donné, le jeu peut devenir injouable. Les valeurs limites dépendent des paramètres choisis, de l’installation et de la puissance de l’ordinateur.<br><cite>Par exemple, il a été rapporté que, vers le tour 250 (encore relativement tôt dans ce jeu particulier), avec 10 000 étoiles et 40 empires, le passage au tour suivant peut atteindre plusieurs heures (6 et progressivement plus).</cite>
 SETUP_GALAXY_SIZE_DESC            | Sélectionnez la taille de la Galaxie
 SETUP_GALAXY_SIZE                 | Taille de la Galaxie : %1
-SETUP_GALAXY_SIZE_STAR_PER_EMPIRE | %1 é/e
+SETUP_GALAXY_SIZE_STAR_PER_EMPIRE | %1 */e
 SETUP_GALAXY_SIZE_DYNAMIC_DESC    | La taille de la galaxie est fonction du nombre d’empires et du nombre sélectionné d’étoiles par empire.
 SETUP_GALAXY_SIZE_MAXIMUM_DESC    | Cette taille de galaxie est fonction de la taille de la mémoire de l’ordinateur.
 SETUP_GALAXY_SIZE_MOO1_DESC       | Cette taille de Galaxie est disponible dans le jeu original MOO1.
 SETUP_GALAXY_SIZE_UP1000_DESC     | Taille de Galaxie plus grande que celles disponibles dans le jeu original MOO1, mais toujours raisonnable. Il faudra du temps pour gagner...
 SETUP_GALAXY_SIZE_OVER1000_DESC   | Taille de galaxie indécente, beaucoup plus grande que celles disponibles dans le jeu original MOO1. Il vous faudra des semaines pour terminer cette partie.
 
+SETUP_RANDOM_NUM_STARS_PE_LIM_MAX	| ≤ %1 */e
+SETUP_RANDOM_NUM_STARS_PE_LIM_MIN	| ≥ %1 */e
+SETUP_RANDOM_NUM_STARS_PE_LIM1		| Size limit: %1
+SETUP_RANDOM_NUM_STARS_PE_LIM1_DESC	| Première limite de du nombre aléatoire d’étoiles par empire. Peut être le minimum ou maximum.
+SETUP_RANDOM_NUM_STARS_PE_LIM2		| Size limit: %1
+SETUP_RANDOM_NUM_STARS_PE_LIM2_DESC	| Seconde limite de du nombre aléatoire d’étoiles par empire. Peut être le minimum ou maximum.
 SETUP_RANDOM_NUM_STARS_LIM_MAX		| ≤ %1
 SETUP_RANDOM_NUM_STARS_LIM_MIN		| ≥ %1
 SETUP_RANDOM_NUM_STARS_LIM1			| Taille limite : %1
-SETUP_RANDOM_NUM_STARS_LIM1_DESC	| Première limite de taille de galaxie aléatoire. Peut être le minimum ou maximum.
+SETUP_RANDOM_NUM_STARS_LIM1_DESC	| Première limite de taille aléatoire de la galaxie. Peut être le minimum ou maximum.
 SETUP_RANDOM_NUM_STARS_LIM2			| Taille limite : %1
-SETUP_RANDOM_NUM_STARS_LIM2_DESC	| Seconde limite de taille de galaxie aléatoire. Peut être le minimum ou maximum.
+SETUP_RANDOM_NUM_STARS_LIM2_DESC	| Seconde limite de taille aléatoire de la galaxie. Peut être le minimum ou maximum.
 SETUP_RANDOM_NUM_ALIENS				| Nombre aléatoire d’empires rivaux : %1
 SETUP_RANDOM_NUM_ALIENS_DESC		| Active ou désactive la sélection aléatoire du nombre d’empires rivaux.
 SETUP_RANDOM_NUM_ALIENS_YES			| Deux boîtes de sélection
@@ -1897,6 +1903,7 @@ SETUP_RANDOM_NUM_ALIENS_LIM2_DESC	| Seconde limite du nombre aléatoire d’oppo
 SETUP_GALAXY_SIZE_VALUE				|  (%1)
 SETUP_GALAXY_SIZE_VALUE_DYN			|  (--> %1)
 SETUP_GALAXY_SIZE_RANDOM			| Aléatoire
+SETUP_GALAXY_SIZE_RAND_DYNAMIC		| Aléa. Dyn.
 SETUP_GALAXY_SIZE_DYNAMIC         | Dynamique
 SETUP_GALAXY_SIZE_MICRO           | Micro
 SETUP_GALAXY_SIZE_TINY            | Minuscule

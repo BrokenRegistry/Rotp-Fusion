@@ -25,6 +25,7 @@ import static rotp.model.game.IBaseOptsTools.LIVE_OPTIONS_FILE;
 import static rotp.model.game.IBaseOptsTools.MOD_UI;
 import static rotp.model.game.IGalaxyOptions.SIZE_DYNAMIC;
 import static rotp.model.game.IGalaxyOptions.SIZE_RANDOM;
+import static rotp.model.game.IGalaxyOptions.SIZE_RAND_DYN;
 import static rotp.model.game.IGalaxyOptions.aliensNumber;
 import static rotp.model.game.IGalaxyOptions.bitmapGalaxyLastFolder;
 import static rotp.model.game.IGalaxyOptions.difficultySelection;
@@ -36,6 +37,8 @@ import static rotp.model.game.IGalaxyOptions.randomNumAliensLim1;
 import static rotp.model.game.IGalaxyOptions.randomNumAliensLim2;
 import static rotp.model.game.IGalaxyOptions.randomNumStarsLim1;
 import static rotp.model.game.IGalaxyOptions.randomNumStarsLim2;
+import static rotp.model.game.IGalaxyOptions.randomNumStarsPerEmpLim1;
+import static rotp.model.game.IGalaxyOptions.randomNumStarsPerEmpLim2;
 import static rotp.model.game.IGalaxyOptions.shapeSelection;
 import static rotp.model.game.IGalaxyOptions.showNewRaces;
 import static rotp.model.game.IGalaxyOptions.sizeSelection;
@@ -131,6 +134,8 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 	private static final String RESTART_KEY	 = "SETUP_BUTTON_RESTART";
 	private static final String START_KEY	 = "SETUP_BUTTON_START";
 	private static final String SIZE_OPT_KEY = "SETUP_GALAXY_SIZE_STAR_PER_EMPIRE";
+	private static final String SIZE_MAX_PE_KEY	= "SETUP_RANDOM_NUM_STARS_PE_LIM_MAX";
+	private static final String SIZE_MIN_PE_KEY	= "SETUP_RANDOM_NUM_STARS_PE_LIM_MIN";
 	private static final String SIZE_MAX_KEY = "SETUP_RANDOM_NUM_STARS_LIM_MAX";
 	private static final String SIZE_MIN_KEY = "SETUP_RANDOM_NUM_STARS_LIM_MIN";
 	private static final String NO_SELECTION = "SETUP_BITMAP_NO_SELECTION";
@@ -1366,6 +1371,8 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 			drawString(g,label, x5b1, y5+s20);		   
 		}
 		else if (isRandomSize()) {
+			sizeMinBox.initGuide(randomNumStarsLim1);
+			sizeMaxBox.initGuide(randomNumStarsLim2);
 			int lim1 = opts.randomNumStarsLim1();
 			int lim2 = opts.randomNumStarsLim2();
 			String label;
@@ -1381,6 +1388,28 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 				label = text(SIZE_MIN_KEY, lim2);
 			else
 				label = text(SIZE_MAX_KEY, lim2);
+			sw2 = g.getFontMetrics().stringWidth(label);
+			xm =sizeMaxBox.x+((sizeMaxBox.width-sw2)/2);
+			drawString(g, label, xm, y5+s40);		   
+		}
+		else if (isRandomDynSize()) {
+			sizeMinBox.initGuide(randomNumStarsPerEmpLim1);
+			sizeMaxBox.initGuide(randomNumStarsPerEmpLim2);
+			int lim1 = opts.randomNumStarsPELim1();
+			int lim2 = opts.randomNumStarsPELim2();
+			String label;
+			if (lim1>lim2)
+				label = text(SIZE_MAX_PE_KEY, lim1);
+			else
+				label = text(SIZE_MIN_PE_KEY, lim1);
+			int sw2 = g.getFontMetrics().stringWidth(label);
+			int xm =sizeMinBox.x+((sizeMinBox.width-sw2)/2);
+			drawString(g, label, xm, y5+s20);		   
+
+			if (lim1>lim2)
+				label = text(SIZE_MIN_PE_KEY, lim2);
+			else
+				label = text(SIZE_MAX_PE_KEY, lim2);
 			sw2 = g.getFontMetrics().stringWidth(label);
 			xm =sizeMaxBox.x+((sizeMaxBox.width-sw2)/2);
 			drawString(g, label, xm, y5+s40);		   
@@ -1878,6 +1907,7 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 	}
 	private boolean isDynamicSize()			{ return opts.selectedGalaxySize().equals(SIZE_DYNAMIC); }
 	private boolean isRandomSize()			{ return opts.selectedGalaxySize().equals(SIZE_RANDOM); }
+	private boolean isRandomDynSize()		{ return opts.selectedGalaxySize().equals(SIZE_RAND_DYN); }
 	private boolean isRandomNumAlien()		{ return opts.randomNumAliens(); }
 	public	boolean isShapeTextMulti()		{ return opts.galaxyShape().getOption2().contains("MULTI"); }
 	public	boolean isShapeTextGalaxy()		{ return AllShapes.isTextShape(opts.selectedGalaxyShape()); }
@@ -2490,7 +2520,7 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 			sizeOptionBox.setBounds(sliderX, sliderYAI+dy, sliderW, sliderH);
 			g.fill(sizeOptionBox);
 		}
-		else if (isRandomSize()) {
+		else if (isRandomSize() || isRandomDynSize()) {
 			dy = s20;
 			sizeMinBoxL.setAndFill(g, sliderX, sliderYAI+dy, sliderH);
 			sizeMinBoxR.setAndFill(g, sliderX+sliderW, sliderYAI+dy, sliderH);
@@ -2713,27 +2743,45 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 		else if (hoverPolyBox == sizeBoxR)
 			sizeSelection.next();
 		else if (hoverPolyBox == sizeMinBoxL) {
-			randomNumStarsLim1.prev();
+			if (isRandomSize())
+				randomNumStarsLim1.prev();
+			else
+				randomNumStarsPerEmpLim1.prev();
 			postSelectionMedium(true);
 		}
 		else if (hoverBox == sizeMinBox) {
-			randomNumStarsLim1.toggle(e, this);
+			if (isRandomSize())
+				randomNumStarsLim1.toggle(e, this);
+			else
+				randomNumStarsPerEmpLim1.toggle(e, this);
 			postSelectionMedium(true);
 		}
 		else if (hoverPolyBox == sizeMinBoxR) {
-			randomNumStarsLim1.next();
+			if (isRandomSize())
+				randomNumStarsLim1.next();
+			else
+				randomNumStarsPerEmpLim1.next();
 			postSelectionMedium(true);
 		}
 		else if (hoverPolyBox == sizeMaxBoxL) {
-			randomNumStarsLim2.prev();
+			if (isRandomSize())
+				randomNumStarsLim2.prev();
+			else
+				randomNumStarsPerEmpLim2.prev();
 			postSelectionMedium(true);
 		}
 		else if (hoverBox == sizeMaxBox) {
-			randomNumStarsLim2.toggle(e, this);
+			if (isRandomSize())
+				randomNumStarsLim2.toggle(e, this);
+			else
+				randomNumStarsPerEmpLim2.toggle(e, this);
 			postSelectionMedium(true);
 		}
 		else if (hoverPolyBox == sizeMaxBoxR) {
-			randomNumStarsLim2.next();
+			if (isRandomSize())
+				randomNumStarsLim2.next();
+			else
+				randomNumStarsPerEmpLim2.next();
 			postSelectionMedium(true);
 		}
 		else if (hoverPolyBox == sizeOptionBoxL) {
@@ -2854,11 +2902,17 @@ public final class SetupGalaxyUI  extends BaseModPanel implements ISpecies, Mous
 		else if (hoverBox == sizeBox)
 			sizeSelection.toggle(e);
 		else if (hoverBox == sizeMinBox) {
-			randomNumStarsLim1.toggle(e);
+			if (isRandomSize())
+				randomNumStarsLim1.toggle(e);
+			else
+				randomNumStarsPerEmpLim1.toggle(e);
 			postSelectionMedium(false);
 		}
 		else if (hoverBox == sizeMaxBox) {
-			randomNumStarsLim2.toggle(e);
+			if (isRandomSize())
+				randomNumStarsLim2.toggle(e);
+			else
+				randomNumStarsPerEmpLim2.toggle(e);
 			postSelectionMedium(false);
 		}
 		else if (hoverBox == sizeOptionBox)

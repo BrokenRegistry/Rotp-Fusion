@@ -29,6 +29,7 @@ import rotp.util.Rand;
 
 public interface IGalaxyOptions extends IBaseOptsTools {
 	String SIZE_RANDOM		= "SETUP_GALAXY_SIZE_RANDOM";
+	String SIZE_RAND_DYN	= "SETUP_GALAXY_SIZE_RAND_DYNAMIC";
 	String SIZE_DYNAMIC		= "SETUP_GALAXY_SIZE_DYNAMIC";
 	String SIZE_MICRO		= "SETUP_GALAXY_SIZE_MICRO";
 	String SIZE_TINY		= "SETUP_GALAXY_SIZE_TINY";
@@ -55,6 +56,7 @@ public interface IGalaxyOptions extends IBaseOptsTools {
 		if (dynamic)
 			if (opts== null) {
 				map.put(SIZE_RANDOM,	Rotp.maximumSystems-1);
+				map.put(SIZE_RAND_DYN,	Rotp.maximumSystems-1);
 				map.put(SIZE_DYNAMIC,	Rotp.maximumSystems-1);
 			}
 			else {
@@ -63,9 +65,13 @@ public interface IGalaxyOptions extends IBaseOptsTools {
 				int sysLim2 = randomNumStarsLim2.getValidValue();
 				int rndNum = randRnd.nextIntInclusive(sysLim1, sysLim2);
 				map.put(SIZE_RANDOM, rndNum);
-				map.put(SIZE_DYNAMIC,
-						1 + (opts.selectedDynStarsPerEmpire() // +1 for Orion
-							* (opts.selectedNumberOpponents()+1))); // +1 for player);
+
+				int speLim1 = randomNumStarsPerEmpLim1.getValidValue();
+				int speLim2 = randomNumStarsPerEmpLim2.getValidValue();
+				rndNum = randRnd.nextIntInclusive(speLim1, speLim2);
+				int numEmp = opts.selectedNumberOpponents()+1;	// +1 for player);
+				map.put(SIZE_RAND_DYN,	1 + rndNum * numEmp);	// +1 for Orion
+				map.put(SIZE_DYNAMIC, 1 + (opts.selectedDynStarsPerEmpire() * numEmp));	// +1 for Orion
 			}
 		map.put(SIZE_MICRO,		24); // BR: added original moo small size
 		map.put(SIZE_TINY,		33);
@@ -367,6 +373,13 @@ public interface IGalaxyOptions extends IBaseOptsTools {
 		}
 	}
 
+	ParamInteger randomNumStarsPerEmpLim1		= new ParamInteger(BASE_UI, "RANDOM_NUM_STARS_PE_LIM1", 10)
+			.setLimits(1, Rotp.maximumSystems-1)
+			.setIncrements(1, 5, 20);
+	ParamInteger randomNumStarsPerEmpLim2		= new ParamInteger(BASE_UI, "RANDOM_NUM_STARS_PE_LIM2", 25)
+			.setLimits(1, Rotp.maximumSystems-1)
+			.setIncrements(1, 5, 20);
+
 	ParamInteger randomNumStarsLim1		= new ParamInteger(BASE_UI, "RANDOM_NUM_STARS_LIM1", 50)
 			.setLimits(10, Rotp.maximumSystems-1)
 			.setIncrements(1, 5, 20);
@@ -380,6 +393,8 @@ public interface IGalaxyOptions extends IBaseOptsTools {
 	ParamInteger randomNumAliensLim2	= new ParamInteger (BASE_UI, "RANDOM_NUM_ALIENS_LIM2", 20)
 			.setLimits(0, SetupGalaxyUI.MAX_DISPLAY_OPPS)
 			.setIncrements(1, 5, 20);
+	default int randomNumStarsPELim1()	{ return randomNumStarsPerEmpLim1.getValidValue(); }
+	default int randomNumStarsPELim2()	{ return randomNumStarsPerEmpLim2.getValidValue(); }
 	default int randomNumStarsLim1()	{ return randomNumStarsLim1.getValidValue(); }
 	default int randomNumStarsLim2()	{ return randomNumStarsLim2.getValidValue(); }
 	default int randomNumStarsMax()		{ return Math.max(randomNumStarsLim1(), randomNumStarsLim2()); }

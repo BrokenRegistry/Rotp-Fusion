@@ -25,8 +25,16 @@ public final class GalaxyMenuOptions extends AbstractOptionsSubUI {
 					galaxyRandSource,
 					previewNebula,
 					empiresSpreadingFactor,
+
+					LINE_SPACER_25,
 					randomNumStarsLim1,
 					randomNumStarsLim2,
+
+					LINE_SPACER_25,
+					randomNumStarsPerEmpLim1,
+					randomNumStarsPerEmpLim2,
+
+					LINE_SPACER_25,
 					randomNumAliens,
 					randomNumAliensLim1,
 					randomNumAliensLim2,

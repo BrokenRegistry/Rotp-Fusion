@@ -11,6 +11,9 @@ When updating, you can reuse the same folder.
 
 <b><ins>Very last changes:</ins></b>
 
+26-12-24 (BR)
+- New setup option to randomize the number of star systems per empire for dynamic size.
+
 26-12-23 (BR)
 - Fixed Symmetric galaxy filler stars being too invasive...
 

@@ -867,7 +867,9 @@ public abstract class GalaxyShape implements Base, Serializable {
 			case IGameOptions.SIZE_MASSIVE5:  return max(minEdge, 4);
 			case IGameOptions.SIZE_INSANE:    return max(minEdge, 5);
 			case IGameOptions.SIZE_LUDICROUS: return max(minEdge, 8);
-			case IGameOptions.SIZE_DYNAMIC:   return max(minEdge, (int) (Math.log10(maxStars)));
+			case IGameOptions.SIZE_RAND_DYN:
+			case IGameOptions.SIZE_DYNAMIC:
+				return max(minEdge, (int) (Math.log10(maxStars)));
 		}
 		return GALAXY_EDGE_BUFFER;
 	}
