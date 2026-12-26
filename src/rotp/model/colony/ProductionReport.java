@@ -56,6 +56,16 @@ public class ProductionReport	{ // Player only
 }
 
 class CurrentProductionReport extends ProductionReport	{ // Player only
+	CurrentProductionReport(Colony col)	{
+		super(col);
+		workingPopulation	= currentPop - inTransport;	// also old way workingPop
+		usedFactories		= colony.usedFactories(workingPopulation);
+		workerProduction	= workingPopulation *  workerProductivity;
+		production			= workerProduction + usedFactories;
+		maxReserveIncome	= Math.min(production, reserveIncome);
+		totalProductionIncome = colony.totalProductionIncome();
+		totalIncome	= totalProductionIncome + maxReserveIncome;
+	}
 	CurrentProductionReport(Colony col, float size, float pop, float inTr, float wProd, float rsvInc)	{
 		super(col, size, pop, inTr, wProd, rsvInc);
 		workingPopulation	= currentPop - inTransport;	// also old way workingPop

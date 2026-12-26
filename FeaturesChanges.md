@@ -599,6 +599,8 @@
 
 ### Fixes:
 
+- Fixed an issue on the map that occurred when displaying new star systems. A shipyard in the background could display incorrect information immediately after completing the construction of the required number of ships or a stargate.
+- Transport Panel: destination incoming fleet will be updated live.
 - Fixed Symmetric galaxy filler stars being too invasive...
 - Fixed notification crash when they are not triggered by an incident. (resulting from the addition os yesterday)
 - The "research urgency" at the colony level will henceforth take precedence over the "Reserve from Rich" measure at the empire level.

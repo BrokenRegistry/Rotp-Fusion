@@ -250,8 +250,8 @@ public class VIPStarView implements IVIPConsole {
 	private String transportInfo()		{
 		if (sys.canShowIncomingTransports()) {
 			if (isPlayer) {
-				int friendPop = sys.colony().playerPopApproachingSystem();;
-				int enemyPop  = sys.colony().enemyPopApproachingSystem();
+				int friendPop = sys.colony().playerPopApproachingSystem(true);
+				int enemyPop  = sys.colony().enemyPopApproachingSystem(true);
 				String str = "";
 				if (friendPop > 0)
 					str += text("Incoming population = ", friendPop);
@@ -259,7 +259,7 @@ public class VIPStarView implements IVIPConsole {
 					return text("! Incoming enemy troop = ", enemyPop) + cLn(str);
 			}
 			else {
-				int playerPop = sys.colony().playerPopApproachingSystem();;
+				int playerPop = sys.colony().playerPopApproachingSystem(true);
 				return text("Incoming player troop = ", playerPop);
 			}
 		}

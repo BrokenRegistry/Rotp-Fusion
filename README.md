@@ -45,6 +45,8 @@ java -jar target/rotp-<timestamp>-mini.jar
 ## What's New
 
 26-12-26 (BR)
+- Fixed an issue on the map that occurred when displaying new star systems. A shipyard in the background could display incorrect information immediately after completing the construction of the required number of ships or a stargate.
+- Transport Panel: destination incoming fleet will be updated live.
 - Fixed backward compatibility issue:
   - In Diplomatic message screen... Some message from the past could crash the game.
   - In the star info panel, transport in preparation were not correctly displayed.

@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.Random;
 
 import rotp.Rotp;
+import rotp.model.colony.Colony;
 import rotp.model.combat.ShipCombatManager;
 import rotp.model.empires.Empire;
 import rotp.model.empires.Empire.EmpireBaseData;
@@ -657,7 +658,7 @@ public final class Galaxy implements Base, Serializable {
             num += e.numColonizedSystems();       
         return num;
     }
-	public int friendlyPopApproachingSystem(StarSystem sys)	{ return sys.friendlyPopApproachingLongTerm(); }
+//	public int friendlyPopApproachingSystem(StarSystem sys)	{ return sys.friendlyPopApproachingLongTerm(); }
 //        int pop = 0;
 //
 //		for (Transport tr: transports()) {
@@ -676,24 +677,20 @@ public final class Galaxy implements Base, Serializable {
 //        }
 //        return pop;
 //    }
-//	public int playerPopApproachingSystem(StarSystem sys)	{ return sys.popApproachingSystem(player().id); }
-//        int pop = 0;
-//
-//		for (Transport tr: transports()) {
-//            if (tr != null && tr.empId() == player().id) {
-//                if (tr.destSysId() == sys.id)
-//                    pop += tr.size();
-//            }
-//        }
-//		List<StarSystem> allColonizedSystems = new ArrayList<>(player().allColonizedSystems());
-//		for (StarSystem system : allColonizedSystems) {
-//        	if (system != null) {
-//        		Colony col = system.planet().colony();
-//        		pop += col.plannedTransport(sys.id);
-//        	}
-//        }
-//        return pop;
-//    }
+	public int playerPopApproachingSystem(StarSystem sys)	{	// player call only for UI
+		int pop = 0;
+		for (Transport tr: transports())
+			if (tr != null && tr.empId() == player().id && tr.destSysId() == sys.id)
+				pop += tr.size();
+
+		List<StarSystem> allColonizedSystems = new ArrayList<>(player().allColonizedSystems());
+		for (StarSystem system : allColonizedSystems)
+			if (system != null) {
+				Colony col = system.planet().colony();
+				pop += col.plannedTransport(sys.id);
+			}
+		return pop;
+	}
 //	public int[] newPopApproachingSystem(StarSystem system)	{ return system.newPopApproachingSystem(player().id); }	// player call only
 //		if (system == null)
 //			return new int[] {0, 0};
@@ -721,40 +718,37 @@ public final class Galaxy implements Base, Serializable {
 //			}
 //		return new int[] {nextTurn, longTerm};
 //	}
-//	public int friendlyPopApproachingSystemNextTurn(StarSystem sys)	{ return sys.friendlyPopApproachingNextTurn(); }
-//        int pop = 0;
-//		final int empId = sys.empire().id;
-//		final int sysId = sys.id;
-//		List<Transport> allTransport = new ArrayList<>(transports()); // ! Concurrent modifications
-//		for (Transport tr: allTransport)
-//			if (tr != null && tr.empId() == empId)
-//				if (tr.destSysId() == sysId && tr.travelTurnsRemainingAdjusted() <= 1)
-//					pop += tr.size();
-//
-//        for (int i=0; i<numStarSystems(); i++) {
-//            StarSystem system = system(i);
-//            if (system.planet().isColonized()) {
-//                Colony col = system.planet().colony();
-//                if ((col.empireId() == empId) && col.transporting() && (col.transport().destSysId() == sysId)) {
-//                    if (col.transport().travelTurnsRemainingAdjusted() <= 1) {
-//                        pop += col.inTransport();
-//                    }
-//                }
-//            }
-//        }
-//        return pop;
-//    }
-//    public int enemyPopApproachingPlayerSystem(StarSystem sys) { // player call only
-//        int pop = 0;
-//        Empire pl = player();
-//        for (Transport sh: transports()) {
-//            if ( sh != null && (sh.destSysId() == sys.id)
-//            		&& (sh.empId() != pl.id)
-//            		&& pl.knowETA(sh))
-//                pop += sh.size();
-//        }
-//        return pop;
-//    }
+	public int friendlyPopApproachingSystemNextTurn(StarSystem sys)	{	// player call only for UI
+        int pop = 0;
+		final int empId = sys.empire().id;
+		final int sysId = sys.id;
+		List<Transport> allTransport = new ArrayList<>(transports()); // ! Concurrent modifications
+		for (Transport tr: allTransport)
+			if (tr != null && tr.empId() == empId)
+				if (tr.destSysId() == sysId && tr.travelTurnsRemainingAdjusted() <= 1)
+					pop += tr.size();
+
+        for (int i=0; i<numStarSystems(); i++) {
+            StarSystem system = system(i);
+            if (system.planet().isColonized()) {
+                Colony col = system.planet().colony();
+                if ((col.empireId() == empId) && col.transporting() && (col.transport().destSysId() == sysId)) {
+                    if (col.transport().travelTurnsRemainingAdjusted() <= 1) {
+                        pop += col.inTransport();
+                    }
+                }
+            }
+        }
+        return pop;
+    }
+	public int enemyPopApproachingPlayerSystem(StarSystem sys)	{	// player call only for UI
+        int pop = 0;
+        Empire pl = player();
+		for (Transport sh: transports())
+			if ( sh != null && sh.destSysId() == sys.id && sh.empId() != pl.id && pl.knowETA(sh))
+				pop += sh.size();
+        return pop;
+    }
 //    public int enemyPopApproachingSystem(StarSystem sys) {
 //        int pop = 0;
 //        for (Transport sh: transports) {
@@ -772,24 +766,21 @@ public final class Galaxy implements Base, Serializable {
 //        }
 //        return pop;
 //    }
-//	public int popApproachingSystem(StarSystem sys, Empire emp)	{ return sys.popApproachingSystem(emp.id); }
-//        int pop = 0;
-//
-//        for (Transport tr: transports()) {
-//            if (tr != null && (tr.empire() == emp) && (tr.destSysId() == sys.id))
-//               pop += tr.size();
-//        }
-//        for (StarSystem system : emp.allColonizedSystems()) {
-//        	if (system != null) {
-//	            Colony col = system.colony();
-//	            if (col != null) {
-//	                if (col.transporting() && (col.transport().destSysId() == sys.id))
-//	                    pop += col.inTransport();
-//	            }
-//        	}
-//        }
-//        return pop;
-//    }
+	public int popApproachingSystem(StarSystem sys, Empire emp)	{ // slow: for UI call only return sys.popApproachingSystem(emp.id); }
+		int pop = 0;
+
+		for (Transport tr: transports())
+			if (tr != null && tr.empire() == emp && tr.destSysId() == sys.id)
+				pop += tr.size();
+
+		for (StarSystem system : emp.allColonizedSystems())
+			if (system != null) {
+				Colony col = system.colony();
+				if (col != null && col.transporting() && (col.transport().destSysId() == sys.id))
+					pop += col.inTransport();
+			}
+		return pop;
+	}
     public int numEmpires()       { return empires.length; }
     public int numOpponents()     { return empires.length-1; }
     public int numActiveEmpires() {

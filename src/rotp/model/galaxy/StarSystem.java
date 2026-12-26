@@ -144,7 +144,7 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
 	// to minimize the scanning through all the fleets
 	private transient List<Transport> incomingTransports;
 	private transient List<Transport> plannedIncomingTransports;
-	private transient int friendlyNewPopLongTerm, friendlyNewPopNextTurn, friendlyNewPopMidTerm;	// TODO BR:
+	private transient UpcomingData upcomingData;
 
     static StarSystem create(String key, Galaxy gal) {
         StarSystem s = new StarSystem(key, gal.systemCount);
@@ -180,48 +180,42 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
 					plannedIncomingTransports.add(col.transport());
 			}
 		}
-		updateFriendlyNewPop();
+		upcomingData = null;
+		// System.out.println(upcomingData().toString());
 	}
-	private void updateFriendlyNewPop()	{
-		final int empId = empId();
-		List<Transport>  transports = new ArrayList<>();
-		transports.addAll(orbitingTransports);
-		transports.addAll(incomingTransports);
-		transports.addAll(plannedIncomingTransports);
-
-		for (Transport tr: transports)
-			if (tr != null && tr.empId() == empId && tr.isActive() && tr.destSysId() == id)
-				if (tr.travelTurnsRemainingAdjusted() <= 1)
-					friendlyNewPopNextTurn += tr.size();
-				else
-					friendlyNewPopMidTerm += tr.size();
-
-		friendlyNewPopLongTerm	= friendlyNewPopNextTurn + friendlyNewPopMidTerm;
+	public UpcomingData upcomingData()	{
+		if (upcomingData == null)
+			upcomingData = new UpcomingData();
+		return upcomingData;
 	}
 	public int transportAmt()					{ return transportAmt; }
 	public void transportAmt(int amt)			{ transportAmt = amt; }
     public boolean transportAutoEco()			{ return colony().transportAutoEco(); }
     public void	   transportAutoEco(boolean b)	{ colony().transportAutoEco(b); }
     public boolean toggleTransportAutoEco()		{ return colony().toggleTransportAutoEco(); }
-	public int friendlyPopApproachingLongTerm()	{ return friendlyNewPopLongTerm; }
-	public int friendlyPopApproachingNextTurn()	{ return friendlyNewPopNextTurn; }
-	public int friendlyPopApproachingMidTerm()	{ return friendlyNewPopMidTerm; }
+	public int friendlyPopApproachingLongTerm()	{ return upcomingData().friendlyNewPopLongTerm; }
+	public int friendlyPopApproachingNextTurn()	{ return upcomingData().friendlyNewPopNextTurn; }
+	public int friendlyPopApproachingMidTerm()	{ return upcomingData().friendlyNewPopMidTerm; }
 	void removeIncomingTransport(Transport sh)	{	// !!! ONLY GALAXY IS ALLOWED TO CALL THESE
 		incomingTransports.remove(sh);
-		updateFriendlyNewPop();
+		upcomingData = null;
+		// System.out.println("removeIncomingTransport " + upcomingData().toString());
 	}
 	void addIncomingTransport(Transport sh)		{	// !!! ONLY GALAXY IS ALLOWED TO CALL THESE
 		incomingTransports.add(sh);
 		plannedIncomingTransports.remove(sh);
-		updateFriendlyNewPop();
+		upcomingData = null;
+		// System.out.println("addIncomingTransport " + upcomingData().toString());
 	}
 	public void removePlannedIncomingTransport(Transport sh)	{
 		plannedIncomingTransports.remove(sh);
-		updateFriendlyNewPop();
+		upcomingData = null;
+		// System.out.println("removePlannedIncomingTransport " + upcomingData().toString());
 	}
 	public void addPlannedIncomingTransport(Transport sh)		{
 		plannedIncomingTransports.add(sh);
-		updateFriendlyNewPop();
+		upcomingData = null;
+		// System.out.println("addPlannedIncomingTransport " + upcomingData().toString());
 	}
 	public int empirePopApproachingSystem(int empId)	{
 		int pop = 0;
@@ -237,7 +231,7 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
 	}
 	private List<Transport> orbitingTransports()	{ return new ArrayList<>(orbitingTransports); }
 	private List<Transport> incomingTransports()	{ return new ArrayList<>(incomingTransports); }
-	public int enemyPopApproachingSystem(Empire emp)	{
+	private int enemyPopApproachingSystem(Empire emp)	{
 		if (emp == null)
 			return 0;
 		final int empId = emp.id;
@@ -554,7 +548,7 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
             orbitingTransports.remove(tr);
             tr.land();
         }
-		updateFriendlyNewPop();
+		upcomingData = null;
     }
     public boolean enemyShipsInOrbit(Empire emp) {
         List<ShipFleet> fleets = orbitingFleets();
@@ -647,7 +641,7 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
 			friendlyTransport.land();
 			orbitingTransports.remove(friendlyTransport);
 		}
-		updateFriendlyNewPop();
+		upcomingData = null;
 	}
 	private Transport getEmpireTransport(Empire emp)	{
 		for (Transport tr : orbitingTransports)
@@ -666,7 +660,7 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
         }
         session().replaceVarValue(tr, this);
         orbitingTransports.add(tr);
-		updateFriendlyNewPop();
+		upcomingData = null;
         return tr;
     }
 	public Color getAttributeColor(String key, Palette palette) {
@@ -953,11 +947,9 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
             String label2 = map.parent().systemLabel2(this);
             if (label2.isEmpty())
             {
-                if(this.colony() != null
-                		&& !map.showGridCircular()
-                		&& this.colony().shipyardProject() != ""
-                		&& this.colony().empire() == pl)
-                    label2 = this.colony().shipyardProject();
+				Colony c = colony();
+				if(c != null && !map.showGridCircular() && c.showShipyardProject())
+                    label2 = c.shipyardProject();
                 else
                     label2 = name2(map);
             }
@@ -1290,6 +1282,35 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
 			monster(new GuardianPirates(null, null));
 		else if (rnd < prob[4])
 			monster(new GuardianAmoeba(null, null));
+	}
+	public class UpcomingData	{
+		// This is linked to the colony,
+		// but since the arrival of a transport shipment resets this content,
+		// it is stored at the star system level.
+		private int friendlyNewPopLongTerm;
+		private int friendlyNewPopNextTurn;
+		private int friendlyNewPopMidTerm;
+		public Colony.PopData upcoming;
+
+		private UpcomingData()	{
+			final int empId = empId();
+			List<Transport>  transports = new ArrayList<>();
+			transports.addAll(orbitingTransports);
+			transports.addAll(incomingTransports);
+			transports.addAll(plannedIncomingTransports);
+
+			for (Transport tr: transports)
+				if (tr != null && tr.empId() == empId && tr.isActive() && tr.destSysId() == id)
+					if (tr.travelTurnsRemainingAdjusted() <= 1)
+						friendlyNewPopNextTurn += tr.size();
+					else
+						friendlyNewPopMidTerm += tr.size();
+
+			friendlyNewPopLongTerm	= friendlyNewPopNextTurn + friendlyNewPopMidTerm;
+		}
+		@Override public String toString()	{
+			return name() + " " + friendlyNewPopNextTurn + " + " + friendlyNewPopMidTerm + " = " + friendlyNewPopLongTerm;
+		}
 	}
 	// ==================== SystemBaseData ====================
 	//

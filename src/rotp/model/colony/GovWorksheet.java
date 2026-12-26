@@ -2,6 +2,7 @@ package rotp.model.colony;
 
 import static rotp.model.colony.ColonySpendingCategory.MAX_TICKS;
 
+import rotp.model.colony.Colony.PopData;
 import rotp.model.empires.Empire;
 import rotp.model.game.GovernorOptions;
 import rotp.model.game.IGovOptions;
@@ -32,6 +33,7 @@ public final class GovWorksheet extends UpcomingProductionReport {
 
 	public boolean canTerraformAtmosphere, canEnrichSoil, canTerraform, anyTerraform;
 	public float atmosphereIncrease, enrichIncrease, terraformIncrease;
+	public PopData popData; // TODO BR: need a better integration
 
 	public float minGrowth()			{ return minGrowth; }
 	public float targetPopMin()			{ return currentPop + minGrowth; }

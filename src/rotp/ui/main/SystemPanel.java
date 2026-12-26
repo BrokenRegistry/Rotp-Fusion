@@ -268,19 +268,19 @@ public abstract class SystemPanel extends BasePanel implements SystemViewer, Map
         int x0 = s25;
 //        if (sys.canShowIncomingTransports()) { // This test can't be removed! We cannot dereference colony() in an uncolonized system.
         if (showTransports) { // This test can't be removed! We cannot dereference colony() in an uncolonized system.
-        	if (!isPlayer) {
-            	int playerPop = sys.colony().playerPopApproachingSystem();;
+			if (!isPlayer) {
+				int playerPop = sys.colony().playerPopApproachingSystem(true);;
                 g.setFont(narrowFont(20));
                 g.setColor(Color.green);
                 String str = text("MAIN_TRANSPORT_INCOMING_TROOP", playerPop);
-        		drawString(g, str, x0, y0);
-        	} 
-        	else {
-        		int sentPop   = (int) sys.colony().inTransport();
-				int friendPop = sys.colony().playerPopApproachingSystem();
-				int enemyPop  = sys.colony().enemyPopApproachingSystem();
-            	String str;
-            	int sw;
+				drawString(g, str, x0, y0);
+			} 
+			else {
+				int sentPop   = (int) sys.colony().inTransport();
+				int friendPop = sys.colony().playerPopApproachingSystem(true);
+				int enemyPop  = sys.colony().enemyPopApproachingSystem(true);
+				String str;
+				int sw;
                 g.setFont(narrowFont(20));
 
             	if (friendPop > 0) {
