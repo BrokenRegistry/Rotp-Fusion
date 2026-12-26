@@ -549,6 +549,9 @@
 
 ### Guide and Help:
 
+- Fixed backward compatibility issue:
+  - In Diplomatic message screen... Some message from the past could crash the game.
+  - In the star info panel, transport in preparation were not correctly displayed.
 - Declaration of war notification: hover over the "+" circle in the bottom-left corner to view the *casus belli* for the war. (not always available)
 - Addition of information regarding the current level of the miniaturization effect.
 - Fixed an issue where the wrong city was displayed in the "Scouted Systems" windows (which, incidentally, should not even contain this element).

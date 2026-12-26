@@ -148,15 +148,15 @@ public class DiplomaticMessageUI extends FadeInPanel
             dialogBox = player().dialogNorm();
         }
         else {
-        	EmpireView view = player().viewForEmpire(diplomatEmpire);
-        	if (view.embassy().muted() &&
-        			( notif.type().equals(DialogueManager.WARNING_ESPIONAGE)
-        			|| notif.type().equals(DialogueManager.WARNING_SABOTAGE))) {
-        		log("Skipped Espionage / sabotage Warning");
-        		// System.out.println("Skipped Espionage / sabotage Warning");
+			EmpireView view = player().viewForEmpire(diplomatEmpire);
+			if (view.embassy().muted() &&
+					( notif.type().equals(DialogueManager.WARNING_ESPIONAGE)
+					|| notif.type().equals(DialogueManager.WARNING_SABOTAGE))) {
+				log("Skipped Espionage / sabotage Warning");
+				// System.out.println("Skipped Espionage / sabotage Warning");
                 exited = true;
-            	return false;
-        	}
+				return false;
+			}
             flag = view.flag();
             dialogBox = view.dialogueBox();
         }
@@ -177,19 +177,20 @@ public class DiplomaticMessageUI extends FadeInPanel
 			messageReason = "";
 		else
 			messageReason = incident.declineReason();
+		declineReason = messageReason != null && !messageReason.isEmpty();
 
         commonInit();
         initForConsole();
 
         if (!diplomatEmpire.isPlayer()
-        		&& notif.type() == DialogueManager.OFFER_TRADE
-        		&& player().atWarWith(diplomatEmpire.id)) {
-        	log("Skipped Offer Trade by Empire now at war");
-        	// System.out.println("Skipped Offer Trade by Empire now at war");
+				&& notif.type() == DialogueManager.OFFER_TRADE
+				&& player().atWarWith(diplomatEmpire.id)) {
+			log("Skipped Offer Trade by Empire now at war");
+			// System.out.println("Skipped Offer Trade by Empire now at war");
             exited = true;
             if (hotSeatAnswer == null)
                 message.escape();
-        	return false;
+			return false;
         }
 
         return true;
@@ -362,7 +363,7 @@ public class DiplomaticMessageUI extends FadeInPanel
         int textBoxH = h-textBoxY;
 
 		// draw message reason request box
-		if (!messageReason.isEmpty()) {
+		if (messageReason !=null && !messageReason.isEmpty()) {
 			int x = s10;
 			int y = h-s30;
 			int d = s20;
@@ -587,7 +588,7 @@ public class DiplomaticMessageUI extends FadeInPanel
         }
     }
 	private void updateDeclineReason(InputEvent e)	{
-		if (messageReason.isEmpty())
+		if (messageReason == null || messageReason.isEmpty())
 			declineReason = false;
 		else if (e instanceof MouseEvent && declineReasonBox.contains(((MouseEvent)e).getPoint()))
 			declineReason = true;
@@ -623,7 +624,7 @@ public class DiplomaticMessageUI extends FadeInPanel
     @Override
     public void mouseDragged(MouseEvent arg0) { }
 	@Override public void mouseMoved(MouseEvent e)	{
-		if (!messageReason.isEmpty())
+		if (messageReason !=null && !messageReason.isEmpty())
 			if (declineReasonBox.contains(e.getPoint()))
 				declineReason = true;
 			else

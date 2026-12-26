@@ -1460,6 +1460,7 @@ public final class Colony implements Base, IMappedObject, Serializable {
 			tr.size(pop);
 			tr.setDest(dest);
 			tr.setDefaultTravelSpeed();
+			dest.addPlannedIncomingTransport(tr);
             if (oldDest != null && oldDest != dest) {
 				oldDest.removePlannedIncomingTransport(tr);
                 oldDest.colony().governIfNeeded();

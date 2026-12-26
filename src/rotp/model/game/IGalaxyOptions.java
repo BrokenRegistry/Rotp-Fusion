@@ -55,9 +55,9 @@ public interface IGalaxyOptions extends IBaseOptsTools {
 		LinkedHashMap<String, Integer> map = new LinkedHashMap<>();
 		if (dynamic)
 			if (opts== null) {
-				map.put(SIZE_RANDOM,	Rotp.maximumSystems-1);
-				map.put(SIZE_RAND_DYN,	Rotp.maximumSystems-1);
-				map.put(SIZE_DYNAMIC,	Rotp.maximumSystems-1);
+				map.put(SIZE_RANDOM,	108);
+				map.put(SIZE_RAND_DYN,	108);
+				map.put(SIZE_DYNAMIC,	108);
 			}
 			else {
 				Rand randRnd = new Rand(galaxyRandSource.get());

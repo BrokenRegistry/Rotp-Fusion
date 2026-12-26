@@ -44,6 +44,11 @@ java -jar target/rotp-<timestamp>-mini.jar
 
 ## What's New
 
+26-12-26 (BR)
+- Fixed backward compatibility issue:
+  - In Diplomatic message screen... Some message from the past could crash the game.
+  - In the star info panel, transport in preparation were not correctly displayed.
+
 26-12-24 (BR)
 - New setup option to randomize the number of star systems per empire for dynamic size.
 - Optimization of incoming transports to avoid the need for constant scanning of all transports across the galaxy, as well as all colonies for transports currently being prepared.
@@ -61,9 +66,6 @@ java -jar target/rotp-<timestamp>-mini.jar
   - To test this, I implemented a way to select the aspect ratio while in windowed mode. This feature is now integrated into the game: press "Ctrl" to toggle between adjusting the window size and adjusting the aspect ratio.
   - The minimum height is now set at 768. Below this value, some screens become unreadable anyway.
 - When a restart is required, the "Exit" option is now also available.
-
-26-12-19 (BR)
-- Added "Build Limit" in the Fleets panel.
 
 
 ### [Features Historic](FeaturesChanges.md)

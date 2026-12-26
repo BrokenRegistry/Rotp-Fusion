@@ -2,6 +2,11 @@
 
 ## What's New
 
+26-12-26 (BR)
+- Fixed backward compatibility issue:
+  - In Diplomatic message screen... Some message from the past could crash the game.
+  - In the star info panel, transport in preparation were not correctly displayed.
+
 26-12-24 (BR)
 - New setup option to randomize the number of star systems per empire for dynamic size.
 - Optimization of incoming transports to avoid the need for constant scanning of all transports across the galaxy, as well as all colonies for transports currently being prepared.
