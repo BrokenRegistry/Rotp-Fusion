@@ -43,8 +43,9 @@ import rotp.ui.BasePanel;
 import rotp.ui.main.SystemPanel;
 import rotp.ui.sprites.SystemTransportSprite;
 
-final class MassTransportsDialog extends BasePanel {
+public final class MassTransportsDialog extends BasePanel {
 	private static final long serialVersionUID = 1L;
+	private static MassTransportsDialog instance;
 	private static int MAX_ROWS = 12;
 
 	private final List<StarSystem> sourceSystems = new ArrayList<>();
@@ -60,7 +61,13 @@ final class MassTransportsDialog extends BasePanel {
 	private boolean growingSynched	= false;
 	private boolean isInvasion;
 
+	public static int getCumulativePlannedTransports()	{
+		if (!instance.isVisible())
+			return -1;
+		return instance.cumulativeTransports();
+	}
 	MassTransportsDialog(FleetUI p)	{
+		instance = this;
         topParent = p;
         init();
     }
@@ -68,6 +75,16 @@ final class MassTransportsDialog extends BasePanel {
         setOpaque(true);
         initModel();
     }
+	private int cumulativeTransports()	{
+		int amt = 0;
+		List<StarSystem> allColonizedSystems = new ArrayList<>(player().allColonizedSystems());
+		for (StarSystem sys : allColonizedSystems) {
+			StarSystem dest = sys.transportSprite().starSystem();
+			if ((dest == null) || (dest == topParent.targetSystem))
+				amt += sys.transportSprite().amt();
+		}
+		return amt;
+	}
     private int totalTransports() {
         int amt = 0;
         for (StarSystem sys : sourceSystems) {

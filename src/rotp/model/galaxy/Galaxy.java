@@ -41,6 +41,7 @@ import rotp.model.game.IDebugOptions;
 import rotp.model.game.IGameOptions;
 import rotp.ui.NoticeMessage;
 import rotp.ui.UserPreferences;
+import rotp.ui.fleets.MassTransportsDialog;
 import rotp.ui.main.overlay.MapOverlayAdvice;
 import rotp.ui.notifications.AdviceNotification;
 import rotp.ui.notifications.BombardSystemNotification;
@@ -682,6 +683,10 @@ public final class Galaxy implements Base, Serializable {
 		for (Transport tr: transports())
 			if (tr != null && tr.empId() == player().id && tr.destSysId() == sys.id)
 				pop += tr.size();
+
+		int massTr = MassTransportsDialog.getCumulativePlannedTransports();
+		if (massTr >= 0)
+			return pop + massTr;
 
 		List<StarSystem> allColonizedSystems = new ArrayList<>(player().allColonizedSystems());
 		for (StarSystem system : allColonizedSystems)

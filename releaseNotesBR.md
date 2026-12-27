@@ -11,6 +11,10 @@ When updating, you can reuse the same folder.
 
 <b><ins>Very last changes:</ins></b>
 
+26-12-27 (BR)
+- Deployment of mass transport: fixed the cumulative value displayed in the planet view.
+  - Certain new transport units were not being taken into account.
+
 26-12-26 (BR)
 - Fixed an issue on the map that occurred when displaying new star systems. A shipyard in the background could display incorrect information immediately after completing the construction of the required number of ships or a stargate.
 - Transport Panel: destination incoming fleet will be updated live.
@@ -27,12 +31,6 @@ When updating, you can reuse the same folder.
 26-12-22 (BR)
 - Checking for updates now takes place in a separate process; it will therefore no longer cause the panel to freeze when GitHub is slow to respond.
 - Added the initiative level to the ship design screen, as well as to the top-right of the ship icons in the empire’s military view.
-
-26-12-21 (BR)
-- Optimized the display of configuration screens for aspect ratios other than 1.6.
-  - To test this, I implemented a way to select the aspect ratio while in windowed mode. This feature is now integrated into the game: press "Ctrl" to toggle between adjusting the window size and adjusting the aspect ratio.
-  - The minimum height is now set at 768. Below this value, some screens become unreadable anyway.
-- When a restart is required, the "Exit" option is now also available.
 
 
 #### [Features Historic](https://github.com/BrokenRegistry/Rotp-Fusion/blob/main/FeaturesChanges.md)

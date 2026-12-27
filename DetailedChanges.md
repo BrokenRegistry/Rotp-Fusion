@@ -2,6 +2,10 @@
 
 ## What's New
 
+26-12-27 (BR)
+- Deployment of mass transport: fixed the cumulative value displayed in the planet view.
+  - Certain new transport units were not being taken into account.
+
 26-12-26 (BR)
 - Fixed an issue on the map that occurred when displaying new star systems. A shipyard in the background could display incorrect information immediately after completing the construction of the required number of ships or a stargate.
 - Transport Panel: destination incoming fleet will be updated live.
