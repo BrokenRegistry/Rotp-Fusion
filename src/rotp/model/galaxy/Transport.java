@@ -150,7 +150,7 @@ public class Transport extends FleetBase {
 	@Override public boolean isDeployed()	{ return launched(); }
     @Override
     public boolean inTransit()     { return dest != null; }
-	public boolean isActive()	{ return (size() > 0) && (dest != null) && (dest != home().starSystem()); }
+	public boolean isActive()	{ return (size() > 0) && (dest != null) && (dest != from); }
     @Override
     public boolean isPotentiallyArmed(Empire e) {
         return empire != e;

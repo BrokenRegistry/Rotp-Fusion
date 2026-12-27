@@ -3,6 +3,7 @@
 ## What's New
 
 26-12-27 (BR)
+- Fix for a very old bug related to transport, which became more apparent following the recent addition of a new call to this function.
 - Deployment of mass transport: fixed the cumulative value displayed in the planet view.
   - Certain new transport units were not being taken into account.
 
