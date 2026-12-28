@@ -358,10 +358,10 @@ public class GalaxyMapPanel extends BasePanel implements IMapOptions, ActionList
     public void initBenchmark() {
 		debugShowAll = IDebugOptions.debugBMShowAll();
 		if (IDebugOptions.debugBMZoomOut()) {
-    		centerX(sizeX()/2);
-        	centerY(sizeY()/2);
-        	setScale(maxScale());
-    	}
+			centerX(sizeX()/2);
+			centerY(sizeY()/2);
+			setScale(maxScale());
+		}
     }
     private float maxScale() {
         float largestAxis = Math.max(sizeX(), sizeY());
@@ -572,11 +572,16 @@ public class GalaxyMapPanel extends BasePanel implements IMapOptions, ActionList
         setScale(parentStartingScale);
     }
     public void maxZoomOut(float sX, float sY) {
-    	centerX(sizeX()/2/sX);
-    	centerY(sizeY()/2/sY);
-    	desiredScale = maxScale() * 0.8f;
+		centerX(sizeX()/2/sX);
+		centerY(sizeY()/2/sY);
+		desiredScale = maxScale() * 0.8f;
         zoomTimer.start();
     }
+	public void zoomToDefaultScale()	{
+		desiredScale = 20f;
+		zoomTimer.start();
+	}
+	public void setDefaultScale()	{ setScale(20); }
     private void initDarkRangeArea() {
         Empire pl  = player();
         Galaxy gal = galaxy();

@@ -120,15 +120,15 @@ public final class HistoryUI extends BasePanel implements MouseListener {
         int homeSysId = galaxy().empire(empId).homeSysId();
         StarSystem homeSys = galaxy().system(homeSysId);
         mapPane.checkMapInitialized();
-        mapPane.map().setScale(20);
+		mapPane.map().setDefaultScale();
         mapPane.selectTargetSystem(galaxy().system(homeSysId));
         if (all && options().finalReplayZoomOut())
-        	map.maxZoomOut(1.2f, 1.2f);
+			map.maxZoomOut(1.2f, 1.2f);
         else if (!all && options().empireReplayZoomOut())
-        	map.maxZoomOut(1.2f, 1.2f);
+			map.maxZoomOut(1.2f, 1.2f);
         else {
-        	map.centerX(homeSys.x());
-        	map.centerY(homeSys.y());
+			map.centerX(homeSys.x());
+			map.centerY(homeSys.y());
         }
         animationIndex = 0;
         turn = 0;

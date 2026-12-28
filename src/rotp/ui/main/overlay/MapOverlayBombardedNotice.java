@@ -109,7 +109,7 @@ public final class MapOverlayBombardedNotice implements IMapOverlay {
         StarSystem sys = galaxy().system(sysId);
         parent.setOverlay(this);
         parent.hideDisplayPanel();
-        parent.map().setScale(20);
+		parent.map().setDefaultScale();
         parent.map().recenterMapOn(sys);
         parent.mapFocus(sys);
         parent.clickedSprite(sys);

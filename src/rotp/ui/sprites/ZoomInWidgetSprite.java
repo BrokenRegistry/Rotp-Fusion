@@ -29,7 +29,10 @@ public final class ZoomInWidgetSprite extends MapControlSprite {
     public boolean acceptDoubleClicks()         { return true; }
     @Override
     public void click(GalaxyMapPanel map, int count, boolean rightClick, boolean click, boolean middleClick, MouseEvent e) {
-        map.adjustZoom(-1);
+		if (e.isControlDown())
+			map.zoomToDefaultScale();
+		else
+			map.adjustZoom(-1);
     }
     @Override
     public void draw(GalaxyMapPanel map, Graphics2D g2) {

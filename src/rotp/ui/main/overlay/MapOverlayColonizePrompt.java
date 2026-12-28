@@ -86,7 +86,7 @@ public final class MapOverlayColonizePrompt implements IMapOverlay {
         flagButton.reset();
         drawSprites = true;
         parent.hideDisplayPanel();
-        parent.map().setScale(20);
+		parent.map().setDefaultScale();
         parent.map().recenterMapOn(sys);
         parent.map().resetRangeAreas();
         parent.mapFocus(sys);

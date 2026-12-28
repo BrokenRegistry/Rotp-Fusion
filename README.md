@@ -44,6 +44,10 @@ java -jar target/rotp-<timestamp>-mini.jar
 
 ## What's New
 
+26-12-28 (BR)
+- “Ctrl -” will display the entire map. (Whether by pressing the key or clicking the icon on the left with the mouse)
+- “Ctrl +” will zoom to default size. (Whether by pressing the key or clicking the icon on the left with the mouse)
+
 26-12-27 (BR)
 - Fix for a very old bug related to transport, which became more apparent following the recent addition of a new call to this function.
 - Deployment of mass transport: fixed the cumulative value displayed in the planet view.
@@ -55,18 +59,6 @@ java -jar target/rotp-<timestamp>-mini.jar
 - Fixed backward compatibility issue:
   - In Diplomatic message screen... Some message from the past could crash the game.
   - In the star info panel, transport in preparation were not correctly displayed.
-
-26-12-24 (BR)
-- New setup option to randomize the number of star systems per empire for dynamic size.
-- Optimization of incoming transports to avoid the need for constant scanning of all transports across the galaxy, as well as all colonies for transports currently being prepared.
-- Initiation of the harmonization of the nomenclature for colonies "incoming" values.
-
-26-12-23 (BR)
-- Fixed Symmetric galaxy filler stars being too invasive...
-
-26-12-22 (BR)
-- Checking for updates now takes place in a separate process; it will therefore no longer cause the panel to freeze when GitHub is slow to respond.
-- Added the initiative level to the ship design screen, as well as to the top-right of the ship icons in the empire’s military view.
 
 
 ### [Features Historic](FeaturesChanges.md)

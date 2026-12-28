@@ -107,13 +107,16 @@ public final class MapOverlayNone implements IMapOverlay {
 				break;
 			case KeyEvent.VK_EQUALS:
 			case KeyEvent.VK_PLUS:
-				parent.map().adjustZoom(-1);
+				if (e.isAltDown() || e.isControlDown())
+					parent.map().zoomToDefaultScale();
+				else
+					parent.map().adjustZoom(-1);
 				break;
             case KeyEvent.VK_MINUS:
-            	if (e.isAltDown())
-            		parent.map().maxZoomOut(1f, 1f);
-            	else
-            		parent.map().adjustZoom(1);
+				if (e.isAltDown() || e.isControlDown())
+					parent.map().maxZoomOut(1f, 1f);
+				else
+					parent.map().adjustZoom(1);
                 break;
             case KeyEvent.VK_UP:
                 parent.map().dragMap(0, s40);

@@ -1157,8 +1157,8 @@ MAIN_TOP_LEFT_STAR_HELP			| <h3>Systèmes stellaires</h3>Les systèmes stellaire
 MAIN_TOP_LEFT_FLEET_HELP		| <h3>Flottes spatiales</h3>Les flottes militaires sont représentées par des triangles suivis de trois petites traînées d’échappement. La taille du triangle varie en fonction de la taille de coque la plus grande de la flotte.<br>Les flottes non armées, telles que les éclaireurs et les vaisseaux coloniaux, sont représentées par des triangles plus petits sans traînées d’échappement.<br>Les flottes de transport sont représentées par des rectangles.<br>La destination d’une flotte amie est indiquée par une ligne pointillée.<br>La destination d’une flotte ennemie, qui sera visible une fois que vous aurez recherché les « Scanners spatiaux améliorés », est indiquée par une ligne rouge ou jaune.
 MAIN_TOP_LEFT_HELP				| →MAIN_TOP_LEFT_STAR_HELP←<hr>→MAIN_TOP_LEFT_FLEET_HELP←
 
-MAIN_ZOOM_IN_SPRITE_HELP		| Zoom avant sur la carte.<br>Également associé à la touche « + »,<br> et à la la molette de la souris.
-MAIN_ZOOM_OUT_SPRITE_HELP		| Zoom arrière sur la carte.<br>Également associé à la touche « - »,<br> et à la la molette de la souris.<br>« Alt » + « - » affichera toute la carte.
+MAIN_ZOOM_IN_SPRITE_HELP		| Zoom avant sur la carte.<br>Également associé à la touche « + »,<br> et à la la molette de la souris..<br>« Ctrl + » permet d’effectuer un zoom vers la taille par défaut.
+MAIN_ZOOM_OUT_SPRITE_HELP		| Zoom arrière sur la carte.<br>Également associé à la touche « - »,<br> et à la la molette de la souris.<br>« Ctrl - » permet d’effectuer un zoom qui affichera toute la carte.
 MAIN_ALERT_NOTIF_SPRITE_HELP	| <h3>Notification d’alertes</h3><hr>Vous trouverez ici la liste des événements notables sont survenus durant le tour précédent.<br>Possibles actions :<dl><dt>« Click - Droit »</dt><dd>Pour centrer la carte sur le système mentionné.</dd> <dt>« Click - Gauche »</dt><dd>Pour afficher la prochaine alerte.</dd></dl>
 
 ALLOCATION_HEADER_HELP			| <h2>Panneau d’allocation des ressources</h2> Chaque colonie divise sa production en cinq zones.<br>Les barres grisées indiquent que la barre de production a été verrouillée et ne changera pas.<br>Cliquez sur le nom pour verrouiller/déverrouiller.
@@ -7025,7 +7025,7 @@ HK_1_5         | <br>« 1-5« » / « Maj+ » Incrémente / Décrémente dé
 HK_CTRL_1_5    | <br>« Ctrl+1-5 » Verrouiller le curseur de dépenses.
 HK_ALT_1_5     | <br>« Alt+1-5 » Max-Intel.
 HK_MAP_ARROWS  | <br>« Flèches » Déplacer la carte.
-HK_MAP_ZOOM    | <br>« + » / « - » Zoomer la carte. (« Alt+ » : Vue complète de la galaxie) <br>Molette de la souris : Zoomer sur la carte.
+HK_MAP_ZOOM    | <br>« + » / « - » Zoomer la carte. (« Ctrl + » : Vue complète de la galaxie, « Ctrl - » : Zoom par défault)<br>Molette de la souris : Zoomer sur la carte.
 HK_TAB         | <br>« Tab » / « Maj+ » Onglet suivant / précédent.
 HK_YEAR        | <br>« Y » Alterner l’année / le tour.
 HK_FLAG_LOOP   | <br>(Num) * - 9 + : Drapeau suivant (« Maj+ » Précédent) (« Ctrl+ » Même couleur de drapeau)

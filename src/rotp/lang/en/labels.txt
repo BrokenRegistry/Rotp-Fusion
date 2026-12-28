@@ -1157,8 +1157,8 @@ MAIN_TOP_LEFT_STAR_HELP			| <h3>Star systems</h3>Star systems are indicated by t
 MAIN_TOP_LEFT_FLEET_HELP		| <h3>Space Fleets</h3>Military fleets are represented by triangles with three little exhaust trails behind them. The size of the triangle varies based on the largest hull size in the fleet.<br>Unarmed fleets, such as scouts and colony ships, are represented by smaller triangles without exhaust trails. <br>Transport fleets are represented by rectangles.<br>A friendly fleet's destination is indicated by a dotted line.<br>An enemy fleet's destination, which will be visible once you've researched Improved Space Scanners, is indicated by a red or yellow line.
 MAIN_TOP_LEFT_HELP				| →MAIN_TOP_LEFT_STAR_HELP←<hr>→MAIN_TOP_LEFT_FLEET_HELP←
 
-MAIN_ZOOM_IN_SPRITE_HELP		| Zoom in on the map.<br>Also associated with the “+” key,<br>and the mouse wheel.
-MAIN_ZOOM_OUT_SPRITE_HELP		| Zoom out on the map.<br>Also combined with the “-” key,<br>and the mouse wheel.<br>“Alt -” will display the entire map.
+MAIN_ZOOM_IN_SPRITE_HELP		| Zoom in on the map.<br>Also associated with the “+” key,<br>and the mouse wheel.<br>“Ctrl +” will zoom to default size.
+MAIN_ZOOM_OUT_SPRITE_HELP		| Zoom out on the map.<br>Also combined with the “-” key,<br>and the mouse wheel.<br>“Ctrl -” will display the entire map.
 MAIN_ALERT_NOTIF_SPRITE_HELP	| <h3>Alert notification</h3><hr>Here you will find the list of notable events that occurred during the previous round.<br>Possible actions:<dl><dt>“Right Click”</dt><dd>To center the map on the mentioned system.</dd> <dt>“Left Click”</dt><dd>To display the next alert.</dd></dl>
 
 ALLOCATION_HEADER_HELP			| <h2><center>Resource Allocation Panel</center></h2> Each star system divides its production into five areas.<br> Grayed bars indicate that the production bar has been locked and will not change.<br> Click on the label to lock/unlock.
@@ -7025,7 +7025,7 @@ HK_1_5         | <br>1-5/+Shift : Increment/Decrement spending to ship, def, ind
 HK_CTRL_1_5    | <br>Ctrl+1-5 : Lock spending slider.
 HK_ALT_1_5     | <br>Alt+1-5 : Smart-Max spending.
 HK_MAP_ARROWS  | <br>Arrows : Move Map.
-HK_MAP_ZOOM    | <br>+/- : Zoom Map. ("Alt-" : Full view of the galaxy) <br>Mouse wheel : Zoom Map.
+HK_MAP_ZOOM    | <br>+/- : Zoom Map. “Ctrl +” will zoom to default size. “Ctrl -” will display the entire map.<br>Mouse wheel : Zoom Map.
 HK_TAB         | <br>Tab/+Shift : Next/Previous Tab.
 HK_YEAR        | <br>Y : Toggle Year Display.
 HK_FLAG_LOOP   | <br>(Num) * - 9 + : Loop thru Flags ("Shift-" Reverse) ("Ctrl-" Same Flag Color)

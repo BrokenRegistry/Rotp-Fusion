@@ -66,7 +66,7 @@ public final class MapOverlaySystemsScouted implements IMapOverlay {
     public void init(HashMap<String, List<StarSystem>> newSystems) {
 		planetImg = null;
         parent.hideDisplayPanel();
-        parent.map().setScale(20);
+		parent.map().setDefaultScale();
         systemIndex = 0;
         drawSprites = true;
         orderedSystems.clear();

@@ -419,6 +419,8 @@
 
 ### User Interfaces:
 
+- “Ctrl -” will display the entire map. (Whether by pressing the key or clicking the icon on the left with the mouse)
+- “Ctrl +” will zoom to default size. (Whether by pressing the key or clicking the icon on the left with the mouse)
 - Checking for updates now takes place in a separate process; it will therefore no longer cause the panel to freeze when GitHub is slow to respond.
 - Added the initiative level to the ship design screen, as well as to the top-right of the ship icons in the empire’s military view.
 - Optimized the display of configuration screens for aspect ratios other than 1.6.

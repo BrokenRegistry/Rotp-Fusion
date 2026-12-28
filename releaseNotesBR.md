@@ -11,6 +11,10 @@ When updating, you can reuse the same folder.
 
 <b><ins>Very last changes:</ins></b>
 
+26-12-28 (BR)
+- “Ctrl -” will display the entire map. (Whether by pressing the key or clicking the icon on the left with the mouse)
+- “Ctrl +” will zoom to default size. (Whether by pressing the key or clicking the icon on the left with the mouse)
+
 26-12-27 (BR)
 - Fix for a very old bug related to transport, which became more apparent following the recent addition of a new call to this function.
 - Deployment of mass transport: fixed the cumulative value displayed in the planet view.
@@ -22,16 +26,6 @@ When updating, you can reuse the same folder.
 - Fixed backward compatibility issue:
   - In Diplomatic message screen... Some message from the past could crash the game.
   - In the star info panel, transport in preparation were not correctly displayed.
-
-26-12-24 (BR)
-- New setup option to randomize the number of star systems per empire for dynamic size.
-
-26-12-23 (BR)
-- Fixed Symmetric galaxy filler stars being too invasive...
-
-26-12-22 (BR)
-- Checking for updates now takes place in a separate process; it will therefore no longer cause the panel to freeze when GitHub is slow to respond.
-- Added the initiative level to the ship design screen, as well as to the top-right of the ship icons in the empire’s military view.
 
 
 #### [Features Historic](https://github.com/BrokenRegistry/Rotp-Fusion/blob/main/FeaturesChanges.md)

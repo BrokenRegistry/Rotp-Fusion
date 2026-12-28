@@ -102,7 +102,7 @@ public final class MapOverlayBombardPrompt implements IMapOverlay, IVIPListener 
         yesButton.reset();
         targetButton.reset();
         parent.hideDisplayPanel();
-        parent.map().setScale(20);
+		parent.map().setDefaultScale();
         parent.map().recenterMapOn(sys);
         parent.mapFocus(sys);
         parent.clickedSprite(sys);

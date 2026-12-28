@@ -2,6 +2,10 @@
 
 ## What's New
 
+26-12-28 (BR)
+- “Ctrl -” will display the entire map. (Whether by pressing the key or clicking the icon on the left with the mouse)
+- “Ctrl +” will zoom to default size. (Whether by pressing the key or clicking the icon on the left with the mouse)
+
 26-12-27 (BR)
 - Fix for a very old bug related to transport, which became more apparent following the recent addition of a new call to this function.
 - Deployment of mass transport: fixed the cumulative value displayed in the planet view.
