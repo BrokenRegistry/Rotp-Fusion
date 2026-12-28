@@ -387,8 +387,10 @@ public class ShipBattleUI extends FadeInPanel implements MouseListener, MouseMot
         	repaint = true;
         }
 		if (!mgr.performingStackTurn && !targetingMissiles.isEmpty() && IMainOptions.shipBasedMissiles.get()) {
-			for (CombatStackMissile missile : targetingMissiles)
-				missile.updateImage();
+			List<CombatStackMissile> missiles = new ArrayList<>(targetingMissiles);
+			for (CombatStackMissile missile : missiles)
+				if (missile != null)
+					missile.updateImage();
 			repaint = true;
 		}
         if (repaint)

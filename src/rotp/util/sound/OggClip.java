@@ -21,8 +21,8 @@ import static javax.sound.sampled.FloatControl.Type.MASTER_GAIN;
 
 import java.io.BufferedInputStream;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.HashMap;
-import java.util.Map.Entry;
 
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioInputStream;
@@ -47,23 +47,22 @@ public class OggClip implements SoundClip, Base {
     private float decay;
     private int msDelay, msHullDelay, shipSize;
 
-    public static void clearDelayClips() {
-    	for (OggMap map : delayClip) {
-    		for (Entry<String, OggClip> entry : map.entrySet()) {
-    			OggClip dc = entry.getValue();
-    			if (dc.clip !=null) {
-    				dc.clip.close();
-    			}
-    		}
-    		map.clear();
-    	}
-    }
-    private static OggMap[] newOggMaps(int size) {
-    	OggMap[] mapArray = new OggMap[size];
-    	for (int i=0; i<size; i++)
-    		mapArray[i] = new OggMap(); 
-    	return mapArray;
-    }
+	public static void clearDelayClips() {
+		for (int i=0; i<delayClip.length; i++) {
+			OggMap map = delayClip[i];
+			Collection<OggClip> clips = map.values();
+			for (OggClip oggClip : clips)
+				if (oggClip.clip != null )
+					oggClip.clip.close();
+			map.clear();
+		}
+	}
+	private static OggMap[] newOggMaps(int size) {
+		OggMap[] mapArray = new OggMap[size];
+		for (int i=0; i<size; i++)
+			mapArray[i] = new OggMap(); 
+		return mapArray;
+	}
     public static OggClip play(String fn, float clipGain, float masterVolume) {
         if (!loadedClips.containsKey(fn))
             loadedClips.put(fn, new OggClip(fn, clipGain));

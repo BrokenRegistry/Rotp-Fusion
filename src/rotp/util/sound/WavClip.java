@@ -23,8 +23,8 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Collection;
 import java.util.HashMap;
-import java.util.Map.Entry;
 
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioInputStream;
@@ -52,23 +52,22 @@ public class WavClip  implements SoundClip, Base {
     private float decay;
     private int msDelay, msHullDelay, shipSize;
     
-    public static void clearDelayClips() {
-    	for (WavMap map : delayClip) {
-    		for (Entry<String, WavClip> entry : map.entrySet()) {
-    			WavClip dc = entry.getValue();
-    			if (dc.clip !=null) {
-    				dc.clip.close();
-    			}
-    		}
-    		map.clear();
-    	}
-    }
-    private static WavMap[] newWavMaps(int size) {
-    	WavMap[] mapArray = new WavMap[size];
-    	for (int i=0; i<size; i++)
-    		mapArray[i] = new WavMap(); 
-    	return mapArray;
-    }
+	public static void clearDelayClips() {
+		for (int i=0; i<delayClip.length; i++) {
+			WavMap map = delayClip[i];
+			Collection<WavClip> clips = map.values();
+			for (WavClip wavClip : clips)
+				if (wavClip.clip != null )
+					wavClip.clip.close();
+			map.clear();
+		}
+	}
+	private static WavMap[] newWavMaps(int size) {
+		WavMap[] mapArray = new WavMap[size];
+		for (int i=0; i<size; i++)
+			mapArray[i] = new WavMap(); 
+		return mapArray;
+	}
     public static WavClip play(String fn, float clipGain, float masterVolume) {
         if (!loadedClips.containsKey(fn)) 
             loadedClips.put(fn, new WavClip(fn, clipGain));

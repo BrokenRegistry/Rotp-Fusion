@@ -1207,6 +1207,7 @@ public final class Empire extends Species implements NamedObject {
         sv.refreshFullScan(sys1.id);
         return c1;
     }
+	public StarSystem capitalSystem()			{ return galaxy().system(capitalSysId); }
     public boolean isHomeworld(StarSystem sys) {
         return sys.id == homeSysId;
     }

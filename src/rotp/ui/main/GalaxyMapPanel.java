@@ -494,7 +494,7 @@ public class GalaxyMapPanel extends BasePanel implements IMapOptions, ActionList
     }
     public void init() {
         resetRangeAreas();
-        
+
         if (UserPreferences.sensitivityMedium())
             maxMouseVelocity = 500;
         else if (UserPreferences.sensitivityLow())

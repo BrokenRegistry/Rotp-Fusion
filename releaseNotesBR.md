@@ -12,6 +12,7 @@ When updating, you can reuse the same folder.
 <b><ins>Very last changes:</ins></b>
 
 26-12-28 (BR)
+- Fixed possible crash on "Concurrent Modification Exception" during ship combat (Sound clip issue)
 - “Ctrl -” will display the entire map. (Whether by pressing the key or clicking the icon on the left with the mouse)
 - “Ctrl +” will zoom to default size. (Whether by pressing the key or clicking the icon on the left with the mouse)
 
