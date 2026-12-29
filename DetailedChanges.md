@@ -2,6 +2,9 @@
 
 ## What's New
 
+26-12-29 (BR)
+- Fix for occasional wrong population estimate.
+
 26-12-28 (BR)
 - Fixed possible crash on "Concurrent Modification Exception" during ship combat (Sound clip issue)
 - “Ctrl -” will display the entire map. (Whether by pressing the key or clicking the icon on the left with the mouse)

@@ -494,6 +494,7 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
 //        return galaxy().ships.orbitingFleet(emp.id, id) != null;
 //    }
 	void launchTransports()	{
+		this.upcomingData = null;
         if (planet().isColonized()) {
             colony().launchTransports();
         }

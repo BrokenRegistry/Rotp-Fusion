@@ -601,6 +601,7 @@
 
 ### Fixes:
 
+- Fix for occasional wrong population estimate.
 - Fixed possible crash on "Concurrent Modification Exception" during ship combat (Sound clip issue)
 - Fix for a very old bug related to transport, which became more apparent following the recent addition of a new call to this function.
 - Deployment of mass transport: fixed the cumulative value displayed in the planet view.
