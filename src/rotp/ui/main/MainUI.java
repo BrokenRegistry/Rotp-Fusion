@@ -52,6 +52,7 @@ import rotp.model.galaxy.StarSystem;
 import rotp.model.game.GameSession;
 import rotp.model.game.IDebugOptions;
 import rotp.model.ships.ShipDesign;
+import rotp.multiplayer.hotseat.HotSeatViewState;
 import rotp.ui.BasePanel;
 import rotp.ui.RotPUI;
 import rotp.ui.UserPreferences;
@@ -234,12 +235,41 @@ public final class MainUI extends BasePanel implements IMapHandler {
     public void cancel() {
         displayPanel.cancel();
     }
-    public void saveMapState() {
-        saveScale = map.scaleY();
-        saveX = map.centerX();
-        saveY = map.centerY();
-        sessionVar("MAINUI_SAVE_CLICKED", clickedSprite());
-    }
+//    public void saveMapState() {
+//        saveScale = map.scaleY();
+//        saveX = map.centerX();
+//        saveY = map.centerY();
+//        sessionVar("MAINUI_SAVE_CLICKED", clickedSprite());
+//    }
+	public void saveMapState()	{
+		Integer selected = clickedSprite() instanceof StarSystem system ? system.id : null;
+		session().lastMapState = new HotSeatViewState(map.centerX(), map.centerY(), map.scaleY(), selected);
+	}
+	public void restoreMapView() {
+		final HotSeatViewState view = session().lastMapState;
+		if (view == null) {
+			StarSystem sys = player().capitalSystem();
+			map.centerX(sys.x());
+			map.centerY(sys.y());
+			map.setDefaultScale();
+			clickedSprite(galaxy().system(sys.id));
+		}
+		else {
+			map.centerX(view.centerX());
+			map.centerY(view.centerY());
+			map.setScale(view.scale());
+			Integer id = view.selectedSystemId();
+			if (id != null && id >= 0 && id < galaxy().numStarSystems() && player().sv.isScouted(id))
+				clickedSprite(galaxy().system(id));
+		}
+	}
+	public void restoreMapState() {
+		showDisplayPanel();
+		restoreMapView();
+		map.clearHoverSprite();
+		showDisplayPanel();
+		initOnDemandAdvisorPanel();
+	}
     public rotp.multiplayer.hotseat.HotSeatViewState captureHotSeatView() {
         Integer selected = clickedSprite() instanceof StarSystem system ? system.id : null;
         return new rotp.multiplayer.hotseat.HotSeatViewState(map.centerX(), map.centerY(), map.scaleY(), selected);
@@ -253,17 +283,17 @@ public final class MainUI extends BasePanel implements IMapHandler {
         if (id != null && id >= 0 && id < galaxy().numStarSystems() && player().sv.isScouted(id))
             clickedSprite(galaxy().system(id));
     }
-    public void restoreMapState() {
-        showDisplayPanel();
-        map.setScale(saveScale);
-        map.centerX(saveX);
-        map.centerY(saveY);
-        map.resetRangeAreas();
-        map.clearHoverSprite();
-        clickedSprite((Sprite) sessionVar("MAINUI_SAVE_CLICKED"));
-        showDisplayPanel();
-		initOnDemandAdvisorPanel();
-    }
+//    public void restoreMapState() {
+//        showDisplayPanel();
+//        map.setScale(saveScale);
+//        map.centerX(saveX);
+//        map.centerY(saveY);
+//        map.resetRangeAreas();
+//        map.clearHoverSprite();
+//        clickedSprite((Sprite) sessionVar("MAINUI_SAVE_CLICKED"));
+//        showDisplayPanel();
+//		initOnDemandAdvisorPanel();
+//    }
     public void repaintAllImmediately() {
         paintImmediately(0,0,getWidth(),getHeight());
     }
@@ -1535,9 +1565,10 @@ public final class MainUI extends BasePanel implements IMapHandler {
     }
 
     public void selectGamePanel()	{
-    	// BR: release element to help garbage collection on new game.
-    	// May be more objects should be released.
-    	displayPanel.releaseObjects();
+		// BR: release element to help garbage collection on new game.
+		// May be more objects should be released.
+		saveMapState();
+		displayPanel.releaseObjects();
 
         overlayMemoryLow.releaseObjects();
         overlayJava32Bit.releaseObjects();

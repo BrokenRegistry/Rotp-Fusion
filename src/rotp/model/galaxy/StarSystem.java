@@ -42,6 +42,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import rotp.model.Sprite;
 import rotp.model.colony.Colony;
+import rotp.model.colony.Colony.PopData;
 import rotp.model.empires.Empire;
 import rotp.model.empires.SystemView;
 import rotp.model.events.RandomEventPlague;
@@ -182,11 +183,6 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
 		}
 		upcomingData = null;
 		// System.out.println(upcomingData().toString());
-	}
-	public UpcomingData upcomingData()	{
-		if (upcomingData == null)
-			upcomingData = new UpcomingData();
-		return upcomingData;
 	}
 	public int transportAmt()					{ return transportAmt; }
 	public void transportAmt(int amt)			{ transportAmt = amt; }
@@ -1284,17 +1280,11 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
 		else if (rnd < prob[4])
 			monster(new GuardianAmoeba(null, null));
 	}
-	public class UpcomingData	{
-		// This is linked to the colony,
-		// but since the arrival of a transport shipment resets this content,
-		// it is stored at the star system level.
-		private int friendlyNewPopLongTerm;
-		private int friendlyNewPopNextTurn;
-		private int friendlyNewPopMidTerm;
-		public Colony.PopData upcoming;
-
-		private UpcomingData()	{
+	public UpcomingData upcomingData()	{
+		if (upcomingData == null) {
 			final int empId = empId();
+			int nextTurn = 0;
+			int midTerm = 0;
 			List<Transport>  transports = new ArrayList<>();
 			transports.addAll(orbitingTransports);
 			transports.addAll(incomingTransports);
@@ -1303,11 +1293,34 @@ public final class StarSystem implements Base, Sprite, IMappedObject, Serializab
 			for (Transport tr: transports)
 				if (tr != null && tr.empId() == empId && tr.isActive() && tr.destSysId() == id)
 					if (tr.travelTurnsRemainingAdjusted() <= 1)
-						friendlyNewPopNextTurn += tr.size();
+						nextTurn += tr.size();
 					else
-						friendlyNewPopMidTerm += tr.size();
+						midTerm += tr.size();
 
-			friendlyNewPopLongTerm	= friendlyNewPopNextTurn + friendlyNewPopMidTerm;
+			upcomingData = new UpcomingData(nextTurn, midTerm);
+		}
+		return upcomingData;
+	}
+	public final class UpcomingData	{
+		// This is linked to the colony,
+		// but since the arrival of a transport shipment resets this content,
+		// it is stored at the star system level.
+		public final int friendlyNewPopLongTerm;
+		public final int friendlyNewPopNextTurn;
+		public final int friendlyNewPopMidTerm;
+		public PopData popData;
+
+		UpcomingData (int nextTurn, int midTerm)	{
+			friendlyNewPopNextTurn	= nextTurn;
+			friendlyNewPopMidTerm	= midTerm;
+			friendlyNewPopLongTerm	= nextTurn + midTerm;
+		}
+
+		public PopData upcoming(Colony c)	{
+			if (popData == null) {
+				popData = Colony.createUpcomingPopulation(c, this);
+			}
+			return popData;
 		}
 		@Override public String toString()	{
 			return name() + " " + friendlyNewPopNextTurn + " + " + friendlyNewPopMidTerm + " = " + friendlyNewPopLongTerm;

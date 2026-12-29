@@ -12,6 +12,8 @@ When updating, you can reuse the same folder.
 <b><ins>Very last changes:</ins></b>
 
 26-12-29 (BR)
+- The map view is now saved with the game.
+- Fix for population estimation when a transport is sent while another is approaching.
 - Fix for occasional wrong population estimate.
 
 26-12-28 (BR)

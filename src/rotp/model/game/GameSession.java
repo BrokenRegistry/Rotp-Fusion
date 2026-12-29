@@ -78,6 +78,7 @@ import rotp.model.ships.ShipWeapon;
 import rotp.model.tech.Tech;
 import rotp.model.tech.TechCategory;
 import rotp.model.tech.TechTree;
+import rotp.multiplayer.hotseat.HotSeatViewState;
 import rotp.multiplayer.session.ControllerRegistry;
 import rotp.multiplayer.session.MatchOutcome;
 import rotp.multiplayer.session.MatchOutcomeEvaluator;
@@ -191,6 +192,7 @@ public final class GameSession implements Base, Serializable {
     public static boolean isPlayByEmail() { return instance != null && instance.playByEmail != null; }
     // The turn file this computer last wrote for someone else; Continue reopens it.
     private transient File playByEmailSentFile;
+
     public File playByEmailSentFile() { return playByEmailSentFile; }
     public void playByEmailSentFile(File file) { playByEmailSentFile = file; }
     public static boolean hotSeatPolicyLocked(String key) {
@@ -319,6 +321,7 @@ public final class GameSession implements Base, Serializable {
 	private boolean lastAlwaysAtWar = false;
 	private boolean lastAlwaysAlly  = false;
 	private transient boolean loading = false;
+	public HotSeatViewState lastMapState;
 
 	public boolean loading()					{ return loading; }
 	public boolean isReady()							{ return galaxy()!=null && !loading(); }
@@ -2192,6 +2195,7 @@ public final class GameSession implements Base, Serializable {
     public long saveSession(File saveFile) throws Exception {
         log("Saving game as file: ", saveFile.getName());
         if (hotSeatState != null) return rotp.multiplayer.hotseat.HotSeatPersistence.save(this, saveFile);
+		RotPUI.instance().mainUI().saveMapState();
         return writeSessionAtomically(saveFile);
     }
     private long writeSessionAtomically(File saveFile) throws Exception {

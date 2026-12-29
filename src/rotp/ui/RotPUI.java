@@ -468,6 +468,7 @@ public final class RotPUI extends BasePanel implements ActionListener, KeyListen
         }
         mainUI.clearOverlay();
         mainUI.init(false);
+		mainUI.restoreMapView();
         mainUI.showDisplayPanel();
         selectPanel(MAIN_PANEL, mainUI());
         repaint();

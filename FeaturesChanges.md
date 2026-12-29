@@ -346,6 +346,7 @@
 
 ### Miscellaneous:
 
+- The map view is now saved with the game.
 - New setup option to randomize the number of star systems per empire for dynamic size.
 - Optimization of incoming transports to avoid the need for constant scanning of all transports across the galaxy, as well as all colonies for transports currently being prepared.
 - Initiation of the harmonization of the nomenclature for colonies "incoming" values.
@@ -601,6 +602,7 @@
 
 ### Fixes:
 
+- Fix for population estimation when a transport is sent while another is approaching.
 - Fix for occasional wrong population estimate.
 - Fixed possible crash on "Concurrent Modification Exception" during ship combat (Sound clip issue)
 - Fix for a very old bug related to transport, which became more apparent following the recent addition of a new call to this function.

@@ -176,7 +176,7 @@ public final class Colony implements Base, IMappedObject, Serializable {
 	PopData currentPopulations()	{ return colPopulations().current(); }
 	PopData upcomingPopulations()	{ return colPopulations().upcoming(); }
 	PopData getPopulations()		{ return colPopulations().getPopulation(isUpcomingPopulations); }
-	void useCurrentPopulations()	{ isUpcomingPopulations = false; }
+	void useDoTurnPopulations()		{ isUpcomingPopulations = false; }
 	void useUpcomingPopulations()	{ isUpcomingPopulations = true; }
 
 	public ProductionReport getProductionReport(boolean upcoming) {
@@ -780,6 +780,7 @@ public final class Colony implements Base, IMappedObject, Serializable {
             message = empire.replaceTokens(message, "rebelling");
             GNNNotification.notifyRebellion(message, false);
         }
+		colPopulations = null;
     }
 
     public void validate() {
@@ -810,7 +811,7 @@ public final class Colony implements Base, IMappedObject, Serializable {
 	// gal.preNextTurn() --> Launch Transports
     public void launchTransports() {
         if (transport().isActive()) {
-			useCurrentPopulations();
+			useDoTurnPopulations();
             transport().launch();
             if (transport().size() >= (int)population()) {
                 abandon();
@@ -825,7 +826,7 @@ public final class Colony implements Base, IMappedObject, Serializable {
 	// MOVEMENT
 	// StarSystem --> Resolve friendly transport -> Land
     public void acceptTransport(Transport t) {
-		useCurrentPopulations();
+		useDoTurnPopulations();
         if (!t.empire().canColonize(starSystem())) {
             // no appropriate alert message for this transport loss. This is an edge case anyway
             // as it occurs only when the destination system has been rendered inhabitable by a
@@ -850,7 +851,7 @@ public final class Colony implements Base, IMappedObject, Serializable {
     }
 
     public void nextTurn() {
-		useCurrentPopulations();
+		useDoTurnPopulations();
         log("Colony: ", empire.sv.name(starSystem().id),  ": NextTurn [" , shipyard().design().name() , "|" ,str(shipyard().allocation()) , "-"
                     , str(defense().allocation()) , "-" , str(industry().allocation()) , "-" , str(ecology().allocation()) , "-"
                     , str(research().allocation()) , "]");
@@ -911,7 +912,7 @@ public final class Colony implements Base, IMappedObject, Serializable {
         }
     }
     public void assessTurn() {
-		useCurrentPopulations();
+		useDoTurnPopulations();
         underSiege = orbitingEnemyShips();
         shipyard().assessTurn();
         defense().assessTurn();
@@ -1252,7 +1253,8 @@ public final class Colony implements Base, IMappedObject, Serializable {
     public boolean hasInterdiction()  { return tech().subspaceInterdiction();  }
     public boolean isHomeworld()      { return ((empire != null) && (empire.homeSysId() == starSystem().id)); }
     public boolean isCapital()        { return ((empire != null) && (empire.capitalSysId() == starSystem().id)); }
-    public float workingPopulation() { return population() - inTransport(); }
+//    public float workingPopulation() { return population() - inTransport(); }
+	public float workingPopulation()	{ return currentPopulations().workingPopulation(); }
 	float usedFactories()			{ return usedFactories(workingPopulation()); }
 	int usedFactories(float prod)	{ return (int) min(industry().factories(), prod * industry().effectiveRobotControls()); }
 	public float totalIncomeForecast()	{ // total Income After Next Turn Transports
@@ -1475,6 +1477,7 @@ public final class Colony implements Base, IMappedObject, Serializable {
 			redistributeReducedEcoSpending();
         }
 
+		colPopulations = null;
         governIfNeeded();
     }
     public int maxTransportsAllowed() {
@@ -1548,6 +1551,7 @@ public final class Colony implements Base, IMappedObject, Serializable {
         	if (transportAutoEco())
         		smoothMaxSlider(ECOLOGY, totalIncomeForecast());
         }
+		colPopulations = null;
 		// recalculate governor if transports are sent but not if it's to restore the transient
 		if (govern) {
 			governIfNeeded();
@@ -3596,46 +3600,54 @@ public final class Colony implements Base, IMappedObject, Serializable {
 //	}
 	public static record PopData (
 			Colony colony,
-			float planetSize,
+			float planetSize,	// !!! probably not required
 			float population,
 			float inTransport,			// Population ready to leave
 			float workingPopulation,	// Population before all the "nextTurn()" were called
-			float naturalGrowth,
-			float longTimePopulation	// Population after all friendly transport landed
+			float naturalGrowth,	// !!! probably not required
+			float incomingTransports,	// Long term Transports
+			float longTermPopulation	// Population after all friendly transport landed
 			) {}
 	public static PopData createCurrentPopulation(Colony c)	{
 		final float population	= c.population();
 		final float inTransport	= c.inTransport();
 		final float workingPopulation	= population - inTransport;
-		final float naturalPopGrowth	= population - inTransport;
-		final float longTermPopulation	= population - inTransport;
+		final float naturalPopGrowth	= c.planet.normalPopGrowth(workingPopulation);
+		final float incomingTransports	= c.planet.system.friendlyPopApproachingLongTerm(); // probably not required there
+		final float longTermPopulation	= population + incomingTransports; // TODO
 
 		return new PopData(
 				c,
-				c.planet.currentSize(),
+				c.planet.currentSize(),	// !!! probably not required
 				population,
 				inTransport,
 				workingPopulation,
-				naturalPopGrowth,
+				naturalPopGrowth,	// !!! probably not required
+				incomingTransports,	// !!! probably not required
 				longTermPopulation
 				);
 	}
-	public static PopData createUpcomingPopulation(PopData current, UpcomingData upcomingData)	{
-		Colony c = current.colony;
-//		return new ColonyBaseData(
-//				c,
-//				current.planetSize,
-//				current.population,
-//				current.totalProductionIncome,
-//				current.maxReserveIncome,
-//				current.totalIncome,
-//				current.production
-//				);
-		return null;
+	public static PopData createUpcomingPopulation(Colony c, UpcomingData upcomingData)	{ // TODO
+		PopData current = c.colPopulations().current();
+		final float workingPopulation	= current.population + upcomingData.friendlyNewPopNextTurn;
+		final float naturalGrowth		= c.planet.normalPopGrowth(workingPopulation);
+		final float population			= workingPopulation + naturalGrowth; // TODO account for forced growth
+		final float incomingTransports	= upcomingData.friendlyNewPopMidTerm;
+		final float longTermPopulation	= population + incomingTransports; // TODO
+
+		return new PopData(
+				c,
+				current.planetSize,
+				population,
+				0,
+				workingPopulation,
+				naturalGrowth,
+				incomingTransports,
+				longTermPopulation
+				);
 	}
 	public class ColonyPopulations	{
-		PopData current, upcoming;
-		UpcomingData upcomingData;
+		PopData current;
 
 		public PopData getPopulation(boolean isUpcoming)	{ return isUpcoming? upcoming() : current(); }
 		public PopData current()	{
@@ -3643,15 +3655,6 @@ public final class Colony implements Base, IMappedObject, Serializable {
 				current = createCurrentPopulation(colony());
 			return current;
 		}
-		public PopData upcoming()	{
-			if (upcoming == null)
-				upcoming = createUpcomingPopulation(current(), upcomingData());
-			return upcoming;
-		}
-		public UpcomingData upcomingData()	{
-			if (upcomingData == null)
-				upcomingData = starSystem().upcomingData();
-			return upcomingData;
-		}
+		public PopData upcoming()	{ return planet.system.upcomingData().upcoming(colony()); }
 	}
 }
