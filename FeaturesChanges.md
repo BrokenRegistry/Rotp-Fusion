@@ -602,6 +602,7 @@
 
 ### Fixes:
 
+- Fix for Spy report tabs getting out of screen when to many empires are knowns.
 - Fix for map view on the initial saved game.
 - Fix for random range area shift (Introduced but the new saved view)
 - fix tentative for shifted range area on spy missions. (Old bug)

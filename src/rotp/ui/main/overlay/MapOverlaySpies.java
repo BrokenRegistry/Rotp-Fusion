@@ -403,8 +403,12 @@ public final class MapOverlaySpies implements IMapOverlay {
         }
 
         // draw tabs
-        int y3 = y0+bdr;
+		int numTab = tabs.size();
 		int tabSp = s2;
+		if (numTab>25)
+			tabSp = s1;
+
+        int y3 = y0+bdr;
         for (EmpireTabSprite tab: tabs) {
             tab.setPosition(x3,y3);
 			y3 = y3+tab.getBox().height+tabSp;
@@ -432,22 +436,24 @@ public final class MapOverlaySpies implements IMapOverlay {
             fontSize = 11;
             int n = p.empires.size();
             if (n > 40)
-                fontSize = 20;
+                fontSize = 10;
             else if (n > 36)
-                fontSize = 12;
+                fontSize = 11;
             else if (n > 34)
-                fontSize = 13;
+                fontSize = 12;
             else if (n > 32)
-                fontSize = 14;
+                fontSize = 13;
             else if (n > 30)
-                fontSize = 15;
+                fontSize = 14;
             else if (n > 29)
-                fontSize = 16;
+                fontSize = 15;
             else if (n > 28)
-                fontSize = 17;
+                fontSize = 16;
             else if (n > 26)
-                fontSize = 18;
+                fontSize = 17;
             else if (n > 25)
+                fontSize = 18;
+            else if (n > 23)
                 fontSize = 19;
             else 
                 fontSize = 20;
