@@ -602,6 +602,9 @@
 
 ### Fixes:
 
+- Fix for map view on the initial saved game.
+- Fix for random range area shift (Introduced but the new saved view)
+- fix tentative for shifted range area on spy missions. (Old bug)
 - Fix for population estimation when a transport is sent while another is approaching.
 - Fix for occasional wrong population estimate.
 - Fixed possible crash on "Concurrent Modification Exception" during ship combat (Sound clip issue)

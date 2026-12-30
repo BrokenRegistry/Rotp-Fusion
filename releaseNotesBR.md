@@ -11,6 +11,11 @@ When updating, you can reuse the same folder.
 
 <b><ins>Very last changes:</ins></b>
 
+26-12-30 (BR)
+- Fix for map view on the initial saved game.
+- Fix for random range area shift (Introduced but the new saved view)
+- fix tentative for shifted range area on spy missions. (Old bug)
+
 26-12-29 (BR)
 - The map view is now saved with the game.
 - Fix for population estimation when a transport is sent while another is approaching.

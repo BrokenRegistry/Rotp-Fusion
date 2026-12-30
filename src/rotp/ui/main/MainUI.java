@@ -261,6 +261,7 @@ public final class MainUI extends BasePanel implements IMapHandler {
 			Integer id = view.selectedSystemId();
 			if (id != null && id >= 0 && id < galaxy().numStarSystems() && player().sv.isScouted(id))
 				clickedSprite(galaxy().system(id));
+			map.resetRangeAreas();
 		}
 	}
 	public void restoreMapState() {

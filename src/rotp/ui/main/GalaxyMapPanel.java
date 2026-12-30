@@ -344,6 +344,7 @@ public class GalaxyMapPanel extends BasePanel implements IMapOptions, ActionList
         setScale(max(scaleFromY, scaleFromX));
         center().x((x1+x2)/2);
         center().y((y1+y2)/2);
+		resetRangeAreas();
     }
     public void setScale(float scale) {
         int mapSizeX = getSize().width;

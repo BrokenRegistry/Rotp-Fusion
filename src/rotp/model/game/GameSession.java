@@ -2195,7 +2195,6 @@ public final class GameSession implements Base, Serializable {
     public long saveSession(File saveFile) throws Exception {
         log("Saving game as file: ", saveFile.getName());
         if (hotSeatState != null) return rotp.multiplayer.hotseat.HotSeatPersistence.save(this, saveFile);
-		RotPUI.instance().mainUI().saveMapState();
         return writeSessionAtomically(saveFile);
     }
     private long writeSessionAtomically(File saveFile) throws Exception {
