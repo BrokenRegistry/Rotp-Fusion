@@ -910,8 +910,8 @@ MAIN_PLANET_SIZE+                 | Taille %1+
 MAIN_PLANET_POP                   | Pop %1
 MAIN_PLANET_POP_SIZE              | Pop %1/%2
 MAIN_PLANET_SIZE_POP			| Taille %1 (%2)
-MAIN_PLANET_TROOP_BONUS_COMP	| Bonus %1 -> %2
-MAIN_PLANET_REBELLION             | En Rébellion
+MAIN_PLANET_TROOP_BONUS_COMP	| Bonus %1 -> %2 %3
+MAIN_PLANET_REBELLION             | En Rébellion (%1)
 MAIN_PLANET_QUARANTINE            | En Quarantaine
 MAIN_PLANET_EVENT_COMET           | Comète
 MAIN_PLANET_EVENT_PIRACY          | Piraterie

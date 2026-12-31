@@ -420,6 +420,9 @@
 
 ### User Interfaces:
 
+- Troops Transports:
+  - The combat bonus will now also be displayed for rebelled colonies.
+  - The kill ratio now complements the information regarding the combat bonus.
 - “Ctrl -” will display the entire map. (Whether by pressing the key or clicking the icon on the left with the mouse)
 - “Ctrl +” will zoom to default size. (Whether by pressing the key or clicking the icon on the left with the mouse)
 - Checking for updates now takes place in a separate process; it will therefore no longer cause the panel to freeze when GitHub is slow to respond.
@@ -602,6 +605,7 @@
 
 ### Fixes:
 
+- Fix for the over-correction from Dec 26th regarding the incorrect shipyard background... which sometimes prevented the ship currently under construction from appearing on the map.
 - Fix for Spy report tabs getting out of screen when to many empires are knowns.
 - Fix for map view on the initial saved game.
 - Fix for random range area shift (Introduced but the new saved view)

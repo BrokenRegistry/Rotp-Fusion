@@ -44,6 +44,12 @@ java -jar target/rotp-<timestamp>-mini.jar
 
 ## What's New
 
+26-12-31 (BR)
+- Troops Transports:
+  - The combat bonus will now also be displayed for rebelled colonies.
+  - The kill ratio now complements the information regarding the combat bonus.
+- Fix for the over-correction from Dec 26th regarding the incorrect shipyard background... which sometimes prevented the ship currently under construction from appearing on the map.
+
 26-12-30 (BR)
 - Fix for Spy report tabs getting out of screen when to many empires are knowns.
 - Fix for map view on the initial saved game.

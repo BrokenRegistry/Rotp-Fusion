@@ -692,8 +692,10 @@ public abstract class SystemListingUI extends BasePanel implements MouseListener
 
             if (!player().canSendTransportsFrom(sys)) {
 				removeTransportButtons(row);
-                if (sys.colony().inRebellion())
-                    drawErrorString(g2, text("MAIN_PLANET_REBELLION"), x+s10, y-s6);
+				if (sys.colony().inRebellion()) {
+					int rebels =sys.colony().rebels();
+					drawErrorString(g2, text("MAIN_PLANET_REBELLION", rebels), x+s10, y-s6);
+				}
                 else if (sys.colony().quarantined())
                     drawErrorString(g2, text("MAIN_PLANET_QUARANTINE"), x+s10, y-s6);
                 return;

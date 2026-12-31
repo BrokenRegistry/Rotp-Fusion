@@ -145,9 +145,9 @@ public final class MainUI extends BasePanel implements IMapHandler {
 	//private AdvisorPanel onDemandAdvisorPanel;
 
     // pre-post next turn state
-    private float saveScale;
-    private float saveX;
-    private float saveY;
+//    private float saveScale;
+//    private float saveX;
+//    private float saveY;
     private boolean showAdvice = false;
     private int helpFrame = 0;
     private int numHelpFrames = 0;

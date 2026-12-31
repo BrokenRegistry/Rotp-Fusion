@@ -521,7 +521,11 @@ public final class Colony implements Base, IMappedObject, Serializable {
     }
 	public boolean showShipyardProject()	{
 		ColonyShipyard sh = shipyard();
-		return !sh.stargateCompleted() && !sh.shipLimitReached() && sh.allocation() > 0;
+		if (sh.allocation() <= 0)
+			return false;
+		if (GameSession.performingTurn())
+			return !sh.stargateCompleted() && !sh.shipLimitReached();
+		return true;
 	}
 	public String shipyardProject()	{
 		ColonyShipyard sh = shipyard();

@@ -43,6 +43,7 @@ import rotp.model.tech.TechTree;
 import rotp.ui.BasePanel;
 import rotp.ui.SystemViewer;
 import rotp.ui.fleets.SystemMassTransportPanel;
+import rotp.ui.main.TransportDeploymentPanel.TransportDetailPane;
 import rotp.ui.map.IMapHandler;
 import rotp.util.ThickBevelBorder;
 
@@ -238,8 +239,8 @@ public abstract class SystemPanel extends BasePanel implements SystemViewer, Map
             y -= lineH;
         }
 
-		if (this instanceof SystemMassTransportPanel)
-			if (drawGroundTroopBonus(g, sys, f, y, w, lineH))
+		if (this instanceof SystemMassTransportPanel || this instanceof TransportDetailPane)
+			if (drawGroundTroopBonus(g, sys, estFontSize, y, w, lineH))
 				y -= lineH;
 
         if (showPopulation)
@@ -478,7 +479,7 @@ public abstract class SystemPanel extends BasePanel implements SystemViewer, Map
         }
         return false;
     }
-	public boolean drawGroundTroopBonus(Graphics2D g2, StarSystem sys, Font textF, int y, int w, int h) {
+	public boolean drawGroundTroopBonus(Graphics2D g2, StarSystem sys, int fontSize, int y, int w, int h) {
 		Empire player = player();
 		Planet planet = sys.planet();
 		int rightMargin = s10;
@@ -486,21 +487,47 @@ public abstract class SystemPanel extends BasePanel implements SystemViewer, Map
 		if (planet.maxSize() <= 0)
 			return false;
 
+		TechTree playerTech = player.tech();
+		TechTree alienTech;
 		Empire alien = sys.empire();
 		if (alien == player)
-			return false;
+			if (sys.colony().inRebellion())
+				alienTech = playerTech;
+			else
+				return false;
+		else {
+			EmpireView v = player.viewForEmpire(alien);
+			if (v == null)
+				return false;
+			alienTech = v.spies().tech();
+		}
 
-		EmpireView v = player.viewForEmpire(alien);
-		if (v == null)
-			return false;
+		int playerBonus	= (int)playerTech.troopCombatAdj(false);
+		int alienBonus	= (int)alienTech.troopCombatAdj(true);
+		String ratio = "";
+		int deltaBonus = playerBonus - alienBonus;
+		if (deltaBonus == 0)
+			ratio = "(1 : 1)";
+		else if (deltaBonus >= 100)
+			ratio = "(1 : 0)";
+		else if (deltaBonus <= -100)
+			ratio = "(0 : 1)";
 
-		TechTree playerTech = player.tech();
-		int playerBonus = (int)playerTech.troopCombatAdj(false);
-		TechTree alienTech = v.spies().tech();
-		int alientBonus = (int)alienTech.troopCombatAdj(true);
+		else if (deltaBonus > 0) {
+			int base = 100-deltaBonus;
+			float alienP = base*base/20000f;
+			float playerP = 1f - alienP;
+			ratio = "(" + fmt(playerP/alienP, 2) + " : " + "1)";
+		}
+		else {
+			int base = 100+deltaBonus;
+			float playerP = base*base/20000f;
+			float alienP = 1f - playerP;
+			ratio = "(1" + " : " + fmt(alienP/playerP, 2) + ")";
+		}
 
-		g2.setFont(textF);
-		String bonusStr = text("MAIN_PLANET_TROOP_BONUS_COMP", playerBonus, alientBonus);
+		String bonusStr = text("MAIN_PLANET_TROOP_BONUS_COMP", str(playerBonus), str(alienBonus), ratio);
+		scaledFont(g2, bonusStr, w-s10, fontSize, 14);
 		int sw = g2.getFontMetrics().stringWidth(bonusStr);
 
 		int x0 = w-rightMargin-sw;
@@ -523,7 +550,8 @@ public abstract class SystemPanel extends BasePanel implements SystemViewer, Map
             int population = pl.sv.population(sys.id);
             g2.setColor(greenText);
             if (pl.sv.isColonized(id) && pl.sv.colony(id).inRebellion()) {
-                popStr = text("MAIN_PLANET_REBELLION");
+				int rebels = pl.sv.colony(id).rebels();
+				popStr = text("MAIN_PLANET_REBELLION", rebels);
                 g2.setColor(redText);
             }
             else if (planetSize == population)
@@ -561,9 +589,25 @@ public abstract class SystemPanel extends BasePanel implements SystemViewer, Map
 			if (this instanceof SystemMassTransportPanel) {
 				int population = pl.sv.population(sys.id);
 				popStr = text("MAIN_PLANET_SIZE_POP", planetSize, population);
+				if (pl.sv.isColonized(id) && pl.sv.colony(id).inRebellion()) {
+					Color prevColor = g2.getColor();
+					g2.setColor(redText);
+					int rebels = pl.sv.colony(id).rebels();
+					String rebeslStr = " (" + rebels + ")";
+					int sw = g2.getFontMetrics().stringWidth(rebeslStr);
+					int x0 = w - rightMargin - sw;
+					drawString(g2, rebeslStr, x0, y+h);
+
+					g2.setColor(prevColor);
+					sw = g2.getFontMetrics().stringWidth(popStr);
+					x0 -= sw;
+					drawString(g2, popStr, x0, y+h);
+					return;
+				}
 			}
 			else if (pl.sv.isColonized(id) && pl.sv.colony(id).inRebellion()) {
-                popStr = text("MAIN_PLANET_REBELLION");
+				int rebels = pl.sv.colony(id).rebels();
+				popStr = text("MAIN_PLANET_REBELLION", rebels);
                 g2.setColor(redText);
             }
             else if (planet.currentSize() == planet.ultimateMaxSize())

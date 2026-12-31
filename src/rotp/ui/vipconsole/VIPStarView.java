@@ -192,8 +192,10 @@ public class VIPStarView implements IVIPConsole {
 			out += " / ECOmax = " + (int) planet.sizeAfterWaste();
 		}
 		SystemInfo si	= player().sv;
-		if (si.isColonized(id) && si.colony(id).inRebellion())
-			out += " ! " + text("MAIN_PLANET_REBELLION");
+		if (si.isColonized(id) && si.colony(id).inRebellion()) {
+			int rebels = si.colony(id).rebels();
+			out += " ! " + text("MAIN_PLANET_REBELLION", rebels);
+		}
 		// Test for Transport
 		int trId = sys.transportDestId;
 		if (trId != StarSystem.NULL_ID) {
@@ -237,8 +239,10 @@ public class VIPStarView implements IVIPConsole {
 		String out = cLn(systemReportAge());
 		out += "Population = " + pop;
 		SystemInfo si	= player().sv;
-		if (si.isColonized(id) && si.colony(id).inRebellion())
-			out += " ! " + text("MAIN_PLANET_REBELLION");
+		if (si.isColonized(id) && si.colony(id).inRebellion()) {
+			int rebels = si.colony(id).rebels();
+			out += " ! " + text("MAIN_PLANET_REBELLION", rebels);
+		}
 		out += NEWLINE + "Factories = " + sv.factories();
 		if (sv.shieldLevel() > 0)
 		   	out += NEWLINE + "Shield Level = " + sv.shieldLevel();
